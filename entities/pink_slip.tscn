@@ -8,6 +8,6 @@ script = ExtResource("1_dtw44")
 _spriteParent = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1118183885]
-position = Vector2(0, -55.999996)
+position = Vector2(0, -119.99999)
 scale = Vector2(0.15, 0.15)
 texture = ExtResource("1_ars8g")

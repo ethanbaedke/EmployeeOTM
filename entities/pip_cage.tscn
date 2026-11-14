@@ -21,7 +21,7 @@ script = ExtResource("1_6aeda")
 _spriteParent = NodePath("Node2D")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=364287809]
-position = Vector2(0, 38)
+position = Vector2(0, -4)
 
 [node name="Sprite2D3" type="Sprite2D" parent="Node2D" unique_id=793175413]
 position = Vector2(-40, -40)

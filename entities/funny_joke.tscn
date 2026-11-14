@@ -7,7 +7,7 @@ script = ExtResource("1_88h05")
 _spriteParent = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Node2D" parent="." unique_id=2032015878]
-position = Vector2(0, -55.999996)
+position = Vector2(0, -120)
 scale = Vector2(0.15, 0.15)
 
 [node name="Label" type="Label" parent="Sprite2D" unique_id=661376828]

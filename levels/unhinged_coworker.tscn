@@ -90,34 +90,34 @@ position = Vector2(1972, 532)
 shape = SubResource("RectangleShape2D_o3a2j")
 
 [node name="HRSpawnPoint" type="Node2D" parent="." unique_id=1099451376]
-position = Vector2(407, 213)
+position = Vector2(384, 260)
 
 [node name="HRSpawnPoint2" type="Node2D" parent="." unique_id=1204548104]
-position = Vector2(963, 377)
+position = Vector2(960, 410)
 
 [node name="HRSpawnPoint3" type="Node2D" parent="." unique_id=1018845023]
-position = Vector2(1511, 213)
+position = Vector2(1536, 260)
 
 [node name="HRSpawnPoint4" type="Node2D" parent="." unique_id=1257659016]
-position = Vector2(405, 551)
+position = Vector2(384, 560)
 
 [node name="HRSpawnPoint5" type="Node2D" parent="." unique_id=185382924]
-position = Vector2(1507, 562)
+position = Vector2(1536, 560)
 
 [node name="HRSpawnPoint6" type="Node2D" parent="." unique_id=928869618]
-position = Vector2(964, 715)
+position = Vector2(960, 690)
 
 [node name="HRSpawnPoint7" type="Node2D" parent="." unique_id=1307281239]
-position = Vector2(407, 861)
+position = Vector2(384, 840)
 
 [node name="HRSpawnPoint8" type="Node2D" parent="." unique_id=1302311953]
-position = Vector2(1510, 856)
+position = Vector2(1536, 840)
 
 [node name="HRSpawnPoint9" type="Node2D" parent="." unique_id=1253296038]
-position = Vector2(776, 1013)
+position = Vector2(776, 1012)
 
 [node name="HRSpawnPoint10" type="Node2D" parent="." unique_id=1295395711]
-position = Vector2(1145, 1013)
+position = Vector2(1145, 1012)
 
 [node name="Platforms" type="Node2D" parent="." unique_id=224107330]
 

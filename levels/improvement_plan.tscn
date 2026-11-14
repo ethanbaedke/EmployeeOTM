@@ -30,7 +30,6 @@ script = ExtResource("2_rppg5")
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("3_5ym0g")]
 position = Vector2(963, 443.00003)
-scale = Vector2(1.25, 1.25)
 
 [node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("3_5ym0g")]
 position = Vector2(109, 1045)

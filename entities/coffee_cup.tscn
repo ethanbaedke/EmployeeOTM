@@ -21,7 +21,7 @@ script = ExtResource("1_beac7")
 _spriteParent = NodePath("Node2D")
 
 [node name="Node2D" type="Node2D" parent="." unique_id=44550562]
-position = Vector2(0, -56)
+position = Vector2(0, -120)
 
 [node name="Outline" type="Sprite2D" parent="Node2D" unique_id=1118183885]
 scale = Vector2(24, 32)
