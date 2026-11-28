@@ -46,6 +46,27 @@ public partial class OtmAudioManager : Node2D
         await ToSignal(this, SignalName.MiniGameCountdownEnd);
     }
 
+    public float TimeUntilMiniGameCountdownStart(bool skipNextJump = false)
+    {
+        int loopStart = 25857;
+        int jump = 31383;
+        int loopEnd = 33220;
+
+        int timelinePos = 0;
+        GameMusicInstance.getTimelinePosition(out timelinePos);
+
+        if (timelinePos < jump && skipNextJump == false)
+        {
+            OTMLogger.Instance.Info(this, "No Skip: " + timelinePos.ToString() + " : " + (jump - timelinePos).ToString());
+            return (jump - timelinePos) / 1000.0f;
+        }
+        else
+        {
+            OTMLogger.Instance.Info(this, "Skip: " + timelinePos.ToString() + " : " + ((loopEnd - timelinePos) + (jump - loopStart)).ToString());
+            return ((loopEnd - timelinePos) + (jump - loopStart)) / 1000.0f;
+        }
+    }
+
     private RESULT OnGameMusicInstanceCallback(EVENT_CALLBACK_TYPE type, IntPtr evnt, IntPtr parameters)
     {
         // In the future, other callback types can be added to this switch statement.

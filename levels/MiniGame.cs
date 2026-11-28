@@ -76,8 +76,11 @@ public abstract partial class MiniGame : Node2D
         }
     }
 
+    // This does not return when the tutorial ends, but rather as soon as it is ready for the jump to the countdown be hit.
     public async Task PlayTutorial()
     {
+        float returnWaitTime = 0.0f;
+
         // Show the tutorial.
         string miniGameName = "";
         Type miniGameType = this.GetType();
@@ -85,7 +88,15 @@ public abstract partial class MiniGame : Node2D
         {
             miniGameName = miniGameType.GetMethod("OTMGetName", BindingFlags.Public | BindingFlags.Static).Invoke(null, null) as string;
         }
-        await _tutorial.ShowTutorial(miniGameName, _miniGameDescription, _tutorialVideo);
+        float tutorialTime = OtmAudioManager.Instance.TimeUntilMiniGameCountdownStart();
+        if (tutorialTime < MiniGameTutorial.MINIMUM_TIME)
+        {
+            tutorialTime = OtmAudioManager.Instance.TimeUntilMiniGameCountdownStart(true);
+            returnWaitTime = MiniGameTutorial.MINIMUM_TIME;
+        }
+        _tutorial.ShowTutorial(miniGameName, _miniGameDescription, _tutorialVideo, tutorialTime - OtmAudioManager.Instance.GetBeatTime());
+
+        await ToSignal(GetTree().CreateTimer(returnWaitTime), SceneTreeTimer.SignalName.Timeout);
     }
 
     public virtual async Task StartMiniGame()
