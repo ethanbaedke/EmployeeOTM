@@ -5,7 +5,7 @@ using System.Collections.Generic;
 public partial class AIController : ScientistController
 {
     // Movement tolerances.
-    private const float TAKEOFF_TOLERANCE = 12.0f;
+    public const float TAKEOFF_TOLERANCE = 12.0f;
     private const float MAX_TAKEOFF_DRIFT = 50.0f;
     public const float BRAKE_MARGIN = 8.0f;
     private const float STUCK_SPEED = 30.0f;
@@ -19,6 +19,8 @@ public partial class AIController : ScientistController
     private MiniGame _miniGame = null;
     private AIIntent _intent = AIIntent.Idle;
     private NavLink _activeLink = null;
+    // The running jump whose run-up is under way.
+    private NavLink _runUpLink = null;
 
     // Getting unstuck.
     private double _stuckTime = 0.0;
@@ -54,6 +56,8 @@ public partial class AIController : ScientistController
         else
         {
             _stuckTime = 0.0;
+            // Knocked off mid-run: start the run-up over after landing.
+            _runUpLink = null;
             UpdateAirborne(scientist, graph, delta);
         }
     }
@@ -87,7 +91,31 @@ public partial class AIController : ScientistController
         }
 
         NavLink next = Path[0];
-        if (next.Kind == NavLinkKind.Jump)
+        if (next.Kind == NavLinkKind.Jump && next.RunUpX is float runUpX)
+        {
+            float runDirection = Mathf.Sign(next.LandingX - next.TakeoffX);
+            // Anywhere behind the run-up point leaves room to reach full speed.
+            if ((position.X - runUpX) * runDirection <= TAKEOFF_TOLERANCE)
+            {
+                _runUpLink = next;
+            }
+
+            if (_runUpLink == next)
+            {
+                scientist.SetMovementDirection(runDirection);
+                if ((position.X - next.TakeoffX) * runDirection >= 0.0f)
+                {
+                    scientist.Jump(true, delta);
+                    _activeLink = next;
+                    _runUpLink = null;
+                }
+            }
+            else
+            {
+                WalkTo(scientist, runUpX, TAKEOFF_TOLERANCE);
+            }
+        }
+        else if (next.Kind == NavLinkKind.Jump)
         {
             bool atTakeoff = WalkTo(scientist, next.TakeoffX, TAKEOFF_TOLERANCE);
             // Wait until we stop sliding away from the target.
@@ -105,7 +133,7 @@ public partial class AIController : ScientistController
             _activeLink = next;
             scientist.SetMovementDirection(Mathf.Sign(next.LandingX - position.X));
         }
-        SetDebugText($"#{next.From.Id}>#{next.To.Id} {(next.Kind == NavLinkKind.Jump ? "jump" : "drop")}");
+        SetDebugText($"#{next.From.Id}>#{next.To.Id} {(next.Kind == NavLinkKind.Drop ? "drop" : next.RunUpX != null ? "run" : "jump")}");
         UnstickIfBlocked(scientist, delta);
     }
 

@@ -35,6 +35,8 @@ public class NavLink
     public NavLinkKind Kind;
     public float TakeoffX;
     public float LandingX;
+    // Set on jumps that need a running start: where the run toward TakeoffX begins.
+    public float? RunUpX;
 
     // Where to steer mid-air: outside the target's edge until above it, then the landing point.
     // Shared by AIController and the graph's jump check so they fly the same path.
@@ -69,6 +71,9 @@ public class NavGraph
     // Take off outside the target's edge to avoid hitting its underside.
     private const float TAKEOFF_OFFSET = 100.0f;
     private float LandingInset => ScientistHalfWidth * 2.0f;
+    // Room to reach full speed from a stop, plus how far short of the run-up point the AI may stop.
+    private static float RunUpDistance =>
+        (float)(Scientist.MAX_GROUND_SPEED * Scientist.MAX_GROUND_SPEED / (2.0 * Scientist.MAX_GROUND_ACCELERATION)) + AIController.TAKEOFF_TOLERANCE;
 
     // Sideways reach from rolling off the edge's corner.
     private const float DROP_CORNER_REACH = 8.0f;
@@ -365,18 +370,36 @@ public class NavGraph
     {
         float edge = side < 0.0f ? to.Left : to.Right;
 
-        float takeoffX = Mathf.Clamp(edge + side * TAKEOFF_OFFSET, from.Left + ScientistHalfWidth, from.Right - ScientistHalfWidth);
-        // Clamped under the target. The other side's jump covers this.
-        if ((takeoffX - edge) * side < ScientistHalfWidth)
+        // Prefer a standing jump, and the usual takeoff before a closer one that suits overhangs.
+        foreach (bool running in new[] { false, true })
         {
-            return;
-        }
+            foreach (float offset in new[] { TAKEOFF_OFFSET, TAKEOFF_OFFSET / 2.0f })
+            {
+                float takeoffX = Mathf.Clamp(edge + side * offset, from.Left + ScientistHalfWidth, from.Right - ScientistHalfWidth);
+                // Clamped under the target. The other side's jump covers this.
+                if ((takeoffX - edge) * side < ScientistHalfWidth)
+                {
+                    continue;
+                }
 
-        NavLink link = new NavLink { From = from, To = to, Kind = NavLinkKind.Jump, TakeoffX = takeoffX, LandingX = to.ClampX(edge - side * LandingInset) };
-        // Also rejects jumps too high or too far to reach.
-        if (JumpLands(link))
-        {
-            from.Links.Add(link);
+                NavLink link = new NavLink { From = from, To = to, Kind = NavLinkKind.Jump, TakeoffX = takeoffX, LandingX = to.ClampX(edge - side * LandingInset) };
+                if (running)
+                {
+                    link.RunUpX = takeoffX - Mathf.Sign(link.LandingX - takeoffX) * RunUpDistance;
+                    // A running start needs room on our platform to run up.
+                    if (from.ContainsX(link.RunUpX.Value) == false)
+                    {
+                        continue;
+                    }
+                }
+
+                // Also rejects jumps too high or too far to reach.
+                if (JumpLands(link))
+                {
+                    from.Links.Add(link);
+                    return;
+                }
+            }
         }
     }
 
@@ -412,17 +435,31 @@ public class NavGraph
         from.Links.Add(new NavLink { From = from, To = to, Kind = NavLinkKind.Drop, TakeoffX = edge, LandingX = landingX });
     }
 
-    // Steps the jump the way AIController flies it: standing takeoff, jump held, pushing past
-    // the target's edge until above it, then steering to the landing point.
+    // Tests the link the way AIController takes it: a standing jump from TakeoffX, or a full-speed
+    // running jump that may leave up to a frame late, since the AI jumps on the first frame past it.
+    private bool JumpLands(NavLink link)
+    {
+        if (link.RunUpX is not float runUpX)
+        {
+            return TraceJump(link, link.TakeoffX, 0.0f);
+        }
+
+        float runSpeed = Mathf.Sign(link.TakeoffX - runUpX) * (float)Scientist.MAX_GROUND_SPEED;
+        float lateTakeoffX = link.TakeoffX + runSpeed / Engine.PhysicsTicksPerSecond;
+        return TraceJump(link, link.TakeoffX, runSpeed) && TraceJump(link, lateTakeoffX, runSpeed);
+    }
+
+    // Steps one jump the way AIController flies it: takeoff at startX moving at startVx, jump held,
+    // pushing past the target's edge until above it, then steering to the landing point.
     // shortcut: a box stands in for the capsule, so it's slightly conservative; simulate
     // Scientist itself if links go missing that bots can clearly make.
-    private bool JumpLands(NavLink link)
+    private bool TraceJump(NavLink link, float startX, float startVx)
     {
         NavPlatform to = link.To;
         float dt = 1.0f / Engine.PhysicsTicksPerSecond;
-        float x = link.TakeoffX;
+        float x = startX;
         float y = link.From.Top;
-        float vx = 0.0f;
+        float vx = startVx;
         float vy = -(float)Scientist.JUMP_FORCE;
 
         for (float t = 0.0f; t < 3.0f; t += dt)
