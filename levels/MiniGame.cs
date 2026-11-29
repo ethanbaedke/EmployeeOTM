@@ -66,7 +66,8 @@ public abstract partial class MiniGame : Node2D
         }
 
         // Build the AI navigation graph.
-        NavGraph = NavGraph.Build(this, GetViewportRect());
+        // Size it for the smallest scientist, since some modes scale one up (e.g. Company Swag's cannon).
+        NavGraph = NavGraph.Build(this, GetViewportRect(), _scientists.MinBy(s => s.GlobalTransform.Scale.Y));
         if (OS.IsDebugBuild())
         {
             _navDebugDraw = new NavDebugDraw();

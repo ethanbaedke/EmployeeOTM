@@ -20,7 +20,8 @@ public partial class Scientist : CharacterBody2D
 	public const double GRAVITY = 5000.0f;
 	const double KNOCKBACK_DURATION = 0.3f;
 
-	const double JUMP_FORCE = 1200.0f;
+	public const double JUMP_FORCE = 1200.0f;
+	public const double JUMP_HOLD_FORCE = 2000.0f;
 
 	public EmployeeData HeldEmployeeData = null;
 
@@ -113,7 +114,7 @@ public partial class Scientist : CharacterBody2D
 
 		else if (this.Velocity.Y < 0) 
 		{ 
-			this.Velocity = new Vector2(this.Velocity.X, this.Velocity.Y - 2000.0f * (float)delta); //the user is holding jump, slowly decrease their vertical velocity until they hit the peak of their jump
+			this.Velocity = new Vector2(this.Velocity.X, this.Velocity.Y - (float)JUMP_HOLD_FORCE * (float)delta); //the user is holding jump, slowly decrease their vertical velocity until they hit the peak of their jump
 		}
 	}
 

@@ -7,7 +7,7 @@ public partial class AIController : ScientistController
     // Movement tolerances.
     private const float TAKEOFF_TOLERANCE = 12.0f;
     private const float MAX_TAKEOFF_DRIFT = 50.0f;
-    private const float BRAKE_MARGIN = 8.0f;
+    public const float BRAKE_MARGIN = 8.0f;
     private const float STUCK_SPEED = 30.0f;
     private const float STUCK_MIN_TIME = 0.2f;
     private const float STUCK_MAX_TIME = 0.5f;
@@ -54,7 +54,7 @@ public partial class AIController : ScientistController
         else
         {
             _stuckTime = 0.0;
-            UpdateAirborne(scientist, delta);
+            UpdateAirborne(scientist, graph, delta);
         }
     }
 
@@ -130,7 +130,7 @@ public partial class AIController : ScientistController
         scientist.Jump(true, delta);
     }
 
-    private void UpdateAirborne(Scientist scientist, double delta)
+    private void UpdateAirborne(Scientist scientist, NavGraph graph, double delta)
     {
         if (_unstickDirection is float unstickDirection)
         {
@@ -160,23 +160,7 @@ public partial class AIController : ScientistController
             scientist.Jump(false, delta);
         }
 
-        float aimX = link.LandingX;
-
-        // Aim outside the platform's edge until we're above it.
-        if (link.Kind == NavLinkKind.Jump && position.Y + NavGraph.SCIENTIST_RADIUS > link.To.Top)
-        {
-            float blockLeft = link.To.Left - NavGraph.SCIENTIST_RADIUS;
-            float blockRight = link.To.Right + NavGraph.SCIENTIST_RADIUS;
-            if (position.X < blockLeft)
-            {
-                aimX = blockLeft;
-            }
-            else if (position.X > blockRight)
-            {
-                aimX = blockRight;
-            }
-        }
-
+        float aimX = link.AirAimX(position.X, position.Y + graph.ScientistFeetOffset, graph.ScientistHalfWidth);
         scientist.SetMovementDirection(SteerToward(aimX - position.X, velocity.X, (float)Scientist.MAX_AIR_ACCELERATION, BRAKE_MARGIN));
         SetDebugText($"#{link.From.Id}>#{link.To.Id} air");
     }
@@ -196,7 +180,7 @@ public partial class AIController : ScientistController
     }
 
     // Returns 0 when we need to brake to avoid overshooting.
-    private static float SteerToward(float offset, float velocityX, float deceleration, float margin)
+    public static float SteerToward(float offset, float velocityX, float deceleration, float margin)
     {
         float direction = Mathf.Sign(offset);
         float speedToward = velocityX * direction;
