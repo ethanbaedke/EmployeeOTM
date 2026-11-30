@@ -68,9 +68,18 @@ public partial class PlayerController : ScientistController
 			action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);
 			if (action == Settings.InputAction.MOVE_AXIS)
 			{
-				scientist.SetMovementDirection(motionEvent.AxisValue);
-				GetViewport().SetInputAsHandled();
-				return;
+                if (Mathf.Abs(motionEvent.AxisValue) < 0.1f)
+                {
+                    scientist.SetMovementDirection(0.0f);
+                    GetViewport().SetInputAsHandled();
+                    return;
+                }
+                else
+                {
+                    scientist.SetMovementDirection(motionEvent.AxisValue);
+                    GetViewport().SetInputAsHandled();
+                    return;
+                }
 			}
 		}
 

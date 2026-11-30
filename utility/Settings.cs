@@ -61,6 +61,10 @@ public partial class Settings : GodotObject
         buttonMappings = new Dictionary<JoyButton, InputAction>
         {
             { JoyButton.A, InputAction.JUMP },
+            { JoyButton.DpadUp, InputAction.UP_INPUT },
+            { JoyButton.DpadDown, InputAction.DOWN_INPUT },
+            { JoyButton.DpadLeft, InputAction.MOVE_LEFT },
+            { JoyButton.DpadRight, InputAction.MOVE_RIGHT },
         };
     }
 

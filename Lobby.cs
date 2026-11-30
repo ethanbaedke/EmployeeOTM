@@ -12,6 +12,8 @@ public partial class Lobby : Node2D
 {
     [Signal]
     public delegate void PlayersReadyEventHandler(Array<EmployeeData> playerData);
+    [Signal]
+    private delegate void BuildupMusicStartedEventHandler();
 
     [Export]
     private AnimationPlayer _joinDoorsAnimPlayer;
@@ -47,6 +49,7 @@ public partial class Lobby : Node2D
     private bool _colorChangeInputEnabled = false;
     private Scientist _spriteChangingScientist = null;
     private bool _spriteChangeInputEnabled = false;
+    private bool _buildupMusicStarted = false;
 
     private async void TakeElevatorUp()
     {
@@ -68,6 +71,12 @@ public partial class Lobby : Node2D
             await ToSignal(GetTree().CreateTimer(0.25f), SceneTreeTimer.SignalName.Timeout);
         }
         await ToSignal(GetTree().CreateTimer(0.75f), SceneTreeTimer.SignalName.Timeout);
+
+        // Wait for music to kick in.
+        if (_buildupMusicStarted == false)
+        {
+            await ToSignal(this, SignalName.BuildupMusicStarted);
+        }
 
         // Take up.
         _elevatorAnimPlayer.Play("close_doors");
@@ -277,6 +286,18 @@ public partial class Lobby : Node2D
         }
     }
 
+    private void OnGameMusicCallback(OtmAudioManager.MusicCallbackData data)
+    {
+        if (data.Type == EVENT_CALLBACK_TYPE.TIMELINE_MARKER)
+        {
+            if (data.MarkerName == "Buildup0")
+            {
+                _buildupMusicStarted = true;
+                EmitSignal("BuildupMusicStarted");
+            }
+        }
+    }
+
     public override void _Ready()
     {
         base._Ready();
@@ -286,6 +307,8 @@ public partial class Lobby : Node2D
 
         _colorChangeArea.BodyEntered += OnColorChangeAreaBodyEntered;
         _spriteChangeArea.BodyEntered += OnSpriteChangeAreaBodyEntered;
+
+        OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
     }
 
     private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
