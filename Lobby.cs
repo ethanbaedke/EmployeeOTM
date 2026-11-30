@@ -240,6 +240,7 @@ public partial class Lobby : Node2D
                 AttachToParent(scientist, _colorChangeParent);
                 await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
                 _colorSelector.SetSprite(scientist.HeldEmployeeData.EmployeeTexture);
+                _colorSelector.SetColor(scientist.HeldEmployeeData.EmpColor);
                 Tween colorSelectScaleTween = CreateTween();
                 colorSelectScaleTween.TweenProperty(_colorSelector, "scale", Vector2.One, 0.25);
                 await ToSignal(colorSelectScaleTween, "finished");
@@ -263,6 +264,7 @@ public partial class Lobby : Node2D
                 AttachToParent(scientist, _spriteChangeParent);
                 await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
                 _spriteSelector.SetColor(scientist.HeldEmployeeData.EmpColor);
+                _spriteSelector.SetTexture(scientist.HeldEmployeeData.EmployeeTexture);
                 Tween spriteSelectScaleTween = CreateTween();
                 spriteSelectScaleTween.TweenProperty(_spriteSelector, "scale", Vector2.One, 0.25);
                 await ToSignal(spriteSelectScaleTween, "finished");

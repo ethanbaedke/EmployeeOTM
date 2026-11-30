@@ -36,6 +36,33 @@ public partial class ColorSelector : Node2D
         _backRight.Texture = texture;
     }
 
+    public void SetColor(EmployeeColor color)
+    {
+        int colorInd = -1;
+        int i = 0;
+        while (colorInd == -1 && i < _colors.Length)
+        {
+            if (_colors[i] == color)
+            {
+                colorInd = i;
+            }
+            else
+            {
+                i++;
+            }
+        }
+
+        if (colorInd == -1)
+        {
+            OTMLogger.Instance.Error(this, "Attempting to set color but input color not found in list.");
+        }
+        else
+        {
+            _colorIndex = colorInd;
+            UpdateColors();
+        }
+    }
+
 	public async void ScrollLeft()
     {
         if (_isShifting)
