@@ -1,0 +1,167 @@
+[gd_scene format=3 uid="uid://37o61ow4qybe"]
+
+[ext_resource type="Script" uid="uid://lemngjmh4jp0" path="res://minigames/lunch_break/LunchBreak.cs" id="1_phgy5"]
+[ext_resource type="VideoStream" uid="uid://d3krjbo2bg53k" path="res://minigames/lunch_break/lunch_break_tutorial.ogv" id="2_3nb3e"]
+[ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="3_wfl2g"]
+[ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="4_plj1m"]
+[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="5_gdul3"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="6_rnoom"]
+[ext_resource type="PackedScene" uid="uid://l5uwc7ffka73" path="res://minigames/generic_maps/map_2.tscn" id="7_phgy5"]
+[ext_resource type="PackedScene" uid="uid://cs3rdyu7wyyg7" path="res://entities/capture_area.tscn" id="8_rsxae"]
+[ext_resource type="Shader" uid="uid://c7bfxsm3751mg" path="res://entities/capture_area.tres" id="9_mvuoj"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_phgy5"]
+resource_local_to_scene = true
+shader = ExtResource("9_mvuoj")
+shader_parameter/OwnerColor = Color(0, 1, 0, 1)
+shader_parameter/CapturePercent = 0.5
+shader_parameter/ContesterColor = Color(1, 0, 0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wwllm"]
+size = Vector2(0.5, 1.0799999)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3nb3e"]
+resource_local_to_scene = true
+shader = ExtResource("9_mvuoj")
+shader_parameter/OwnerColor = Color(0, 1, 0, 1)
+shader_parameter/CapturePercent = 0.5
+shader_parameter/ContesterColor = Color(1, 0, 0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_15ohx"]
+size = Vector2(0.59178066, 1.6800003)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wfl2g"]
+resource_local_to_scene = true
+shader = ExtResource("9_mvuoj")
+shader_parameter/OwnerColor = Color(0, 1, 0, 1)
+shader_parameter/CapturePercent = 0.5
+shader_parameter/ContesterColor = Color(1, 0, 0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t7cx7"]
+size = Vector2(0.41643864, 1.6800001)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_plj1m"]
+resource_local_to_scene = true
+shader = ExtResource("9_mvuoj")
+shader_parameter/OwnerColor = Color(0, 1, 0, 1)
+shader_parameter/CapturePercent = 0.5
+shader_parameter/ContesterColor = Color(1, 0, 0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uuqd8"]
+size = Vector2(0.50136983, 1.08)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gdul3"]
+resource_local_to_scene = true
+shader = ExtResource("9_mvuoj")
+shader_parameter/OwnerColor = Color(0, 1, 0, 1)
+shader_parameter/CapturePercent = 0.5
+shader_parameter/ContesterColor = Color(1, 0, 0, 1)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3jeoq"]
+size = Vector2(0.5013288, 1.68)
+
+[node name="LunchBreak" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_captureAreas", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+script = ExtResource("1_phgy5")
+_captureAreas = [NodePath("CaptureArea"), NodePath("CaptureArea5"), NodePath("CaptureArea2"), NodePath("CaptureArea4"), NodePath("CaptureArea3")]
+_scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
+_countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
+_camera = NodePath("Camera2D")
+_tutorial = NodePath("CanvasLayer/MiniGameTutorial")
+_miniGameDescription = "Capture microwaves to heat your lunch!"
+_tutorialVideo = ExtResource("2_3nb3e")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
+
+[node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("3_wfl2g")]
+
+[node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("4_plj1m")]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=78114846]
+position = Vector2(960, 540)
+position_smoothing_enabled = true
+script = ExtResource("5_gdul3")
+
+[node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("6_rnoom")]
+position = Vector2(289, 448)
+
+[node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("6_rnoom")]
+position = Vector2(1813, 447)
+
+[node name="Scientist3" parent="." unique_id=1859229547 instance=ExtResource("6_rnoom")]
+position = Vector2(843, 448)
+
+[node name="Scientist4" parent="." unique_id=1556663606 instance=ExtResource("6_rnoom")]
+position = Vector2(1586, 648)
+
+[node name="Map2" parent="." unique_id=898473962 instance=ExtResource("7_phgy5")]
+
+[node name="CaptureArea" parent="." unique_id=1561438111 instance=ExtResource("8_rsxae")]
+position = Vector2(658, 200)
+scale = Vector2(365, 200)
+
+[node name="Sprite2D" parent="CaptureArea" index="0" unique_id=2052795631]
+material = SubResource("ShaderMaterial_phgy5")
+position = Vector2(-0.2780821, -0.29999995)
+scale = Vector2(0.50136983, 1.08)
+
+[node name="CollisionShape2D" parent="CaptureArea" index="1" unique_id=1725909082]
+position = Vector2(-0.27808213, -0.3)
+shape = SubResource("RectangleShape2D_wwllm")
+
+[node name="CaptureArea5" parent="." unique_id=1043393287 instance=ExtResource("8_rsxae")]
+position = Vector2(1098, 684)
+scale = Vector2(365, 200)
+
+[node name="Sprite2D" parent="CaptureArea5" index="0" unique_id=2052795631]
+material = SubResource("ShaderMaterial_3nb3e")
+position = Vector2(0.24657533, -0.01999991)
+scale = Vector2(0.59178096, 1.6800002)
+
+[node name="CollisionShape2D" parent="CaptureArea5" index="1" unique_id=1725909082]
+position = Vector2(0.24657536, -0.01999998)
+shape = SubResource("RectangleShape2D_15ohx")
+
+[node name="CaptureArea2" parent="." unique_id=646186409 instance=ExtResource("8_rsxae")]
+position = Vector2(1487, 887)
+scale = Vector2(365, 200)
+
+[node name="Sprite2D" parent="CaptureArea2" index="0" unique_id=2052795631]
+material = SubResource("ShaderMaterial_wfl2g")
+position = Vector2(0.2739726, -0.034999937)
+scale = Vector2(0.41643885, 1.6800001)
+
+[node name="CollisionShape2D" parent="CaptureArea2" index="1" unique_id=1725909082]
+position = Vector2(0.273973, -0.034999847)
+shape = SubResource("RectangleShape2D_t7cx7")
+
+[node name="CaptureArea4" parent="." unique_id=1501616499 instance=ExtResource("8_rsxae")]
+position = Vector2(1024, 147.99992)
+scale = Vector2(365, 200)
+
+[node name="Sprite2D" parent="CaptureArea4" index="0" unique_id=2052795631]
+material = SubResource("ShaderMaterial_plj1m")
+position = Vector2(0.2506848, -0.039999783)
+scale = Vector2(0.50136983, 1.0799996)
+
+[node name="CollisionShape2D" parent="CaptureArea4" index="1" unique_id=1725909082]
+position = Vector2(0.25068498, -0.039999783)
+shape = SubResource("RectangleShape2D_uuqd8")
+
+[node name="CaptureArea3" parent="." unique_id=768799365 instance=ExtResource("8_rsxae")]
+position = Vector2(184.00002, 913)
+scale = Vector2(365, 200)
+
+[node name="Sprite2D" parent="CaptureArea3" index="0" unique_id=2052795631]
+material = SubResource("ShaderMaterial_gdul3")
+position = Vector2(0.3383561, -0.16499987)
+scale = Vector2(0.5013699, 1.68)
+
+[node name="CollisionShape2D" parent="CaptureArea3" index="1" unique_id=1725909082]
+position = Vector2(0.33833557, -0.16499996)
+shape = SubResource("RectangleShape2D_3jeoq")
+
+[editable path="CaptureArea"]
+[editable path="CaptureArea5"]
+[editable path="CaptureArea2"]
+[editable path="CaptureArea4"]
+[editable path="CaptureArea3"]

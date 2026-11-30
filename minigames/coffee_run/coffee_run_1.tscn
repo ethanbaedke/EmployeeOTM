@@ -1,0 +1,68 @@
+[gd_scene format=3 uid="uid://c602q0q8qjsfn"]
+
+[ext_resource type="Script" uid="uid://un60s6vccvbu" path="res://minigames/coffee_run/CoffeeRun.cs" id="1_26183"]
+[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="3_e5f7s"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_s6oqh"]
+[ext_resource type="PackedScene" uid="uid://bepm3h4a0pmj4" path="res://entities/coffee_pot.tscn" id="6_1ican"]
+[ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="6_mv618"]
+[ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="7_7mb3i"]
+[ext_resource type="PackedScene" uid="uid://dprimbgd8la1p" path="res://minigames/generic_maps/map_1.tscn" id="8_2af3h"]
+[ext_resource type="PackedScene" uid="uid://daas8h06bepum" path="res://entities/coffee_recipient.tscn" id="8_dgxen"]
+
+[node name="CoffeeRun" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_coffeePots", "_coffeeRecipients", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+script = ExtResource("1_26183")
+_coffeePots = [NodePath("CoffeePot"), NodePath("CoffeePot2"), NodePath("CoffeePot4"), NodePath("CoffeePot3")]
+_coffeeRecipients = [NodePath("CoffeeRecipient"), NodePath("CoffeeRecipient2"), NodePath("CoffeeRecipient3"), NodePath("CoffeeRecipient4")]
+_scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
+_countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
+_camera = NodePath("Camera2D")
+_tutorial = NodePath("CanvasLayer/MiniGameTutorial")
+_miniGameDescription = "Grab brewed coffee and deliver it to management."
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
+
+[node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("6_mv618")]
+
+[node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("7_7mb3i")]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=211476339]
+position = Vector2(960, 540)
+script = ExtResource("3_e5f7s")
+
+[node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("4_s6oqh")]
+position = Vector2(491, 648)
+
+[node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("4_s6oqh")]
+position = Vector2(521, 248)
+
+[node name="Scientist3" parent="." unique_id=1859229547 instance=ExtResource("4_s6oqh")]
+position = Vector2(1403, 248)
+
+[node name="Scientist4" parent="." unique_id=1556663606 instance=ExtResource("4_s6oqh")]
+position = Vector2(1330, 1048)
+
+[node name="Map1" parent="." unique_id=351335588 instance=ExtResource("8_2af3h")]
+
+[node name="CoffeePot" parent="." unique_id=1259655962 instance=ExtResource("6_1ican")]
+position = Vector2(959, 190)
+
+[node name="CoffeePot2" parent="." unique_id=210391430 instance=ExtResource("6_1ican")]
+position = Vector2(1816, 390)
+
+[node name="CoffeePot4" parent="." unique_id=1185332081 instance=ExtResource("6_1ican")]
+position = Vector2(1328, 590)
+
+[node name="CoffeePot3" parent="." unique_id=1972183967 instance=ExtResource("6_1ican")]
+position = Vector2(105, 790)
+
+[node name="CoffeeRecipient" parent="." unique_id=868211408 instance=ExtResource("8_dgxen")]
+position = Vector2(107, 414)
+
+[node name="CoffeeRecipient2" parent="." unique_id=1622063782 instance=ExtResource("8_dgxen")]
+position = Vector2(912, 1014)
+
+[node name="CoffeeRecipient3" parent="." unique_id=212735997 instance=ExtResource("8_dgxen")]
+position = Vector2(696, 614)
+
+[node name="CoffeeRecipient4" parent="." unique_id=2092884689 instance=ExtResource("8_dgxen")]
+position = Vector2(1816, 1014)

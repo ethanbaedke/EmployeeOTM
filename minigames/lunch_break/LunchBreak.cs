@@ -3,7 +3,7 @@ using System;
 using Godot.Collections;
 using System.Linq;
 
-public partial class KingOfTheHill : MiniGame, INameProvider
+public partial class LunchBreak : MiniGame, INameProvider
 {
     [Export] private CaptureArea[] _captureAreas;
 

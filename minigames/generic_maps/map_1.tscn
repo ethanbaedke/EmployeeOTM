@@ -1,0 +1,48 @@
+[gd_scene format=3 uid="uid://dprimbgd8la1p"]
+
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="1_mkt1p"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="6_vfkbl"]
+
+[node name="Map1" type="Node2D" unique_id=739882208]
+
+[node name="MapOutline" parent="." unique_id=2146941401 instance=ExtResource("1_mkt1p")]
+
+[node name="Platforms" type="Node2D" parent="." unique_id=2026935437]
+
+[node name="DirtPlatform" parent="Platforms" unique_id=628941640 instance=ExtResource("6_vfkbl")]
+position = Vector2(593, 1016)
+
+[node name="DirtPlatform6" parent="Platforms" unique_id=1917967136 instance=ExtResource("6_vfkbl")]
+position = Vector2(0, 880)
+
+[node name="DirtPlatform8" parent="Platforms" unique_id=843329244 instance=ExtResource("6_vfkbl")]
+position = Vector2(0, 480)
+
+[node name="DirtPlatform3" parent="Platforms" unique_id=1131844496 instance=ExtResource("6_vfkbl")]
+position = Vector2(960, 880)
+
+[node name="DirtPlatform9" parent="Platforms" unique_id=766701469 instance=ExtResource("6_vfkbl")]
+position = Vector2(593, 680)
+
+[node name="DirtPlatform11" parent="Platforms" unique_id=1344468092 instance=ExtResource("6_vfkbl")]
+position = Vector2(593, 280)
+
+[node name="DirtPlatform13" parent="Platforms" unique_id=1637421615 instance=ExtResource("6_vfkbl")]
+position = Vector2(960, 280)
+
+[node name="DirtPlatform5" parent="Platforms" unique_id=528085648 instance=ExtResource("6_vfkbl")]
+position = Vector2(1920, 480)
+
+[node name="DirtPlatform12" parent="Platforms" unique_id=1182715623 instance=ExtResource("6_vfkbl")]
+position = Vector2(1327, 280)
+
+[node name="DirtPlatform4" parent="Platforms" unique_id=2028429464 instance=ExtResource("6_vfkbl")]
+position = Vector2(1327, 680)
+
+[node name="DirtPlatform2" parent="Platforms" unique_id=324618006 instance=ExtResource("6_vfkbl")]
+position = Vector2(809, 1095)
+rotation = 1.5707964
+
+[node name="DirtPlatform7" parent="Platforms" unique_id=765084019 instance=ExtResource("6_vfkbl")]
+position = Vector2(593, 680)
+rotation = 1.5707964
