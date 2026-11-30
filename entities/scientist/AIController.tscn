@@ -7,10 +7,11 @@ script = ExtResource("1_5x5pa")
 _debugLabel = NodePath("DebugLabel")
 
 [node name="DebugLabel" type="Label" parent="." unique_id=163882313]
-offset_left = -19.0
-offset_top = -97.0
-offset_right = 21.0
-offset_bottom = -47.0
+offset_left = -20.0
+offset_top = -150.0
+offset_right = 20.0
+offset_bottom = -100.0
 theme_override_colors/font_color = Color(1, 0, 0, 1)
 theme_override_font_sizes/font_size = 36
 text = "AI"
+horizontal_alignment = 1
