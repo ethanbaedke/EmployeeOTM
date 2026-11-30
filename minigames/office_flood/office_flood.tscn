@@ -79,6 +79,7 @@ position = Vector2(0, -1005)
 shape = SubResource("RectangleShape2D_j7lbw")
 
 [node name="WaterArea" type="Area2D" parent="Camera2D" unique_id=211241310]
+z_index = 1
 position = Vector2(0, 540)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Camera2D/WaterArea" unique_id=1883327106]
