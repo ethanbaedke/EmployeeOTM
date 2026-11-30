@@ -18,6 +18,7 @@ public partial class MiniGameSelection : Control
     private const int NUM_SELECTION_HIGHLIGHTS = 20;
 
     private Array<Array<PackedScene>> _miniGames = new Array<Array<PackedScene>>();
+    private Array<Array<PackedScene>> _miniGameOrder = new Array<Array<PackedScene>>();
     private Array<Label> _miniGameLabels = new Array<Label>();
     private Label _highlightedLabel = null;
 
@@ -25,25 +26,51 @@ public partial class MiniGameSelection : Control
     {
         OTMLogger.Instance.Info(this, "Selecting mini-game.");
 
-        int startInd = GD.RandRange(0, _miniGames.Count - 1);
+        if (_miniGameOrder.Count == 0)
+        {
+            SetMiniGameOrder();
+        }
 
-        // Selection animation, excluding the final selection.
-        int miniGameIndex = startInd;
+        // Grab the next mini-game.
+        Array<PackedScene> miniGame = _miniGameOrder[0];
+        _miniGameOrder.RemoveAt(0);
+
+        // Selection animation.
+        int targetInd = _miniGames.IndexOf(miniGame);
+        Array<int> animationOrder = new Array<int>();
+        for (int i = 0; i < _miniGames.Count; i++)
+        {
+            animationOrder.Add(i);
+        }
+        animationOrder.Remove(targetInd);
         for (int i = 0; i < NUM_SELECTION_HIGHLIGHTS; i++)
         {
-            miniGameIndex = (startInd + i) % _miniGames.Count;
-            HighlightMiniGame(miniGameIndex);
+            int highlightInd = i % animationOrder.Count;
+            if (i == NUM_SELECTION_HIGHLIGHTS - 1)
+            {
+                highlightInd = _miniGames.IndexOf(miniGame);
+            }
+
+            HighlightMiniGame(highlightInd);
             float percentFinished = i / (float)NUM_SELECTION_HIGHLIGHTS;
             float waitTime = _selectionHoldTime.Sample(percentFinished);
             await ToSignal(GetTree().CreateTimer(waitTime), SceneTreeTimer.SignalName.Timeout);
         }
 
         // Select the actual mini-game.
-        OTMLogger.Instance.Info(this, $"{GetMiniGameNameFromScene(_miniGames[miniGameIndex][0])} selected.");
-        SelectedHighlightMiniGame(miniGameIndex);
+        OTMLogger.Instance.Info(this, $"{GetMiniGameNameFromScene(miniGame[0])} selected.");
+        SelectedHighlightMiniGame(_miniGames.IndexOf(miniGame));
         await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
-        int miniGameVersion = GD.RandRange(0, _miniGames[miniGameIndex].Count - 1);
-        return _miniGames[miniGameIndex][miniGameVersion];
+        int miniGameVersion = GD.RandRange(0, miniGame.Count - 1);
+        return miniGame[miniGameVersion];
+    }
+
+    private void SetMiniGameOrder()
+    {
+        OTMLogger.Instance.Info(this, "No mini-games in queue. Setting order.");
+
+        _miniGameOrder = _miniGames.Duplicate();
+        _miniGameOrder.Shuffle();
     }
 
     // Highlights a mini-game during our animation.
