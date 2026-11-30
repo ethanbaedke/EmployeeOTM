@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="1_ll2xe"]
 [ext_resource type="PackedScene" uid="uid://crtjetvxkwxpi" path="res://ui/color_selector.tscn" id="2_2wvic"]
 [ext_resource type="PackedScene" uid="uid://j3xevbmsvxst" path="res://ui/sprite_selector.tscn" id="3_tftiq"]
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_tftiq"]
 
 [sub_resource type="Gradient" id="Gradient_xrgmn"]
 colors = PackedColorArray(0.15, 0.15, 0.15, 1, 0.15, 0.15, 0.15, 1)
@@ -408,9 +409,6 @@ _data = {
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tftiq"]
 size = Vector2(196, 256)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xrgmn"]
-size = Vector2(100, 1080)
-
 [node name="Lobby" type="Node2D" unique_id=1361497438 node_paths=PackedStringArray("_joinDoorsAnimPlayer", "_joinParent", "_elevatorAnimPlayer", "_startArea", "_startAreaShape", "_elevatorPositions", "_colorChangeArea", "_colorChangeParent", "_colorSelector", "_spriteChangeArea", "_spriteChangeParent", "_spriteSelector")]
 script = ExtResource("1_2wvic")
 _joinDoorsAnimPlayer = NodePath("JoinDoor/AnimationPlayer")
@@ -427,7 +425,7 @@ _spriteChangeParent = NodePath("SpriteChangeStation/Back/ChangeParent")
 _spriteSelector = NodePath("SpriteChangeStation/SpriteSelector")
 
 [node name="Elevator" type="Node2D" parent="." unique_id=1081053051]
-position = Vector2(1724, -3)
+position = Vector2(1629, -3)
 
 [node name="Shaft" type="Sprite2D" parent="Elevator" unique_id=343751863]
 position = Vector2(68, 524.00006)
@@ -502,7 +500,7 @@ shape = SubResource("RectangleShape2D_2wvic")
 disabled = true
 
 [node name="JoinDoor" type="Node2D" parent="." unique_id=1528450666]
-position = Vector2(1145, 917)
+position = Vector2(1253, 320)
 
 [node name="Back" type="Sprite2D" parent="JoinDoor" unique_id=594810741]
 clip_children = 2
@@ -552,7 +550,17 @@ texture = SubResource("GradientTexture1D_1l4d5")
 libraries/ = SubResource("AnimationLibrary_1gg6n")
 
 [node name="ColorChangeStation" type="Node2D" parent="." unique_id=780588334]
-position = Vector2(408, 349)
+position = Vector2(215, 720)
+
+[node name="Label" type="Label" parent="ColorChangeStation" unique_id=1787814782]
+offset_left = -98.0
+offset_top = -192.0
+offset_right = 98.0
+offset_bottom = -128.0
+theme_override_font_sizes/font_size = 32
+text = "COLORS"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Back" type="Sprite2D" parent="ColorChangeStation" unique_id=1658385623]
 clip_children = 2
@@ -588,7 +596,17 @@ position = Vector2(0, -64)
 scale = Vector2(1e-05, 1e-05)
 
 [node name="SpriteChangeStation" type="Node2D" parent="." unique_id=1875471083]
-position = Vector2(1146, 349)
+position = Vector2(214, 320)
+
+[node name="Label" type="Label" parent="SpriteChangeStation" unique_id=2000230535]
+offset_left = -98.0
+offset_top = -192.0
+offset_right = 98.0
+offset_bottom = -128.0
+theme_override_font_sizes/font_size = 32
+text = "SKINS"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Back" type="Sprite2D" parent="SpriteChangeStation" unique_id=1810938289]
 clip_children = 2
@@ -623,64 +641,30 @@ shape = SubResource("RectangleShape2D_tftiq")
 position = Vector2(0, -64)
 scale = Vector2(1e-05, 1e-05)
 
-[node name="Platforms" type="Node2D" parent="." unique_id=1602256485]
+[node name="MapOutline" parent="." unique_id=2146941401 instance=ExtResource("4_tftiq")]
 
-[node name="DirtPlatform12" parent="Platforms" unique_id=680107740 instance=ExtResource("1_ll2xe")]
-position = Vector2(40, -3)
+[node name="DirtPlatform" parent="." unique_id=2145954254 instance=ExtResource("1_ll2xe")]
+position = Vector2(1253, 480)
 
-[node name="DirtPlatform13" parent="Platforms" unique_id=1412761017 instance=ExtResource("1_ll2xe")]
-position = Vector2(408, -3)
+[node name="DirtPlatform4" parent="." unique_id=680107740 instance=ExtResource("1_ll2xe")]
+position = Vector2(886, 480)
 
-[node name="DirtPlatform14" parent="Platforms" unique_id=753190907 instance=ExtResource("1_ll2xe")]
-position = Vector2(776, -3)
+[node name="DirtPlatform7" parent="." unique_id=668145402 instance=ExtResource("1_ll2xe")]
+position = Vector2(886, 880)
 
-[node name="DirtPlatform15" parent="Platforms" unique_id=1019040931 instance=ExtResource("1_ll2xe")]
-position = Vector2(1145, -3)
+[node name="DirtPlatform5" parent="." unique_id=1168459489 instance=ExtResource("1_ll2xe")]
+position = Vector2(215, 480)
 
-[node name="DirtPlatform16" parent="Platforms" unique_id=1806892231 instance=ExtResource("1_ll2xe")]
-position = Vector2(1513, -3)
+[node name="DirtPlatform8" parent="." unique_id=462454082 instance=ExtResource("1_ll2xe")]
+position = Vector2(215, 880)
 
-[node name="DirtPlatform17" parent="Platforms" unique_id=72039984 instance=ExtResource("1_ll2xe")]
-position = Vector2(1881, -3)
+[node name="DirtPlatform6" parent="." unique_id=1511877868 instance=ExtResource("1_ll2xe")]
+position = Vector2(550.5, 680)
 
-[node name="DirtPlatform18" parent="Platforms" unique_id=343303974 instance=ExtResource("1_ll2xe")]
-position = Vector2(40, 1077)
+[node name="DirtPlatform2" parent="." unique_id=851349031 instance=ExtResource("1_ll2xe")]
+position = Vector2(1469, 328)
+rotation = 1.5707964
 
-[node name="DirtPlatform19" parent="Platforms" unique_id=459327012 instance=ExtResource("1_ll2xe")]
-position = Vector2(408, 1077)
-
-[node name="DirtPlatform20" parent="Platforms" unique_id=1411613688 instance=ExtResource("1_ll2xe")]
-position = Vector2(776, 1077)
-
-[node name="DirtPlatform21" parent="Platforms" unique_id=1529268808 instance=ExtResource("1_ll2xe")]
-position = Vector2(1145, 1077)
-
-[node name="DirtPlatform22" parent="Platforms" unique_id=2104262824 instance=ExtResource("1_ll2xe")]
-position = Vector2(1513, 1077)
-
-[node name="DirtPlatform23" parent="Platforms" unique_id=1248404286 instance=ExtResource("1_ll2xe")]
-position = Vector2(1881, 1077)
-
-[node name="StaticBody2D" type="StaticBody2D" parent="Platforms" unique_id=1758710770]
-position = Vector2(-52, 526)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/StaticBody2D" unique_id=1384594478]
-shape = SubResource("RectangleShape2D_xrgmn")
-
-[node name="StaticBody2D2" type="StaticBody2D" parent="Platforms" unique_id=2078053831]
-position = Vector2(1972, 532)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Platforms/StaticBody2D2" unique_id=615908291]
-shape = SubResource("RectangleShape2D_xrgmn")
-
-[node name="DirtPlatform" parent="Platforms" unique_id=739849772 instance=ExtResource("1_ll2xe")]
-position = Vector2(408, 893)
-
-[node name="DirtPlatform2" parent="Platforms" unique_id=538354860 instance=ExtResource("1_ll2xe")]
-position = Vector2(777, 701)
-
-[node name="DirtPlatform3" parent="Platforms" unique_id=282275589 instance=ExtResource("1_ll2xe")]
-position = Vector2(408, 509)
-
-[node name="DirtPlatform4" parent="Platforms" unique_id=653172813 instance=ExtResource("1_ll2xe")]
-position = Vector2(1146, 509)
+[node name="DirtPlatform3" parent="." unique_id=2010057752 instance=ExtResource("1_ll2xe")]
+position = Vector2(1469, -39)
+rotation = 1.5707964
