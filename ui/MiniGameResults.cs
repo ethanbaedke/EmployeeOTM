@@ -9,8 +9,8 @@ public partial class MiniGameResults : Control
     [Export] private Panel[] _employeeStands;
     [Export] private TextureRect[] _employeeTextures;
 
-    private const float MINIMUM_HEIGHT = 276.0f;
-    private const float MAXIUMUM_HEIGHT = 676.0f;
+    private const float MINIMUM_HEIGHT = 176.0f;
+    private const float MAXIUMUM_HEIGHT = 776.0f;
     private const float EMPLOYEE_RAISE_SEPERATION_TIME = 0.25f;
     private const float EMPLOYEE_RAISE_TIME = 1.0f;
     private const Tween.EaseType EMPLOYEE_RAISE_EASE_TYPE = Tween.EaseType.Out;

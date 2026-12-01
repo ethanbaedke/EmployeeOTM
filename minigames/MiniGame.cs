@@ -175,10 +175,22 @@ public abstract partial class MiniGame : Node2D
     // Called once when the mini-game is ending to set the amount of points each employee should get.
     private void AwardMiniGamePoints()
     {
-        Scientist[] finishOrder = new Array<Scientist>(_scientists).OrderBy(p => p.HeldEmployeeData.MiniGamePointTracker).ThenByDescending(p => p.HeldEmployeeData.TotalPoints).ToArray();
-        for (int i = 0; i < 4; i++)
+        Scientist[] finishOrder = new Array<Scientist>(_scientists).OrderBy(p => p.HeldEmployeeData.MiniGamePointTracker).ToArray();
+        int toAward = 0;
+        int i = 0;
+        while (i < 4)
         {
-            finishOrder[i].HeldEmployeeData.PointsToAwardFromLastMiniGame = i;
+            finishOrder[i].HeldEmployeeData.PointsToAwardFromLastMiniGame = toAward;
+
+            int current = finishOrder[i].HeldEmployeeData.MiniGamePointTracker;
+            while (i < 3 && finishOrder[i + 1].HeldEmployeeData.MiniGamePointTracker == current)
+            {
+                i++;
+                finishOrder[i].HeldEmployeeData.PointsToAwardFromLastMiniGame = toAward;
+            }
+
+            i++;
+            toAward++;
         }
     }
 
