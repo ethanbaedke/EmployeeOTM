@@ -1,0 +1,92 @@
+[gd_scene format=3 uid="uid://bf0d0lausc3es"]
+
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="1_pywqt"]
+
+[node name="MapOutline" type="Node2D" unique_id=2146941401]
+
+[node name="Ceiling" type="Node2D" parent="." unique_id=455016451]
+z_index = 2
+
+[node name="DirtPlatform" parent="Ceiling" unique_id=680107740 instance=ExtResource("1_pywqt")]
+position = Vector2(960, 0)
+
+[node name="DirtPlatform5" parent="Ceiling" unique_id=1479897623 instance=ExtResource("1_pywqt")]
+position = Vector2(1327, 0)
+
+[node name="DirtPlatform6" parent="Ceiling" unique_id=1527761938 instance=ExtResource("1_pywqt")]
+position = Vector2(1694, 0)
+
+[node name="DirtPlatform7" parent="Ceiling" unique_id=549311763 instance=ExtResource("1_pywqt")]
+position = Vector2(2061, 0)
+
+[node name="DirtPlatform2" parent="Ceiling" unique_id=1286426789 instance=ExtResource("1_pywqt")]
+position = Vector2(593, 0)
+
+[node name="DirtPlatform3" parent="Ceiling" unique_id=783949932 instance=ExtResource("1_pywqt")]
+position = Vector2(226, 0)
+
+[node name="DirtPlatform4" parent="Ceiling" unique_id=1792307462 instance=ExtResource("1_pywqt")]
+position = Vector2(-141, 0)
+
+[node name="Floor" type="Node2D" parent="." unique_id=1310291288]
+z_index = 2
+position = Vector2(0, 1080)
+
+[node name="DirtPlatform" parent="Floor" unique_id=761650378 instance=ExtResource("1_pywqt")]
+position = Vector2(960, 0)
+collision_layer = 3
+
+[node name="DirtPlatform5" parent="Floor" unique_id=1320821797 instance=ExtResource("1_pywqt")]
+position = Vector2(1327, 0)
+collision_layer = 3
+
+[node name="DirtPlatform6" parent="Floor" unique_id=1919177274 instance=ExtResource("1_pywqt")]
+position = Vector2(1694, 0)
+collision_layer = 3
+
+[node name="DirtPlatform7" parent="Floor" unique_id=673161670 instance=ExtResource("1_pywqt")]
+position = Vector2(2061, 0)
+collision_layer = 3
+
+[node name="DirtPlatform2" parent="Floor" unique_id=400413620 instance=ExtResource("1_pywqt")]
+position = Vector2(593, 0)
+collision_layer = 3
+
+[node name="DirtPlatform3" parent="Floor" unique_id=682752842 instance=ExtResource("1_pywqt")]
+position = Vector2(226, 0)
+collision_layer = 3
+
+[node name="DirtPlatform4" parent="Floor" unique_id=1599881231 instance=ExtResource("1_pywqt")]
+position = Vector2(-141, 0)
+collision_layer = 3
+
+[node name="LeftWall" type="Node2D" parent="." unique_id=1308620429]
+z_index = 1
+
+[node name="DirtPlatform" parent="LeftWall" unique_id=422729973 instance=ExtResource("1_pywqt")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+
+[node name="DirtPlatform3" parent="LeftWall" unique_id=672301749 instance=ExtResource("1_pywqt")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+
+[node name="DirtPlatform2" parent="LeftWall" unique_id=1764298704 instance=ExtResource("1_pywqt")]
+position = Vector2(0, 907)
+rotation = 1.5707964
+
+[node name="RightWall" type="Node2D" parent="." unique_id=1254143685]
+z_index = 1
+position = Vector2(1920, 0)
+
+[node name="DirtPlatform" parent="RightWall" unique_id=1851723086 instance=ExtResource("1_pywqt")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+
+[node name="DirtPlatform3" parent="RightWall" unique_id=1613685593 instance=ExtResource("1_pywqt")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+
+[node name="DirtPlatform2" parent="RightWall" unique_id=45835476 instance=ExtResource("1_pywqt")]
+position = Vector2(0, 907)
+rotation = 1.5707964

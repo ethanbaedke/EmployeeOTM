@@ -1,11 +1,12 @@
 [gd_scene format=3 uid="uid://c57njtnyyu2oe"]
 
-[ext_resource type="Script" uid="uid://cpvwi0o15qnft" path="res://levels/MailRoom.cs" id="1_s7n27"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://levels/MiniGameCamera.cs" id="2_1owl5"]
+[ext_resource type="Script" uid="uid://cpvwi0o15qnft" path="res://minigames/mail_room/MailRoom.cs" id="1_s7n27"]
+[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="2_1owl5"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="3_plpwo"]
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="4_uujly"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="6_4j47b"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="7_h2pvg"]
+[ext_resource type="Texture2D" uid="uid://b8xy2jtkjgtpq" path="res://entities/platform.PNG" id="7_io768"]
 
 [sub_resource type="Curve" id="Curve_ynfla"]
 _data = [Vector2(0, 1), 0.0, -2.0, 0, 0, Vector2(1, 0.10344827), 0.0, 0.0, 0, 0]
@@ -20,9 +21,6 @@ point_count = 2
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_o3a2j"]
-size = Vector2(100, 1080)
-
 [sub_resource type="Gradient" id="Gradient_s7n27"]
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_8d1sn"]
@@ -32,8 +30,8 @@ width = 1
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1owl5"]
 size = Vector2(192, 66)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_s7n27"]
-size = Vector2(430, 66)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_nesfp"]
+size = Vector2(431, 64)
 
 [sub_resource type="Gradient" id="Gradient_1owl5"]
 colors = PackedColorArray(0.5, 0, 0, 1, 1, 1, 1, 1)
@@ -42,18 +40,17 @@ colors = PackedColorArray(0.5, 0, 0, 1, 1, 1, 1, 1)
 gradient = SubResource("Gradient_1owl5")
 width = 1
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_io768"]
+size = Vector2(183, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_s7n27"]
+size = Vector2(184, 64)
+
 [sub_resource type="Gradient" id="Gradient_uujly"]
 colors = PackedColorArray(0, 0, 0.5, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_w0x6i"]
 gradient = SubResource("Gradient_uujly")
-width = 1
-
-[sub_resource type="Gradient" id="Gradient_8d1sn"]
-colors = PackedColorArray(0.5, 0.5, 0.5, 1, 1, 1, 1, 1)
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_s7n27"]
-gradient = SubResource("Gradient_8d1sn")
 width = 1
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8d1sn"]
@@ -82,6 +79,13 @@ _camera = NodePath("Camera2D")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Drop packages in their matching hoppers."
 
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
+
+[node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("6_4j47b")]
+metadata/_edit_use_anchors_ = true
+
+[node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("7_h2pvg")]
+
 [node name="Camera2D" type="Camera2D" parent="." unique_id=78114846]
 position = Vector2(960, 540)
 script = ExtResource("2_1owl5")
@@ -101,71 +105,107 @@ position = Vector2(1357, 508)
 [node name="Scientist4" parent="." unique_id=1556663606 instance=ExtResource("3_plpwo")]
 position = Vector2(1520, 1048)
 
+[node name="LeftWall" type="Node2D" parent="." unique_id=883026607]
+z_index = 1
+
+[node name="DirtPlatform" parent="LeftWall" unique_id=680107740 instance=ExtResource("4_uujly")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+collision_layer = 5
+
+[node name="DirtPlatform3" parent="LeftWall" unique_id=336074830 instance=ExtResource("4_uujly")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+collision_layer = 5
+
+[node name="DirtPlatform2" parent="LeftWall" unique_id=385366367 instance=ExtResource("4_uujly")]
+position = Vector2(0, 907)
+rotation = 1.5707964
+collision_layer = 5
+
+[node name="RightWall" type="Node2D" parent="." unique_id=105728809]
+z_index = 1
+position = Vector2(1920, 0)
+
+[node name="DirtPlatform" parent="RightWall" unique_id=395519802 instance=ExtResource("4_uujly")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+collision_layer = 5
+
+[node name="DirtPlatform3" parent="RightWall" unique_id=1419813847 instance=ExtResource("4_uujly")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+collision_layer = 5
+
+[node name="DirtPlatform2" parent="RightWall" unique_id=790799496 instance=ExtResource("4_uujly")]
+position = Vector2(0, 907)
+rotation = 1.5707964
+collision_layer = 5
+
 [node name="DirtPlatform12" parent="." unique_id=1553320347 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(29, 0)
 collision_layer = 5
 
 [node name="DirtPlatform13" parent="." unique_id=1965337230 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(398, 0)
 collision_layer = 5
 
 [node name="DirtPlatform14" parent="." unique_id=1528435103 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(959, 0)
 collision_layer = 5
 
-[node name="DirtPlatform16" parent="." unique_id=680107740 instance=ExtResource("4_uujly")]
+[node name="DirtPlatform16" parent="." unique_id=159182899 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(1520, 0)
 collision_layer = 5
 
 [node name="DirtPlatform17" parent="." unique_id=342086237 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(1889, 0)
 collision_layer = 5
 
 [node name="DirtPlatform19" parent="." unique_id=1062873516 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(398, 1080)
-collision_layer = 5
+collision_layer = 7
 
 [node name="DirtPlatform20" parent="." unique_id=1817116692 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(959, 1080)
-collision_layer = 5
+collision_layer = 7
 
 [node name="DirtPlatform21" parent="." unique_id=215887808 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(1520, 1080)
-collision_layer = 5
+collision_layer = 7
 
 [node name="DirtPlatform25" parent="." unique_id=246998863 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(-2, 540)
-collision_layer = 5
+collision_layer = 7
 
 [node name="DirtPlatform26" parent="." unique_id=626185073 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(559, 540)
-collision_layer = 5
+collision_layer = 7
 
 [node name="DirtPlatform27" parent="." unique_id=1195974191 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(1357, 540)
-collision_layer = 5
+collision_layer = 7
 
 [node name="DirtPlatform28" parent="." unique_id=82845423 instance=ExtResource("4_uujly")]
+z_index = 1
 position = Vector2(1918, 540)
-collision_layer = 5
-
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1604060188]
-position = Vector2(-54, 526)
-collision_layer = 5
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=57227153]
-position = Vector2(4, 0)
-shape = SubResource("RectangleShape2D_o3a2j")
-
-[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=1917195559]
-position = Vector2(1970, 532)
-collision_layer = 5
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=1560606836]
-shape = SubResource("RectangleShape2D_o3a2j")
+collision_layer = 7
 
 [node name="PackagePlatform" type="StaticBody2D" parent="." unique_id=451414405]
+z_index = 1
 position = Vector2(280, 541)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform" unique_id=561536589]
 scale = Vector2(192, 66)
@@ -175,6 +215,7 @@ texture = SubResource("GradientTexture1D_8d1sn")
 shape = SubResource("RectangleShape2D_1owl5")
 
 [node name="PackagePlatform4" type="StaticBody2D" parent="." unique_id=1836492478]
+z_index = 1
 position = Vector2(680, 1)
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform4" unique_id=1879100852]
@@ -185,6 +226,7 @@ texture = SubResource("GradientTexture1D_8d1sn")
 shape = SubResource("RectangleShape2D_1owl5")
 
 [node name="PackagePlatform5" type="StaticBody2D" parent="." unique_id=1131695997]
+z_index = 1
 position = Vector2(1241, 1)
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform5" unique_id=1459084456]
@@ -196,36 +238,49 @@ shape = SubResource("RectangleShape2D_1owl5")
 
 [node name="PackagePlatform3" type="StaticBody2D" parent="." unique_id=1682335770]
 position = Vector2(959, 541)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform3" unique_id=455940311]
-scale = Vector2(430, 66)
+position = Vector2(-0.49999, -1.0000169)
+scale = Vector2(430.99997, 63.999966)
 texture = SubResource("GradientTexture1D_8d1sn")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PackagePlatform3" unique_id=348128109]
-shape = SubResource("RectangleShape2D_s7n27")
+position = Vector2(-0.5, -1)
+shape = SubResource("RectangleShape2D_nesfp")
 
 [node name="PackagePlatform8" type="StaticBody2D" parent="." unique_id=701918912]
+z_index = 1
 position = Vector2(0, 1081)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform8" unique_id=1284938143]
-scale = Vector2(430, 66)
+position = Vector2(123.5, -0.9999676)
+scale = Vector2(183, 64.00006)
 texture = SubResource("GradientTexture1D_plpwo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PackagePlatform8" unique_id=769206833]
-shape = SubResource("RectangleShape2D_s7n27")
+position = Vector2(123.5, -1)
+shape = SubResource("RectangleShape2D_io768")
 
 [node name="PackagePlatform9" type="StaticBody2D" parent="." unique_id=1088875020]
+z_index = 1
 position = Vector2(1921, 1081)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform9" unique_id=250843255]
-scale = Vector2(430, 66)
+position = Vector2(-125.00006, -0.9999676)
+scale = Vector2(183.99994, 64.00006)
 texture = SubResource("GradientTexture1D_plpwo")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="PackagePlatform9" unique_id=1872664075]
+position = Vector2(-125, -1)
 shape = SubResource("RectangleShape2D_s7n27")
 
 [node name="PackagePlatform2" type="StaticBody2D" parent="." unique_id=1187099832]
+z_index = 1
 position = Vector2(1639, 541)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform2" unique_id=1890977600]
 scale = Vector2(192, 66)
@@ -235,7 +290,9 @@ texture = SubResource("GradientTexture1D_8d1sn")
 shape = SubResource("RectangleShape2D_1owl5")
 
 [node name="PackagePlatform6" type="StaticBody2D" parent="." unique_id=1017251739]
+z_index = 1
 position = Vector2(1241, 1081)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform6" unique_id=2023134154]
 scale = Vector2(192, 66)
@@ -245,7 +302,9 @@ texture = SubResource("GradientTexture1D_w0x6i")
 shape = SubResource("RectangleShape2D_1owl5")
 
 [node name="PackagePlatform7" type="StaticBody2D" parent="." unique_id=1667670804]
+z_index = 1
 position = Vector2(680, 1081)
+collision_layer = 3
 
 [node name="Sprite2D" type="Sprite2D" parent="PackagePlatform7" unique_id=1094204275]
 scale = Vector2(192, 66)
@@ -259,8 +318,21 @@ position = Vector2(959, 541)
 collision_layer = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="CenterColumn" unique_id=1245307527]
-scale = Vector2(66, 1146)
-texture = SubResource("GradientTexture1D_s7n27")
+rotation = 1.5707964
+scale = Vector2(0.435, 0.6)
+texture = ExtResource("7_io768")
+
+[node name="Sprite2D2" type="Sprite2D" parent="CenterColumn" unique_id=1131503467]
+position = Vector2(0, 367)
+rotation = 1.5707964
+scale = Vector2(0.435, 0.6)
+texture = ExtResource("7_io768")
+
+[node name="Sprite2D3" type="Sprite2D" parent="CenterColumn" unique_id=77770852]
+position = Vector2(0, -367)
+rotation = 1.5707964
+scale = Vector2(0.435, 0.6)
+texture = ExtResource("7_io768")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="CenterColumn" unique_id=909601958]
 shape = SubResource("RectangleShape2D_8d1sn")
@@ -388,13 +460,6 @@ collision_mask = 4
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightRedHopper" unique_id=464816573]
 shape = SubResource("RectangleShape2D_plpwo")
-
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
-
-[node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("6_4j47b")]
-metadata/_edit_use_anchors_ = true
-
-[node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("7_h2pvg")]
 
 [node name="LeftRedHopperSuccessIndicatorPosition" type="Node2D" parent="." unique_id=1847835457]
 position = Vector2(104, 968)

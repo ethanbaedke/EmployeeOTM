@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://7h1cjt085l44"]
+
+[ext_resource type="Script" uid="uid://dqhs2wyr5o4ic" path="res://minigames/unhinged_coworker/UnhingedCoworker.cs" id="1_xkthf"]
+[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="2_th4as"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="3_ebp0x"]
+[ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="5_2ysi6"]
+[ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="6_64411"]
+[ext_resource type="PackedScene" uid="uid://dprimbgd8la1p" path="res://minigames/generic_maps/map_1.tscn" id="6_ave2b"]
+
+[node name="UnhingedCoworker" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_hrSpawnPoints", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+script = ExtResource("1_xkthf")
+_hrSpawnPoints = [NodePath("HRSpawnPoint"), NodePath("HRSpawnPoint2"), NodePath("HRSpawnPoint3"), NodePath("HRSpawnPoint4"), NodePath("HRSpawnPoint5"), NodePath("HRSpawnPoint6"), NodePath("HRSpawnPoint7"), NodePath("HRSpawnPoint8")]
+_scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
+_countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
+_camera = NodePath("Camera2D")
+_tutorial = NodePath("CanvasLayer/MiniGameTutorial")
+_miniGameDescription = "Keep your coworker from telling HR a \"funny joke\"."
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
+
+[node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("5_2ysi6")]
+
+[node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("6_64411")]
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=211476339]
+position = Vector2(960, 540)
+script = ExtResource("2_th4as")
+
+[node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("3_ebp0x")]
+position = Vector2(107, 1048)
+
+[node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("3_ebp0x")]
+position = Vector2(490, 648)
+
+[node name="Scientist3" parent="." unique_id=1859229547 instance=ExtResource("3_ebp0x")]
+position = Vector2(964, 248)
+
+[node name="Scientist4" parent="." unique_id=1556663606 instance=ExtResource("3_ebp0x")]
+position = Vector2(1814, 448)
+
+[node name="Map1" parent="." unique_id=1661766259 instance=ExtResource("6_ave2b")]
+
+[node name="HRSpawnPoint" type="Node2D" parent="." unique_id=1099451376]
+position = Vector2(594, 216)
+
+[node name="HRSpawnPoint2" type="Node2D" parent="." unique_id=1473131775]
+position = Vector2(1330, 216)
+
+[node name="HRSpawnPoint3" type="Node2D" parent="." unique_id=527533033]
+position = Vector2(593, 465)
+
+[node name="HRSpawnPoint4" type="Node2D" parent="." unique_id=102539650]
+position = Vector2(963, 815)
+
+[node name="HRSpawnPoint5" type="Node2D" parent="." unique_id=460194735]
+position = Vector2(1330, 616)
+
+[node name="HRSpawnPoint6" type="Node2D" parent="." unique_id=1056994323]
+position = Vector2(1694, 1015)
+
+[node name="HRSpawnPoint7" type="Node2D" parent="." unique_id=266709956]
+position = Vector2(1326, 1015)
+
+[node name="HRSpawnPoint8" type="Node2D" parent="." unique_id=477233802]
+position = Vector2(592, 952)

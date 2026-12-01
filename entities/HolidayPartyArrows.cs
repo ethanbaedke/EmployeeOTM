@@ -132,6 +132,26 @@ public partial class HolidayPartyArrows : Node2D
                 HandleDirectionalInput(new Vector2I(0, 1));
             }
         }
+        else if (@event is InputEventJoypadButton buttonEvent)
+        {
+            Settings.InputAction action = OTMSaveData.Instance.Settings.GetActionFromButton(buttonEvent.ButtonIndex);
+            if (action == Settings.InputAction.MOVE_LEFT)
+            {
+                HandleDirectionalInput(new Vector2I(-1, 0));
+            }
+            else if (action == Settings.InputAction.MOVE_RIGHT)
+            {
+                HandleDirectionalInput(new Vector2I(1, 0));
+            }
+            else if (action == Settings.InputAction.UP_INPUT)
+            {
+                HandleDirectionalInput(new Vector2I(0, -1));
+            }
+            else if (action == Settings.InputAction.DOWN_INPUT)
+            {
+                HandleDirectionalInput(new Vector2I(0, 1));
+            }
+        }
         else if (@event is InputEventJoypadMotion motionEvent)
         {
             Settings.InputAction action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);

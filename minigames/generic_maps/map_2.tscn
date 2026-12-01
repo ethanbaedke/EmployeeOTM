@@ -1,0 +1,57 @@
+[gd_scene format=3 uid="uid://l5uwc7ffka73"]
+
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="1_a1p3y"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="2_p7h4b"]
+
+[node name="Map1" type="Node2D" unique_id=739882208]
+
+[node name="MapOutline" parent="." unique_id=2146941401 instance=ExtResource("1_a1p3y")]
+
+[node name="Platforms" type="Node2D" parent="." unique_id=2026935437]
+
+[node name="DirtPlatform" parent="Platforms" unique_id=680107740 instance=ExtResource("2_p7h4b")]
+position = Vector2(593, 880)
+
+[node name="DirtPlatform15" parent="Platforms" unique_id=477177569 instance=ExtResource("2_p7h4b")]
+position = Vector2(215, 680)
+
+[node name="DirtPlatform5" parent="Platforms" unique_id=946050292 instance=ExtResource("2_p7h4b")]
+position = Vector2(1479, 680)
+
+[node name="DirtPlatform7" parent="Platforms" unique_id=1838492673 instance=ExtResource("2_p7h4b")]
+position = Vector2(1479, 280)
+
+[node name="DirtPlatform9" parent="Platforms" unique_id=1419710524 instance=ExtResource("2_p7h4b")]
+position = Vector2(1112, 280)
+
+[node name="DirtPlatform10" parent="Platforms" unique_id=424767240 instance=ExtResource("2_p7h4b")]
+position = Vector2(1112, 480)
+
+[node name="DirtPlatform11" parent="Platforms" unique_id=1377642825 instance=ExtResource("2_p7h4b")]
+position = Vector2(745, 480)
+
+[node name="DirtPlatform12" parent="Platforms" unique_id=2015687493 instance=ExtResource("2_p7h4b")]
+position = Vector2(378, 480)
+
+[node name="DirtPlatform13" parent="Platforms" unique_id=264709488 instance=ExtResource("2_p7h4b")]
+position = Vector2(0, 280)
+
+[node name="DirtPlatform14" parent="Platforms" unique_id=431851052 instance=ExtResource("2_p7h4b")]
+position = Vector2(556, 280)
+
+[node name="DirtPlatform6" parent="Platforms" unique_id=116664932 instance=ExtResource("2_p7h4b")]
+position = Vector2(1919, 880)
+
+[node name="DirtPlatform8" parent="Platforms" unique_id=96858563 instance=ExtResource("2_p7h4b")]
+position = Vector2(1919, 480)
+
+[node name="DirtPlatform2" parent="Platforms" unique_id=2104247122 instance=ExtResource("2_p7h4b")]
+position = Vector2(1263, 880)
+
+[node name="DirtPlatform3" parent="Platforms" unique_id=2014422337 instance=ExtResource("2_p7h4b")]
+position = Vector2(1479, 728)
+rotation = 1.5707964
+
+[node name="DirtPlatform4" parent="Platforms" unique_id=1631369282 instance=ExtResource("2_p7h4b")]
+position = Vector2(1479, 361)
+rotation = 1.5707964

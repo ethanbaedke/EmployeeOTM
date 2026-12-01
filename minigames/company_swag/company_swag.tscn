@@ -1,10 +1,11 @@
 [gd_scene format=3 uid="uid://b7bvesmd6fsng"]
 
-[ext_resource type="Script" uid="uid://vrco8bghkpmb" path="res://levels/CompanySwag.cs" id="1_uui4p"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://levels/MiniGameCamera.cs" id="2_ucqjx"]
+[ext_resource type="Script" uid="uid://vrco8bghkpmb" path="res://minigames/company_swag/CompanySwag.cs" id="1_uui4p"]
+[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="2_ucqjx"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="3_ba5qu"]
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="4_okvo2"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="6_d8535"]
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="7_342k6"]
 [ext_resource type="PackedScene" uid="uid://jdaj2qelq51i" path="res://entities/swag_cannon.tscn" id="7_uui4p"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="7_xslrb"]
 
@@ -26,9 +27,6 @@ point_count = 2
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_jsssl"]
 gradient = SubResource("Gradient_uui4p")
 width = 1
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_o3a2j"]
-size = Vector2(100, 1080)
 
 [node name="CompanySwag" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_swagCannon", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_uui4p")
@@ -69,66 +67,18 @@ collision_layer = 0
 collision_mask = 0
 
 [node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("3_ba5qu")]
-position = Vector2(408, 1045)
+position = Vector2(226, 1048)
 
 [node name="Scientist3" parent="." unique_id=1859229547 instance=ExtResource("3_ba5qu")]
-position = Vector2(1145, 1045)
+position = Vector2(505, 984)
 
 [node name="Scientist4" parent="." unique_id=1556663606 instance=ExtResource("3_ba5qu")]
-position = Vector2(1513, 1045)
+position = Vector2(1694, 1048)
 
-[node name="DirtPlatform12" parent="." unique_id=1553320347 instance=ExtResource("4_okvo2")]
-position = Vector2(40, -3)
+[node name="MapOutline" parent="." unique_id=2146941401 instance=ExtResource("7_342k6")]
 
-[node name="DirtPlatform13" parent="." unique_id=1965337230 instance=ExtResource("4_okvo2")]
-position = Vector2(408, -3)
+[node name="DirtPlatform" parent="." unique_id=1185589726 instance=ExtResource("4_okvo2")]
+position = Vector2(593, 1016)
 
-[node name="DirtPlatform14" parent="." unique_id=1528435103 instance=ExtResource("4_okvo2")]
-position = Vector2(776, -3)
-
-[node name="DirtPlatform15" parent="." unique_id=186301830 instance=ExtResource("4_okvo2")]
-position = Vector2(1145, -3)
-
-[node name="DirtPlatform16" parent="." unique_id=680107740 instance=ExtResource("4_okvo2")]
-position = Vector2(1513, -3)
-
-[node name="DirtPlatform17" parent="." unique_id=342086237 instance=ExtResource("4_okvo2")]
-position = Vector2(1881, -3)
-
-[node name="DirtPlatform18" parent="." unique_id=90790260 instance=ExtResource("4_okvo2")]
-position = Vector2(40, 1077)
-collision_layer = 3
-
-[node name="DirtPlatform19" parent="." unique_id=1062873516 instance=ExtResource("4_okvo2")]
-position = Vector2(408, 1077)
-collision_layer = 3
-
-[node name="DirtPlatform20" parent="." unique_id=1817116692 instance=ExtResource("4_okvo2")]
-position = Vector2(776, 1077)
-collision_layer = 3
-
-[node name="DirtPlatform21" parent="." unique_id=215887808 instance=ExtResource("4_okvo2")]
-position = Vector2(1145, 1077)
-collision_layer = 3
-
-[node name="DirtPlatform22" parent="." unique_id=1100536675 instance=ExtResource("4_okvo2")]
-position = Vector2(1513, 1077)
-collision_layer = 3
-
-[node name="DirtPlatform23" parent="." unique_id=736932843 instance=ExtResource("4_okvo2")]
-position = Vector2(1881, 1077)
-collision_layer = 3
-
-[node name="StaticBody2D" type="StaticBody2D" parent="." unique_id=1604060188]
-position = Vector2(-52, 526)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D" unique_id=57227153]
-position = Vector2(52, 0)
-shape = SubResource("RectangleShape2D_o3a2j")
-
-[node name="StaticBody2D2" type="StaticBody2D" parent="." unique_id=1917195559]
-position = Vector2(1972, 532)
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="StaticBody2D2" unique_id=1560606836]
-position = Vector2(-52, 0)
-shape = SubResource("RectangleShape2D_o3a2j")
+[node name="DirtPlatform2" parent="." unique_id=397710068 instance=ExtResource("4_okvo2")]
+position = Vector2(1327, 1016)

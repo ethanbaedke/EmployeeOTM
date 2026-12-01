@@ -34,6 +34,33 @@ public partial class SpriteSelector : Node2D
         mat.SetShaderParameter("tertiary", employeeColor.TertiaryColor);
     }
 
+    public void SetTexture(Texture2D texture)
+    {
+        int textureInd = -1;
+        int i = 0;
+        while (textureInd == -1 && i < _textures.Length)
+        {
+            if (_textures[i] == texture)
+            {
+                textureInd = i;
+            }
+            else
+            {
+                i++;
+            }
+        }
+
+        if (textureInd == -1)
+        {
+            OTMLogger.Instance.Error(this, "Attempting to set texture but input texture not found in list.");
+        }
+        else
+        {
+            _textureIndex = textureInd;
+            UpdateTextures();
+        }
+    }
+
 	public async void ScrollLeft()
     {
         if (_isShifting)

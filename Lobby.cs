@@ -12,6 +12,8 @@ public partial class Lobby : Node2D
 {
     [Signal]
     public delegate void PlayersReadyEventHandler(Array<EmployeeData> playerData);
+    [Signal]
+    private delegate void BuildupMusicStartedEventHandler();
 
     [Export]
     private AnimationPlayer _joinDoorsAnimPlayer;
@@ -47,6 +49,7 @@ public partial class Lobby : Node2D
     private bool _colorChangeInputEnabled = false;
     private Scientist _spriteChangingScientist = null;
     private bool _spriteChangeInputEnabled = false;
+    private bool _buildupMusicStarted = false;
 
     private async void TakeElevatorUp()
     {
@@ -68,6 +71,12 @@ public partial class Lobby : Node2D
             await ToSignal(GetTree().CreateTimer(0.25f), SceneTreeTimer.SignalName.Timeout);
         }
         await ToSignal(GetTree().CreateTimer(0.75f), SceneTreeTimer.SignalName.Timeout);
+
+        // Wait for music to kick in.
+        if (_buildupMusicStarted == false)
+        {
+            await ToSignal(this, SignalName.BuildupMusicStarted);
+        }
 
         // Take up.
         _elevatorAnimPlayer.Play("close_doors");
@@ -240,6 +249,7 @@ public partial class Lobby : Node2D
                 AttachToParent(scientist, _colorChangeParent);
                 await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
                 _colorSelector.SetSprite(scientist.HeldEmployeeData.EmployeeTexture);
+                _colorSelector.SetColor(scientist.HeldEmployeeData.EmpColor);
                 Tween colorSelectScaleTween = CreateTween();
                 colorSelectScaleTween.TweenProperty(_colorSelector, "scale", Vector2.One, 0.25);
                 await ToSignal(colorSelectScaleTween, "finished");
@@ -263,6 +273,7 @@ public partial class Lobby : Node2D
                 AttachToParent(scientist, _spriteChangeParent);
                 await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
                 _spriteSelector.SetColor(scientist.HeldEmployeeData.EmpColor);
+                _spriteSelector.SetTexture(scientist.HeldEmployeeData.EmployeeTexture);
                 Tween spriteSelectScaleTween = CreateTween();
                 spriteSelectScaleTween.TweenProperty(_spriteSelector, "scale", Vector2.One, 0.25);
                 await ToSignal(spriteSelectScaleTween, "finished");
@@ -271,6 +282,18 @@ public partial class Lobby : Node2D
             else if (_spriteChangingScientist == scientist)
             {
                 _spriteChangingScientist = null;
+            }
+        }
+    }
+
+    private void OnGameMusicCallback(OtmAudioManager.MusicCallbackData data)
+    {
+        if (data.Type == EVENT_CALLBACK_TYPE.TIMELINE_MARKER)
+        {
+            if (data.MarkerName == "Buildup0")
+            {
+                _buildupMusicStarted = true;
+                EmitSignal("BuildupMusicStarted");
             }
         }
     }
@@ -284,6 +307,8 @@ public partial class Lobby : Node2D
 
         _colorChangeArea.BodyEntered += OnColorChangeAreaBodyEntered;
         _spriteChangeArea.BodyEntered += OnSpriteChangeAreaBodyEntered;
+
+        OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
     }
 
     private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
