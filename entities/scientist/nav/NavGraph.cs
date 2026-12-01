@@ -260,16 +260,17 @@ public class NavGraph
             OTMLogger.Instance.Warn(this, $"Skipping non-rectangle collision shape on {body.Name}.");
             return;
         }
-        if (Mathf.IsZeroApprox(xform.Rotation) == false || Mathf.IsZeroApprox(xform.Skew) == false)
+        // Quarter turns stay axis-aligned (walls are rotated platforms); anything else can't be a Rect2.
+        if (Mathf.IsZeroApprox(Mathf.Sin(2.0f * xform.Rotation)) == false || Mathf.IsZeroApprox(xform.Skew) == false)
         {
             OTMLogger.Instance.Warn(this, $"Skipping rotated collision shape on {body.Name}.");
             return;
         }
 
-        Vector2 size = rectShape.Size * xform.Scale.Abs();
+        Rect2 bounds = xform * new Rect2(-rectShape.Size / 2.0f, rectShape.Size);
         // Round off sub-pixel noise so equal heights compare equal.
-        Vector2 start = (xform.Origin - size / 2.0f).Round();
-        Vector2 end = (xform.Origin + size / 2.0f).Round();
+        Vector2 start = bounds.Position.Round();
+        Vector2 end = bounds.End.Round();
         Solids.Add(new Rect2(start, end - start));
     }
 
@@ -382,7 +383,9 @@ public class NavGraph
                     continue;
                 }
 
-                NavLink link = new NavLink { From = from, To = to, Kind = NavLinkKind.Jump, TakeoffX = takeoffX, LandingX = to.ClampX(edge - side * LandingInset) };
+                // Narrow targets get the middle, not the far edge.
+                float landingInset = Mathf.Min(LandingInset, (to.Right - to.Left) / 2.0f);
+                NavLink link = new NavLink { From = from, To = to, Kind = NavLinkKind.Jump, TakeoffX = takeoffX, LandingX = to.ClampX(edge - side * landingInset) };
                 if (running)
                 {
                     link.RunUpX = takeoffX - Mathf.Sign(link.LandingX - takeoffX) * RunUpDistance;
@@ -456,6 +459,8 @@ public class NavGraph
     private bool TraceJump(NavLink link, float startX, float startVx)
     {
         NavPlatform to = link.To;
+        // Narrow tops (pillars) keep half their width as the landing window.
+        float landingSlack = Mathf.Min(ScientistHalfWidth, (to.Right - to.Left) / 4.0f);
         float dt = 1.0f / Engine.PhysicsTicksPerSecond;
         float x = startX;
         float y = link.From.Top;
@@ -478,13 +483,20 @@ public class NavGraph
             }
 
             // Must come down onto the top, not just be below it. Landing half a body inside the
-            // edge leaves slack for the AI leaving early or lagging a frame; tested bots miss by ~16px.
-            if (vy > 0.0f && prevY <= to.Top && y >= to.Top && to.ContainsX(x, -ScientistHalfWidth))
+            // edge (less on narrow tops) leaves slack for the AI leaving early or lagging a frame; tested bots miss by ~16px.
+            if (vy > 0.0f && prevY <= to.Top && y >= to.Top && to.ContainsX(x, -landingSlack))
             {
                 return true;
             }
             if (IsBlocked(new Rect2(x - ScientistHalfWidth, y - ScientistHeight, ScientistHalfWidth * 2.0f, ScientistHeight)))
             {
+                // A ceiling bump only ends the rise, as MoveAndSlide does; anything else is a miss.
+                if (vy < 0.0f && IsBlocked(new Rect2(x - ScientistHalfWidth, prevY - ScientistHeight, ScientistHalfWidth * 2.0f, ScientistHeight)) == false)
+                {
+                    y = prevY;
+                    vy = 0.0f;
+                    continue;
+                }
                 return false;
             }
         }
