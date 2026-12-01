@@ -12,11 +12,13 @@ public partial class MatchManager : Node2D
     [Export]
     private MiniGameSelection _miniGameSelection;
     [Export]
-    private MiniGamePlacement _miniGamePlacement;
+    private MatchPlacement _matchPlacement;
     [Export]
     private StarSheet _starSheet;
     [Export]
-    private WinnerPaper _winnerPaper;
+    private MiniGameResults _miniGameResults;
+    [Export]
+    private Panel _resultsShadow;
     [Export]
     private SingleWinnerDisplay _singleWinnerDisplay;
     [Export]
@@ -54,7 +56,8 @@ public partial class MatchManager : Node2D
             // Go to mini-game.
             _matchFlowAnimPlayer.Play("black_panel_in");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
-            _miniGamePlacement.Visible = false;
+            _miniGameResults.Visible = false;
+            _resultsShadow.Modulate = new Color(0.0f, 0.0f, 0.0f, 0.0f);
             _miniGameSelection.Visible = false;
             _introduction.Visible = false;
             MiniGame miniGameInstance = miniGameScene.Instantiate<MiniGame>();
@@ -74,8 +77,11 @@ public partial class MatchManager : Node2D
             _matchFlowAnimPlayer.Play("black_panel_out");
 
             // Show mini-game results.
-            _miniGamePlacement.Visible = true;
-            await _miniGamePlacement.ShowPlacement(_matchData);
+            _miniGameResults.InitializeMiniGameResults(_matchData);
+            _miniGameResults.Visible = true;
+            await _miniGameResults.PlayResultsAnimation();
+            Tween resultsShadowTween = CreateTween();
+            resultsShadowTween.TweenProperty(_resultsShadow, "modulate", new Color(0.0f, 0.0f, 0.0f, 0.5f), OtmAudioManager.Instance.GetBeatTime());
 
             // Award stars.
             _starSheet.PlaceExistingStars(_matchData);
@@ -150,18 +156,18 @@ public partial class MatchManager : Node2D
 
         // TODO: Tiebreak in case of multiple winners here.
 
-        // Show winner paper.
+        // Show match placement.
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
-        _miniGamePlacement.Visible = false;
+        _miniGameResults.Visible = false;
         _starSheet.Visible = false;
-        _winnerPaper.Visible = true;
-        _winnerPaper.InitializeWinnerPaper(_matchData);
+        _matchPlacement.Visible = true;
+        _matchPlacement.ShowPlacement(_matchData);
         _matchFlowAnimPlayer.Play("black_panel_out");
-        await _winnerPaper.PlayWinnerAnimation();
+        await ToSignal(GetTree().CreateTimer(2.0f), SceneTreeTimer.SignalName.Timeout);
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
-        _winnerPaper.Visible = false;
+        _matchPlacement.Visible = false;
 
         // Show single winner.
         _singleWinnerDisplay.SetWinner(matchWinners[0]);

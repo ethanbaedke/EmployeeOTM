@@ -4,13 +4,13 @@ using Godot.Collections;
 using System.Linq;
 using System.Threading.Tasks;
 
-public partial class MiniGamePlacement : Node2D
+public partial class MatchPlacement : Node2D
 {
     [Export] private Node2D _1234;
 
     private Node2D _placementNode = null;
 
-    public async Task ShowPlacement(MatchData matchData)
+    public void ShowPlacement(MatchData matchData)
     {
         if (matchData.Employees.Length != 4)
         {
@@ -25,7 +25,7 @@ public partial class MiniGamePlacement : Node2D
         }
 
         // Sort employees by placement.
-        EmployeeData[] orderedData = new Array<EmployeeData>(matchData.Employees).OrderByDescending(p => p.PointsToAwardFromLastMiniGame).ToArray();
+        EmployeeData[] orderedData = new Array<EmployeeData>(matchData.Employees).OrderByDescending(p => p.TotalPoints).ToArray();
 
         _placementNode = GetPlacementNode(orderedData);
         for (int i = 0; i < 4; i++)
@@ -38,12 +38,12 @@ public partial class MiniGamePlacement : Node2D
             shaderMat.SetShaderParameter("tertiary", orderedData[3 - i].EmpColor.TertiaryColor);
         }
         _placementNode.Visible = true;
-        await ToSignal(GetTree().CreateTimer(2.0f), SceneTreeTimer.SignalName.Timeout);
     }
 
     private Node2D GetPlacementNode(EmployeeData[] orderedEmployeeData)
     {
-        // TODO: Make different placement nodes for different combinations of ties.
+        // DEPRECATED TODO: Make different placement nodes for different combinations of ties.
+        // NOTE: This is no longer relevant. Ties are impossible at this point in the game.
         return _1234;
     }
 }

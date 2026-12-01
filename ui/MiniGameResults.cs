@@ -4,20 +4,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using Godot.Collections;
 
-public partial class WinnerPaper : Control
+public partial class MiniGameResults : Control
 {
-    [Export] private Label[] _placeLabels;
     [Export] private Panel[] _employeeStands;
     [Export] private TextureRect[] _employeeTextures;
 
-    private static readonly float[] PLACEMENT_HEIGHTS = new float[4]
-    {
-        876.0f,
-        676.0f,
-        476.0f,
-        276.0f,
-    };
-
+    private const float MINIMUM_HEIGHT = 276.0f;
+    private const float MAXIUMUM_HEIGHT = 676.0f;
     private const float EMPLOYEE_RAISE_SEPERATION_TIME = 0.25f;
     private const float EMPLOYEE_RAISE_TIME = 1.0f;
     private const Tween.EaseType EMPLOYEE_RAISE_EASE_TYPE = Tween.EaseType.Out;
@@ -25,7 +18,7 @@ public partial class WinnerPaper : Control
 
     private Array<EmployeeData> _employeeData;
 
-    public void InitializeWinnerPaper(MatchData matchData)
+    public void InitializeMiniGameResults(MatchData matchData)
     {
         _employeeData = new Array<EmployeeData>(matchData.Employees);
 
@@ -50,16 +43,10 @@ public partial class WinnerPaper : Control
             _employeeTextures[i].Position = new Vector2(_employeeTextures[i].Position.X, 914.0f);
             _employeeStands[i].Size = new Vector2(96.0f, 26.0f);
             _employeeStands[i].Position = new Vector2(_employeeStands[i].Position.X, 1054.0f);
-
-            // Reset placement label colors.
-            foreach (Label label in _placeLabels)
-            {
-                label.RemoveThemeColorOverride("font_color");
-            }
         }
     }
 
-    public async Task PlayWinnerAnimation()
+    public async Task PlayResultsAnimation()
     {
         await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
 
@@ -69,10 +56,18 @@ public partial class WinnerPaper : Control
             return;
         }
 
-        EmployeeData[] orderedEmployees = _employeeData.OrderByDescending(p => p.TotalPoints).ToArray();
+        int minPoints = int.MaxValue;
+        int maxPoints = 0;
+        foreach (EmployeeData empData in _employeeData)
+        {
+            minPoints = Mathf.Min(minPoints, empData.MiniGamePointTracker);
+            maxPoints = Mathf.Max(maxPoints, empData.MiniGamePointTracker);
+        }
+
+        EmployeeData[] orderedEmployees = _employeeData.OrderByDescending(p => p.MiniGamePointTracker).ToArray();
         for (int i = 3; i >= 0; i--)
         {
-            RaiseEmployee(_employeeData.IndexOf(orderedEmployees[i]), i + 1);
+            _ = RaiseEmployee(_employeeData.IndexOf(orderedEmployees[i]), Mathf.InverseLerp(minPoints, maxPoints, orderedEmployees[i].MiniGamePointTracker));
             await ToSignal(GetTree().CreateTimer(EMPLOYEE_RAISE_SEPERATION_TIME), SceneTreeTimer.SignalName.Timeout);
         }
 
@@ -80,9 +75,9 @@ public partial class WinnerPaper : Control
     }
 
     // Place is 1-4 (1st-4th).
-    private async Task RaiseEmployee(int index, int place)
+    private async Task RaiseEmployee(int index, float percent)
     {
-        if (place < 1 || place > 4)
+        if (percent < 0.0f || percent > 1.0f)
         {
             OTMLogger.Instance.Error(this, "Raise employee must be called with a place in the range 1-4 (1st-4th).");
         }
@@ -93,7 +88,9 @@ public partial class WinnerPaper : Control
 
         TextureRect employeeTexture = _employeeTextures[index];
         Panel employeeStand = _employeeStands[index];
-        float height = PLACEMENT_HEIGHTS[place - 1];
+        float height = Mathf.Lerp(MINIMUM_HEIGHT, MAXIUMUM_HEIGHT, percent);
+
+        OTMLogger.Instance.Info(this, "Percent: " + percent.ToString() + " - Height: " + height.ToString());
 
         Tween employeePosTween = CreateTween();
         employeePosTween.TweenProperty(employeeTexture, "position", new Vector2(employeeTexture.Position.X, 1080.0f - height - 140.0f), EMPLOYEE_RAISE_TIME)
@@ -107,8 +104,5 @@ public partial class WinnerPaper : Control
         standPosTween.TweenProperty(employeeStand, "position", new Vector2(employeeStand.Position.X, 1080.0f - height), EMPLOYEE_RAISE_TIME)
             .SetEase(EMPLOYEE_RAISE_EASE_TYPE)
             .SetTrans(EMPLOYEE_RAISE_TRANSITION_TYPE);
-
-        Label placeLabel = _placeLabels[place - 1];
-        placeLabel.AddThemeColorOverride("font_color", _employeeData[index].EmpColor.PrimaryColor);
     }
 }
