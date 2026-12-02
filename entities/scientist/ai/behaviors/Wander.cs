@@ -19,7 +19,6 @@ public sealed class Wander : AIBehavior
         // Wait until landed so reachability checks work.
         if (bot.IsOnFloor() == false) return Intent();
 
-        // Arrived, start dwelling.
         if (_arrived == false && Intent().HasArrived(nav, bot.GlobalPosition))
         {
             _arrived = true;

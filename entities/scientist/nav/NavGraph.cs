@@ -35,11 +35,10 @@ public class NavLink
     public NavLinkKind Kind;
     public float TakeoffX;
     public float LandingX;
-    // Set on jumps that need a running start: where the run toward TakeoffX begins.
+    // Where the run-up starts. Null for standing jumps.
     public float? RunUpX;
 
-    // Where to steer mid-air: outside the target's edge until above it, then the landing point.
-    // Shared by AIController and the graph's jump check so they fly the same path.
+    // Outside the target's edge until above it, then the landing point.
     public float AirAimX(float x, float feetY, float halfWidth)
     {
         if (Kind == NavLinkKind.Jump && feetY > To.Top)
@@ -59,20 +58,17 @@ public class NavLink
 
 public class NavGraph
 {
-    // Measured in Build from a real scientist's collision shape.
     public readonly float ScientistHalfWidth;
     public readonly float ScientistHeight;
-    // Distance from the scientist's origin down to its feet.
     public readonly float ScientistFeetOffset;
+    public float ScientistWidth => ScientistHalfWidth * 2.0f;
 
-    private float MinPlatformWidth => ScientistHalfWidth * 2.0f;
     private const float MERGE_TOLERANCE = 2.0f;
 
     // Take off outside the target's edge to avoid hitting its underside.
     private const float TAKEOFF_OFFSET = 100.0f;
-    private float LandingInset => ScientistHalfWidth * 2.0f;
-    // Room to reach full speed from a stop, plus how far short of the run-up point the AI may stop.
-    private static float RunUpDistance =>
+    // Distance to reach full speed from a stop, plus the AI's stopping tolerance.
+    private const float RUN_UP_DISTANCE =
         (float)(Scientist.MAX_GROUND_SPEED * Scientist.MAX_GROUND_SPEED / (2.0 * Scientist.MAX_GROUND_ACCELERATION)) + AIController.TAKEOFF_TOLERANCE;
 
     // Sideways reach from rolling off the edge's corner.
@@ -85,11 +81,10 @@ public class NavGraph
     public readonly List<NavPlatform> Platforms = new List<NavPlatform>();
     public readonly List<Rect2> Solids = new List<Rect2>();
 
-    // The scientist must be in the tree, since its global transform gives the scale and offset.
+    // Needs the scientist in the tree for its global transform.
     private NavGraph(Scientist scientist)
     {
         CollisionShape2D colShape = scientist.GetChildren().OfType<CollisionShape2D>().First();
-        // Throws if the shape type changes, rather than building a graph for the wrong size.
         CapsuleShape2D capsule = (CapsuleShape2D)colShape.Shape;
         Vector2 scale = colShape.GlobalTransform.Scale.Abs();
 
@@ -106,7 +101,7 @@ public class NavGraph
         graph.BuildLinks();
 
         int linkCount = graph.Platforms.Sum(p => p.Links.Count);
-        OTMLogger.Instance.Info(graph, $"Built nav graph: {graph.Solids.Count} solids, {graph.Platforms.Count} platforms, {linkCount} links, scientist {graph.ScientistHalfWidth * 2.0f}x{graph.ScientistHeight} feet offset {graph.ScientistFeetOffset}.");
+        OTMLogger.Instance.Info(graph, $"Built nav graph: {graph.Solids.Count} solids, {graph.Platforms.Count} platforms, {linkCount} links.");
         return graph;
     }
 
@@ -140,10 +135,9 @@ public class NavGraph
 
     public IEnumerable<Vector2> StandingSpots()
     {
-        float inset = ScientistHalfWidth * 2.0f;
         foreach (NavPlatform platform in Platforms)
         {
-            foreach (float x in new[] { platform.Left + inset, (platform.Left + platform.Right) / 2.0f, platform.Right - inset })
+            foreach (float x in new[] { platform.Left + ScientistWidth, (platform.Left + platform.Right) / 2.0f, platform.Right - ScientistWidth })
             {
                 yield return new Vector2(platform.ClampX(x), platform.Top - ScientistFeetOffset);
             }
@@ -184,7 +178,6 @@ public class NavGraph
                     current = link;
                 }
             }
-            // Nothing left can beat the best route.
             if (current == null || cost[current] >= totalCost)
             {
                 break;
@@ -260,7 +253,7 @@ public class NavGraph
             OTMLogger.Instance.Warn(this, $"Skipping non-rectangle collision shape on {body.Name}.");
             return;
         }
-        // Quarter turns stay axis-aligned (walls are rotated platforms); anything else can't be a Rect2.
+        // Quarter turns are still axis-aligned.
         if (Mathf.IsZeroApprox(Mathf.Sin(2.0f * xform.Rotation)) == false || Mathf.IsZeroApprox(xform.Skew) == false)
         {
             OTMLogger.Instance.Warn(this, $"Skipping rotated collision shape on {body.Name}.");
@@ -310,7 +303,6 @@ public class NavGraph
             }
         }
 
-        // Merge adjacent surfaces at the same height.
         surfaces.Sort((a, b) => a.Top != b.Top ? a.Top.CompareTo(b.Top) : a.Left.CompareTo(b.Left));
         List<NavPlatform> merged = new List<NavPlatform>();
         foreach (NavPlatform surface in surfaces)
@@ -330,7 +322,7 @@ public class NavGraph
 
         foreach (NavPlatform platform in merged)
         {
-            if (platform.Right - platform.Left < MinPlatformWidth)
+            if (platform.Right - platform.Left < ScientistWidth)
             {
                 continue;
             }
@@ -370,8 +362,9 @@ public class NavGraph
     private void TryAddJump(NavPlatform from, NavPlatform to, float side)
     {
         float edge = side < 0.0f ? to.Left : to.Right;
+        float landingX = to.ClampX(edge - side * Mathf.Min(ScientistWidth, (to.Right - to.Left) / 2.0f));
 
-        // Prefer a standing jump, and the usual takeoff before a closer one that suits overhangs.
+        // Prefer standing jumps, then the farther takeoff.
         foreach (bool running in new[] { false, true })
         {
             foreach (float offset in new[] { TAKEOFF_OFFSET, TAKEOFF_OFFSET / 2.0f })
@@ -383,20 +376,16 @@ public class NavGraph
                     continue;
                 }
 
-                // Narrow targets get the middle, not the far edge.
-                float landingInset = Mathf.Min(LandingInset, (to.Right - to.Left) / 2.0f);
-                NavLink link = new NavLink { From = from, To = to, Kind = NavLinkKind.Jump, TakeoffX = takeoffX, LandingX = to.ClampX(edge - side * landingInset) };
+                NavLink link = new NavLink { From = from, To = to, Kind = NavLinkKind.Jump, TakeoffX = takeoffX, LandingX = landingX };
                 if (running)
                 {
-                    link.RunUpX = takeoffX - Mathf.Sign(link.LandingX - takeoffX) * RunUpDistance;
-                    // A running start needs room on our platform to run up.
+                    link.RunUpX = takeoffX - Mathf.Sign(landingX - takeoffX) * RUN_UP_DISTANCE;
                     if (from.ContainsX(link.RunUpX.Value) == false)
                     {
                         continue;
                     }
                 }
 
-                // Also rejects jumps too high or too far to reach.
                 if (JumpLands(link))
                 {
                     from.Links.Add(link);
@@ -412,7 +401,7 @@ public class NavGraph
         float edge = side < 0.0f ? from.Left : from.Right;
 
         // Land clear of our edge and fully on the target, or we'd roll off a corner.
-        float landingX = Mathf.Clamp(edge + side * LandingInset, to.Left + ScientistHalfWidth, to.Right - ScientistHalfWidth);
+        float landingX = Mathf.Clamp(edge + side * ScientistWidth, to.Left + ScientistHalfWidth, to.Right - ScientistHalfWidth);
         if ((landingX - edge) * side < ScientistHalfWidth)
         {
             return;
@@ -438,8 +427,7 @@ public class NavGraph
         from.Links.Add(new NavLink { From = from, To = to, Kind = NavLinkKind.Drop, TakeoffX = edge, LandingX = landingX });
     }
 
-    // Tests the link the way AIController takes it: a standing jump from TakeoffX, or a full-speed
-    // running jump that may leave up to a frame late, since the AI jumps on the first frame past it.
+    // Running jumps are also checked a frame late, since the AI jumps on the first frame past TakeoffX.
     private bool JumpLands(NavLink link)
     {
         if (link.RunUpX is not float runUpX)
@@ -452,14 +440,10 @@ public class NavGraph
         return TraceJump(link, link.TakeoffX, runSpeed) && TraceJump(link, lateTakeoffX, runSpeed);
     }
 
-    // Steps one jump the way AIController flies it: takeoff at startX moving at startVx, jump held,
-    // pushing past the target's edge until above it, then steering to the landing point.
-    // shortcut: a box stands in for the capsule, so it's slightly conservative; simulate
-    // Scientist itself if links go missing that bots can clearly make.
+    // Uses a box instead of the capsule, so it's a little conservative.
     private bool TraceJump(NavLink link, float startX, float startVx)
     {
         NavPlatform to = link.To;
-        // Narrow tops (pillars) keep half their width as the landing window.
         float landingSlack = Mathf.Min(ScientistHalfWidth, (to.Right - to.Left) / 4.0f);
         float dt = 1.0f / Engine.PhysicsTicksPerSecond;
         float x = startX;
@@ -472,7 +456,9 @@ public class NavGraph
             float aimX = link.AirAimX(x, y, ScientistHalfWidth);
             float direction = AIController.SteerToward(aimX - x, vx, (float)Scientist.MAX_AIR_ACCELERATION, AIController.BRAKE_MARGIN);
 
-            vx = Mathf.MoveToward(vx, direction * (float)Scientist.MAX_GROUND_SPEED, (float)Scientist.MAX_AIR_ACCELERATION * dt);
+            // The takeoff frame still moves with ground acceleration, since IsOnFloor lags a frame.
+            float acceleration = (float)Scientist.HorizontalAcceleration(t == 0.0f, direction, vx);
+            vx = Mathf.MoveToward(vx, direction * (float)Scientist.MAX_GROUND_SPEED, acceleration * dt);
             vy = Mathf.MoveToward(vy, (float)Scientist.MAX_FALL_SPEED, (float)Scientist.GRAVITY * dt);
             float prevY = y;
             x += vx * dt;
@@ -482,16 +468,20 @@ public class NavGraph
                 vy -= (float)Scientist.JUMP_HOLD_FORCE * dt;
             }
 
-            // Must come down onto the top, not just be below it. Landing half a body inside the
-            // edge (less on narrow tops) leaves slack for the AI leaving early or lagging a frame; tested bots miss by ~16px.
+            // Must come down onto the top, with some slack for bots that take off a bit early or late.
             if (vy > 0.0f && prevY <= to.Top && y >= to.Top && to.ContainsX(x, -landingSlack))
             {
                 return true;
             }
-            if (IsBlocked(new Rect2(x - ScientistHalfWidth, y - ScientistHeight, ScientistHalfWidth * 2.0f, ScientistHeight)))
+            // Jumps only go level or up, so falling past the top is a miss.
+            if (vy > 0.0f && y > to.Top)
             {
-                // A ceiling bump only ends the rise, as MoveAndSlide does; anything else is a miss.
-                if (vy < 0.0f && IsBlocked(new Rect2(x - ScientistHalfWidth, prevY - ScientistHeight, ScientistHalfWidth * 2.0f, ScientistHeight)) == false)
+                return false;
+            }
+            if (IsBlocked(new Rect2(x - ScientistHalfWidth, y - ScientistHeight, ScientistWidth, ScientistHeight)))
+            {
+                // Ceiling bumps end the rise, like MoveAndSlide.
+                if (vy < 0.0f && IsBlocked(new Rect2(x - ScientistHalfWidth, prevY - ScientistHeight, ScientistWidth, ScientistHeight)) == false)
                 {
                     y = prevY;
                     vy = 0.0f;

@@ -4,7 +4,6 @@ using System.Collections.Generic;
 
 public partial class AIController : ScientistController
 {
-    // Movement tolerances.
     public const float TAKEOFF_TOLERANCE = 12.0f;
     private const float MAX_TAKEOFF_DRIFT = 50.0f;
     public const float BRAKE_MARGIN = 8.0f;
@@ -19,10 +18,8 @@ public partial class AIController : ScientistController
     private MiniGame _miniGame = null;
     private AIIntent _intent = AIIntent.Idle;
     private NavLink _activeLink = null;
-    // The running jump whose run-up is under way.
     private NavLink _runUpLink = null;
 
-    // Getting unstuck.
     private double _stuckTime = 0.0;
     private double _stuckLimit = GD.RandRange(STUCK_MIN_TIME, STUCK_MAX_TIME);
     private float? _unstickDirection = null;
@@ -56,7 +53,7 @@ public partial class AIController : ScientistController
         else
         {
             _stuckTime = 0.0;
-            // Knocked off mid-run: start the run-up over after landing.
+            // Knocked off during a run-up, so start it over after landing.
             _runUpLink = null;
             UpdateAirborne(scientist, graph, delta);
         }
@@ -70,6 +67,11 @@ public partial class AIController : ScientistController
         _activeLink = null;
 
         Path = graph.FindPath(here, position.X, graph.FindPlatformBelow(target), target.X);
+        // Drop a stale run-up once its jump is no longer next.
+        if (Path == null || Path.Count == 0 || Path[0] != _runUpLink)
+        {
+            _runUpLink = null;
+        }
 
         bool onTargetPlatform = here != null && Path != null && Path.Count == 0;
 
@@ -81,7 +83,6 @@ public partial class AIController : ScientistController
             return;
         }
 
-        // Walk straight at the target.
         if (here == null || Path == null || Path.Count == 0)
         {
             WalkTo(scientist, target.X, AIIntent.ARRIVE_DISTANCE);
@@ -91,45 +92,46 @@ public partial class AIController : ScientistController
         }
 
         NavLink next = Path[0];
-        if (next.Kind == NavLinkKind.Jump && next.RunUpX is float runUpX)
+        if (next.Kind == NavLinkKind.Jump)
         {
-            float runDirection = Mathf.Sign(next.LandingX - next.TakeoffX);
-            // Anywhere behind the run-up point leaves room to reach full speed.
-            if ((position.X - runUpX) * runDirection <= TAKEOFF_TOLERANCE)
+            float jumpDirection = Mathf.Sign(next.LandingX - next.TakeoffX);
+            bool shouldJump;
+            if (next.RunUpX is float runUpX)
             {
-                _runUpLink = next;
-            }
-
-            if (_runUpLink == next)
-            {
-                scientist.SetMovementDirection(runDirection);
-                if ((position.X - next.TakeoffX) * runDirection >= 0.0f)
+                // Anywhere behind the run-up point leaves room to reach full speed.
+                if ((position.X - runUpX) * jumpDirection <= TAKEOFF_TOLERANCE)
                 {
-                    scientist.Jump(true, delta);
-                    _activeLink = next;
-                    _runUpLink = null;
+                    _runUpLink = next;
                 }
+
+                if (_runUpLink == next)
+                {
+                    scientist.SetMovementDirection(jumpDirection);
+                }
+                else
+                {
+                    WalkTo(scientist, runUpX, TAKEOFF_TOLERANCE);
+                }
+                shouldJump = _runUpLink == next && (position.X - next.TakeoffX) * jumpDirection >= 0.0f;
             }
             else
             {
-                WalkTo(scientist, runUpX, TAKEOFF_TOLERANCE);
+                // Wait until we stop sliding away from the target.
+                shouldJump = WalkTo(scientist, next.TakeoffX, TAKEOFF_TOLERANCE)
+                    && scientist.Velocity.X * jumpDirection >= -MAX_TAKEOFF_DRIFT;
             }
-        }
-        else if (next.Kind == NavLinkKind.Jump)
-        {
-            bool atTakeoff = WalkTo(scientist, next.TakeoffX, TAKEOFF_TOLERANCE);
-            // Wait until we stop sliding away from the target.
-            float towardTarget = Mathf.Sign((next.To.Left + next.To.Right) / 2.0f - next.TakeoffX);
-            bool driftingAway = scientist.Velocity.X * towardTarget < -MAX_TAKEOFF_DRIFT;
-            if (atTakeoff && driftingAway == false)
+
+            if (shouldJump)
             {
                 scientist.Jump(true, delta);
                 _activeLink = next;
+                // Redo the run-up if the jump didn't happen (input ignored).
+                _runUpLink = null;
+                SteerInAir(scientist, graph, next);
             }
         }
         else
         {
-            // Walk off the edge.
             _activeLink = next;
             scientist.SetMovementDirection(Mathf.Sign(next.LandingX - position.X));
         }
@@ -180,17 +182,21 @@ public partial class AIController : ScientistController
             return;
         }
 
-        Vector2 position = scientist.GlobalPosition;
-        Vector2 velocity = scientist.Velocity;
-
-        if (link.Kind == NavLinkKind.Jump && velocity.Y < 0.0f)
+        if (link.Kind == NavLinkKind.Jump && scientist.Velocity.Y < 0.0f)
         {
             scientist.Jump(false, delta);
         }
 
-        float aimX = link.AirAimX(position.X, position.Y + graph.ScientistFeetOffset, graph.ScientistHalfWidth);
-        scientist.SetMovementDirection(SteerToward(aimX - position.X, velocity.X, (float)Scientist.MAX_AIR_ACCELERATION, BRAKE_MARGIN));
+        SteerInAir(scientist, graph, link);
         SetDebugText($"#{link.From.Id}>#{link.To.Id} air");
+    }
+
+    // Also called on the takeoff frame to match NavGraph's jump trace.
+    private static void SteerInAir(Scientist scientist, NavGraph graph, NavLink link)
+    {
+        Vector2 position = scientist.GlobalPosition;
+        float aimX = link.AirAimX(position.X, position.Y + graph.ScientistFeetOffset, graph.ScientistHalfWidth);
+        scientist.SetMovementDirection(SteerToward(aimX - position.X, scientist.Velocity.X, (float)Scientist.MAX_AIR_ACCELERATION, BRAKE_MARGIN));
     }
 
     // Returns true once within tolerance.
