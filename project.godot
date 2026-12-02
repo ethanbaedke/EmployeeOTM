@@ -40,6 +40,8 @@ banks/import/fmod_project_path="C:/Users/ethan/EOTM/FMOD Project/FMOD Project.fs
 
 2d_physics/layer_2="Ground"
 2d_physics/layer_3="Package"
+2d_physics/layer_5="UnstunnedEmployee"
+2d_physics/layer_6="StunnedEmployee"
 
 [physics]
 

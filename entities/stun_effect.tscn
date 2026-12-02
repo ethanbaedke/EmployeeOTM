@@ -1,0 +1,128 @@
+[gd_scene format=3 uid="uid://cl8cveasbxxxu"]
+
+[ext_resource type="Texture2D" uid="uid://csqd621gdidxy" path="res://ui/star.svg" id="2_sv1qv"]
+
+[sub_resource type="Animation" id="Animation_b1tea"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D2:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -100)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D2:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.05, 0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0, -108)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.025, 0.025)]
+}
+
+[sub_resource type="Animation" id="Animation_ti4bq"]
+resource_name = "base"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D2:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -100), Vector2(-16, -104), Vector2(0, -108), Vector2(16, -104), Vector2(0, -100)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite2D2:scale")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.05, 0.05), Vector2(0.038, 0.038), Vector2(0.025, 0.025), Vector2(0.038, 0.038), Vector2(0.05, 0.05)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite2D:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -108), Vector2(16, -104), Vector2(0, -100), Vector2(-16, -104), Vector2(0, -108)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Sprite2D:scale")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.25, 0.5, 0.75, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.025, 0.025), Vector2(0.038, 0.038), Vector2(0.05, 0.05), Vector2(0.038, 0.038), Vector2(0.025, 0.025)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_vhcly"]
+_data = {
+&"RESET": SubResource("Animation_b1tea"),
+&"base": SubResource("Animation_ti4bq")
+}
+
+[node name="StunEffect" type="Node2D" unique_id=647635088]
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=563340811]
+position = Vector2(0, -108)
+scale = Vector2(0.025, 0.025)
+texture = ExtResource("2_sv1qv")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=582606060]
+position = Vector2(0, -100)
+scale = Vector2(0.05, 0.05)
+texture = ExtResource("2_sv1qv")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1311508320]
+libraries/ = SubResource("AnimationLibrary_vhcly")
+autoplay = &"base"

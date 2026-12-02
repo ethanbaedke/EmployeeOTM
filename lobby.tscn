@@ -494,6 +494,7 @@ libraries/ = SubResource("AnimationLibrary_75hbl")
 
 [node name="Area2D" type="Area2D" parent="Elevator" unique_id=1007104907]
 position = Vector2(68, 920)
+collision_mask = 49
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Elevator/Area2D" unique_id=1622237300]
 shape = SubResource("RectangleShape2D_2wvic")
@@ -587,6 +588,7 @@ scale = Vector2(1, 0.0390625)
 texture = SubResource("GradientTexture1D_1l4d5")
 
 [node name="Area2D" type="Area2D" parent="ColorChangeStation" unique_id=846697873]
+collision_mask = 49
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ColorChangeStation/Area2D" unique_id=1330689937]
 shape = SubResource("RectangleShape2D_tftiq")
@@ -633,6 +635,7 @@ scale = Vector2(1, 0.0390625)
 texture = SubResource("GradientTexture1D_1l4d5")
 
 [node name="Area2D" type="Area2D" parent="SpriteChangeStation" unique_id=851346715]
+collision_mask = 49
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SpriteChangeStation/Area2D" unique_id=1512937472]
 shape = SubResource("RectangleShape2D_tftiq")

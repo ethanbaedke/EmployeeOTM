@@ -154,7 +154,7 @@ public partial class Lobby : Node2D
     {
         // We can assume this will always work.
         CollisionShape2D scientistShape = null;
-        foreach (Node2D child in scientist.GetChildren())
+        foreach (Node child in scientist.GetChildren())
         {
             if (child is CollisionShape2D colShape)
             {

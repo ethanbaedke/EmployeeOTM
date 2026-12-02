@@ -17,6 +17,7 @@ size = Vector2(1, 1)
 
 [node name="CaptureArea" type="Area2D" unique_id=1043393287 node_paths=PackedStringArray("_sprite")]
 scale = Vector2(100, 100)
+collision_mask = 49
 script = ExtResource("1_sx3y1")
 _sprite = NodePath("Sprite2D")
 

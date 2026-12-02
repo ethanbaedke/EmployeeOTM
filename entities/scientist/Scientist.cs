@@ -10,6 +10,10 @@ public partial class Scientist : CharacterBody2D
 
     [Export]
 	public Sprite2D Sprite;
+    [Export]
+    private AnimationPlayer _animPlayer;
+    [Export]
+    private CollisionShape2D _collisionShape;
 
 	public const double MAX_GROUND_SPEED = 750.0f;
 	public const double MAX_GROUND_ACCELERATION = 10000.0f;
@@ -34,6 +38,7 @@ public partial class Scientist : CharacterBody2D
 	private float _knockback_timer = 0.0f;
     private bool _ignoreInput = false;
     private bool _movementLocked = false;
+    private bool _readyToUnstun = false;
 
 	public void InitializeScientist(EmployeeData employeeData, Dictionary<MatchData.MatchModifier, int> matchModifiers)
 	{
@@ -59,6 +64,35 @@ public partial class Scientist : CharacterBody2D
 			this.AddChild(controller);
 		}
 	}
+
+    public async void Stun()
+    {
+        if (_animPlayer.IsPlaying() || _readyToUnstun)
+        {
+            return;
+        }
+
+        _animPlayer.Play("stun");
+        SetCollisionLayerValue(5, false);
+        SetCollisionMaskValue(5, false);
+        SetCollisionLayerValue(6, true);
+        await ToSignal(_animPlayer, AnimationPlayer.SignalName.AnimationFinished);
+        _readyToUnstun = true;
+    }
+
+    public void Unstun()
+    {
+        if (_readyToUnstun == false)
+        {
+            return;
+        }
+
+        _readyToUnstun = false;
+        SetCollisionLayerValue(5, true);
+        SetCollisionMaskValue(5, true);
+        SetCollisionLayerValue(6, false);
+        _animPlayer.Play("unstun");
+    }
 
     public void SetIgnoreInput(bool value)
     {
@@ -135,6 +169,38 @@ public partial class Scientist : CharacterBody2D
 	{
 		base._Ready();
 	}
+
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+
+        // Ensure we aren't overlapping with any other employees before unstunning.
+        if (_readyToUnstun)
+        {
+            PhysicsShapeQueryParameters2D query = new PhysicsShapeQueryParameters2D
+            {
+                Shape = _collisionShape.Shape,
+                Transform = _collisionShape.GlobalTransform,
+                CollideWithAreas = false,
+                CollideWithBodies = true,
+            };
+            Array<Dictionary> hits = GetWorld2D().DirectSpaceState.IntersectShape(query);
+            int playerHitCount = 0;
+            foreach (Dictionary hitDict in hits)
+            {
+                if (hitDict["collider"].As<PhysicsBody2D>() is Scientist)
+                {
+                    playerHitCount++;
+                }
+            }
+
+            // Unstun. Checking against 1 because shape cast will always hit self.
+            if (playerHitCount == 1)
+            {
+                Unstun();
+            }
+        }
+    }
 
 	public override void _PhysicsProcess(double delta)
 	{
@@ -224,6 +290,8 @@ public partial class Scientist : CharacterBody2D
 
 				if (Mathf.Abs(normal.X) > Mathf.Abs(normal.Y))
 				{
+                    this.Stun();
+                    otherScientist.Stun();
                     EmitSignal(SignalName.ScientistCollided, otherScientist);
 					CalculateCollision(otherScientist);
 				}

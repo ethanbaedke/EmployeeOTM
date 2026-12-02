@@ -119,6 +119,7 @@ position = Vector2(1694, 0)
 
 [node name="DeathArea" type="Area2D" parent="." unique_id=1148525899]
 position = Vector2(960, 1250)
+collision_mask = 49
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="DeathArea" unique_id=1994050960]
 shape = SubResource("RectangleShape2D_hr5kn")

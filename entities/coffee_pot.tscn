@@ -14,6 +14,7 @@ width = 1
 size = Vector2(52, 52)
 
 [node name="CoffeePot" type="Area2D" unique_id=1259655962 node_paths=PackedStringArray("_coffeeSprite", "_collisionShape")]
+collision_mask = 49
 script = ExtResource("1_nme50")
 _coffeeSprite = NodePath("Background/Coffee")
 _collisionShape = NodePath("CollisionShape2D")

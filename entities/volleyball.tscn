@@ -11,6 +11,7 @@ bounce = 1.0
 radius = 39.0
 
 [node name="Volleyball" type="RigidBody2D" unique_id=1579505157 node_paths=PackedStringArray("_groundCast", "_collisionShape")]
+collision_mask = 49
 physics_material_override = SubResource("PhysicsMaterial_ib7kv")
 gravity_scale = 0.5
 contact_monitor = true

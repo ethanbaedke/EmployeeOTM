@@ -105,6 +105,7 @@ public partial class MatchManager : Node2D
                 await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             }
 
+            /*
             // Select modifier.
             EmployeeData selectingEmployeeData = GetEmployeeForModifierSelection();
             _modifierSelection.InitializeSelection(selectingEmployeeData);
@@ -123,6 +124,7 @@ public partial class MatchManager : Node2D
             }
             _matchFlowAnimPlayer.Play("modifier_selection_out");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
+            */
 
             // Reset point tracking.
             foreach (EmployeeData data in _matchData.Employees)

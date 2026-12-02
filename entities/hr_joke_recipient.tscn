@@ -7,6 +7,7 @@
 radius = 32.0
 
 [node name="HRJokeRecipient" type="Area2D" unique_id=868211408]
+collision_mask = 49
 script = ExtResource("1_pmxyf")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=7344676]
