@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://cqn5fb4oh63yh"]
+
+[ext_resource type="Texture2D" uid="uid://b8xy2jtkjgtpq" path="res://entities/platform.PNG" id="1_0y6vw"]
+[ext_resource type="Script" uid="uid://mdc1blet4lks" path="res://entities/DisappearingPlatform.cs" id="1_5iqei"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_odc3n"]
+size = Vector2(367, 64)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_yqa2a"]
+size = Vector2(367, 2)
+
+[node name="DisappearingPlatform" type="StaticBody2D" unique_id=680107740 node_paths=PackedStringArray("_hitbox")]
+script = ExtResource("1_5iqei")
+_hitbox = NodePath("Hitbox")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=561536589]
+scale = Vector2(0.435, 0.6)
+texture = ExtResource("1_0y6vw")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=966109056]
+position = Vector2(0.5, 0)
+shape = SubResource("RectangleShape2D_odc3n")
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=1467671802]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=811542767]
+position = Vector2(0.5, -32)
+shape = SubResource("RectangleShape2D_yqa2a")

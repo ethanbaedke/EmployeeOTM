@@ -1,0 +1,124 @@
+[gd_scene format=3 uid="uid://ddn8dj24ms4fy"]
+
+[ext_resource type="Script" uid="uid://duorn6greevn" path="res://minigames/sudden_death/SuddenDeath.cs" id="1_hr5kn"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="1_hrqre"]
+[ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="2_cmwk0"]
+[ext_resource type="PackedScene" uid="uid://cqn5fb4oh63yh" path="res://entities/disappearing_platform.tscn" id="2_ogw5g"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hr5kn"]
+size = Vector2(2880, 128)
+
+[node name="SuddenDeath" type="Node2D" unique_id=1825113361 node_paths=PackedStringArray("_spawnPoints", "_deathArea", "_centerScreenCountdown")]
+script = ExtResource("1_hr5kn")
+_spawnPoints = [NodePath("SpawnPoints/Node2D"), NodePath("SpawnPoints/Node2D2"), NodePath("SpawnPoints/Node2D3"), NodePath("SpawnPoints/Node2D4"), NodePath("SpawnPoints/Node2D5")]
+_deathArea = NodePath("DeathArea")
+_centerScreenCountdown = NodePath("CanvasLayer/CenterScreenCountdown")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1875877197]
+
+[node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("2_cmwk0")]
+
+[node name="LeftWall" type="Node2D" parent="." unique_id=1300753639]
+z_index = 1
+
+[node name="DirtPlatform" parent="LeftWall" unique_id=970027834 instance=ExtResource("1_hrqre")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+
+[node name="DirtPlatform3" parent="LeftWall" unique_id=1730283993 instance=ExtResource("1_hrqre")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+
+[node name="DirtPlatform2" parent="LeftWall" unique_id=133127612 instance=ExtResource("1_hrqre")]
+position = Vector2(0, 907)
+rotation = 1.5707964
+
+[node name="RightWall" type="Node2D" parent="." unique_id=1043853353]
+z_index = 1
+position = Vector2(1920, 0)
+
+[node name="DirtPlatform" parent="RightWall" unique_id=959304563 instance=ExtResource("1_hrqre")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+
+[node name="DirtPlatform3" parent="RightWall" unique_id=1823382599 instance=ExtResource("1_hrqre")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+
+[node name="DirtPlatform2" parent="RightWall" unique_id=315099129 instance=ExtResource("1_hrqre")]
+position = Vector2(0, 907)
+rotation = 1.5707964
+
+[node name="Row" type="Node2D" parent="." unique_id=380020491]
+position = Vector2(960, 280)
+
+[node name="DisappearingPlatform" parent="Row" unique_id=1587127505 instance=ExtResource("2_ogw5g")]
+
+[node name="DisappearingPlatform2" parent="Row" unique_id=1287605128 instance=ExtResource("2_ogw5g")]
+position = Vector2(-367, 0)
+
+[node name="DisappearingPlatform3" parent="Row" unique_id=314002639 instance=ExtResource("2_ogw5g")]
+position = Vector2(-734, 0)
+
+[node name="DisappearingPlatform4" parent="Row" unique_id=2022891896 instance=ExtResource("2_ogw5g")]
+position = Vector2(367, 0)
+
+[node name="DisappearingPlatform5" parent="Row" unique_id=1747464586 instance=ExtResource("2_ogw5g")]
+position = Vector2(734, 0)
+
+[node name="Row2" type="Node2D" parent="." unique_id=184729235]
+position = Vector2(960, 580)
+
+[node name="DisappearingPlatform" parent="Row2" unique_id=1985136920 instance=ExtResource("2_ogw5g")]
+
+[node name="DisappearingPlatform2" parent="Row2" unique_id=150883316 instance=ExtResource("2_ogw5g")]
+position = Vector2(-367, 0)
+
+[node name="DisappearingPlatform3" parent="Row2" unique_id=1742267708 instance=ExtResource("2_ogw5g")]
+position = Vector2(-734, 0)
+
+[node name="DisappearingPlatform4" parent="Row2" unique_id=401459820 instance=ExtResource("2_ogw5g")]
+position = Vector2(367, 0)
+
+[node name="DisappearingPlatform5" parent="Row2" unique_id=210984258 instance=ExtResource("2_ogw5g")]
+position = Vector2(734, 0)
+
+[node name="Row3" type="Node2D" parent="." unique_id=1447865684]
+position = Vector2(960, 880)
+
+[node name="DisappearingPlatform" parent="Row3" unique_id=814296554 instance=ExtResource("2_ogw5g")]
+
+[node name="DisappearingPlatform2" parent="Row3" unique_id=1261614130 instance=ExtResource("2_ogw5g")]
+position = Vector2(-367, 0)
+
+[node name="DisappearingPlatform3" parent="Row3" unique_id=804232251 instance=ExtResource("2_ogw5g")]
+position = Vector2(-734, 0)
+
+[node name="DisappearingPlatform4" parent="Row3" unique_id=1516666996 instance=ExtResource("2_ogw5g")]
+position = Vector2(367, 0)
+
+[node name="DisappearingPlatform5" parent="Row3" unique_id=955537402 instance=ExtResource("2_ogw5g")]
+position = Vector2(734, 0)
+
+[node name="SpawnPoints" type="Node2D" parent="." unique_id=1770643344]
+
+[node name="Node2D" type="Node2D" parent="SpawnPoints" unique_id=226791132]
+position = Vector2(226, 0)
+
+[node name="Node2D2" type="Node2D" parent="SpawnPoints" unique_id=1404063847]
+position = Vector2(593, 0)
+
+[node name="Node2D3" type="Node2D" parent="SpawnPoints" unique_id=130998565]
+position = Vector2(960, 0)
+
+[node name="Node2D4" type="Node2D" parent="SpawnPoints" unique_id=1798562798]
+position = Vector2(1327, 0)
+
+[node name="Node2D5" type="Node2D" parent="SpawnPoints" unique_id=1309219238]
+position = Vector2(1694, 0)
+
+[node name="DeathArea" type="Area2D" parent="." unique_id=1148525899]
+position = Vector2(960, 1250)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="DeathArea" unique_id=1994050960]
+shape = SubResource("RectangleShape2D_hr5kn")

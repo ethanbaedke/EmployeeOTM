@@ -1,0 +1,148 @@
+using Godot;
+using Godot.Collections;
+using System;
+
+public partial class SuddenDeath : Node2D
+{
+    [Signal]
+    public delegate void GameFinishedEventHandler();
+
+    [Export]
+    private Node2D[] _spawnPoints = new Node2D[5];
+    [Export]
+    private Area2D _deathArea;
+    [Export]
+    private CenterScreenCountdown _centerScreenCountdown;
+
+    private PackedScene _scientistScene = GD.Load<PackedScene>("res://entities/scientist/scientist.tscn");
+    private Array<Scientist> _participants = new Array<Scientist>();
+
+    public void InitializeSuddenDeath(MatchData matchData, Array<EmployeeData> participants)
+    {
+        // Spawn participants.
+        switch (participants.Count)
+        {
+            case 2:
+                SpawnParticipantAtPoint(matchData, participants[0], _spawnPoints[0].GlobalPosition);
+                SpawnParticipantAtPoint(matchData, participants[1], _spawnPoints[4].GlobalPosition);
+                break;
+            case 3:
+                SpawnParticipantAtPoint(matchData, participants[0], _spawnPoints[0].GlobalPosition);
+                SpawnParticipantAtPoint(matchData, participants[1], _spawnPoints[2].GlobalPosition);
+                SpawnParticipantAtPoint(matchData, participants[2], _spawnPoints[4].GlobalPosition);
+                break;
+            case 4:
+                SpawnParticipantAtPoint(matchData, participants[0], _spawnPoints[0].GlobalPosition);
+                SpawnParticipantAtPoint(matchData, participants[1], _spawnPoints[1].GlobalPosition);
+                SpawnParticipantAtPoint(matchData, participants[2], _spawnPoints[3].GlobalPosition);
+                SpawnParticipantAtPoint(matchData, participants[3], _spawnPoints[4].GlobalPosition);
+                break;
+        }
+
+        // Disable all participants.
+        foreach (Scientist participant in _participants)
+        {
+            participant.ProcessMode = ProcessModeEnum.Disabled;
+        }
+
+        // Normalize total points among participants.
+        int minPoints = int.MaxValue;
+        foreach (EmployeeData empData in participants)
+        {
+            minPoints = Mathf.Min(minPoints, empData.TotalPoints);
+        }
+        foreach (EmployeeData empData in participants)
+        {
+            empData.TotalPoints = minPoints;
+        }
+    }
+
+    public void StartSuddenDeath()
+    {
+        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("SuddenDeathActive", 1.0f);
+    }
+
+    private void SpawnParticipantAtPoint(MatchData matchData, EmployeeData participantData, Vector2 position)
+    {
+        Scientist scientist = _scientistScene.Instantiate<Scientist>();
+        scientist.InitializeScientist(participantData, matchData.Modifiers);
+        this.AddChild(scientist);
+        scientist.GlobalPosition = position;
+
+        _participants.Add(scientist);
+    }
+
+    private void HandleParticipantElimination(Scientist participant)
+    {
+        if (_participants.Count == 1)
+        {
+            return;
+        }
+
+        _participants.Remove(participant);
+        foreach (Scientist p in _participants)
+        {
+            p.HeldEmployeeData.TotalPoints++;
+        }
+        participant.QueueFree();
+
+        if (_participants.Count == 1)
+        {
+            OtmAudioManager.Instance.GameMusicInstance.setParameterByName("SuddenDeathActive", 0.0f);
+        }
+    }
+
+    private async void HandleCountdown()
+    {
+        float beatTime = OtmAudioManager.Instance.GetBeatTime();
+
+        _centerScreenCountdown.ShowText("Sudden", beatTime * 2.0f);
+        await ToSignal(GetTree().CreateTimer(beatTime * 2.0f), SceneTreeTimer.SignalName.Timeout);
+
+        _centerScreenCountdown.ShowText("Death", beatTime * 2.0f);
+        await ToSignal(GetTree().CreateTimer(beatTime * 2.0f), SceneTreeTimer.SignalName.Timeout);
+
+        // Enable all participants.
+        foreach (Scientist participant in _participants)
+        {
+            participant.ProcessMode = ProcessModeEnum.Inherit;
+        }
+    }
+
+    private void OnGameMusicCallback(OtmAudioManager.MusicCallbackData data)
+    {
+        if (data.Type == FMOD.Studio.EVENT_CALLBACK_TYPE.TIMELINE_MARKER)
+        {
+            if (data.MarkerName == "SuddenDeath")
+            {
+                HandleCountdown();
+            }
+            else if (data.MarkerName == "MiniGameEnd")
+            {
+                float suddenDeathActive;
+                OtmAudioManager.Instance.GameMusicInstance.getParameterByName("SuddenDeathActive", out suddenDeathActive);
+                if (suddenDeathActive <= 0.5f)
+                {
+                    OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+                    EmitSignal(SignalName.GameFinished);
+                }
+            }
+        }
+    }
+
+    private void OnDeathAreaBodyEntered(Node2D body)
+    {
+        if (body is Scientist participant)
+        {
+            HandleParticipantElimination(participant);
+        }
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+        _deathArea.BodyEntered += OnDeathAreaBodyEntered;
+    }
+}

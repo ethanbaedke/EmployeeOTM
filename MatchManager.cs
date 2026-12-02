@@ -6,6 +6,7 @@ using FMOD.Studio;
 using FmodGodot;
 using FMOD;
 using System.Runtime.InteropServices;
+using System.Linq;
 
 public partial class MatchManager : Node2D
 {
@@ -29,6 +30,7 @@ public partial class MatchManager : Node2D
     private AnimationPlayer _matchFlowAnimPlayer;
 
     private MatchData _matchData;
+    private PackedScene _suddenDeathScene = GD.Load<PackedScene>("res://minigames/sudden_death/sudden_death.tscn");
 
     public async Task StartMatchLoop(EmployeeData[] employeeData)
     {
@@ -154,13 +156,28 @@ public partial class MatchManager : Node2D
     {
         OTMLogger.Instance.Info(this, "Match finished.");
 
-        // TODO: Tiebreak in case of multiple winners here.
-
-        // Show match placement.
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _miniGameResults.Visible = false;
+        _resultsShadow.Modulate = new Color(0.0f, 0.0f, 0.0f, 0.0f);
         _starSheet.Visible = false;
+
+        // Tiebreak in case of multiple winners.
+        if (matchWinners.Count > 1)
+        {
+            SuddenDeath suddenDeath = _suddenDeathScene.Instantiate<SuddenDeath>();
+            this.AddChild(suddenDeath);
+            suddenDeath.InitializeSuddenDeath(_matchData, matchWinners);
+            _matchFlowAnimPlayer.Play("black_panel_out");
+            await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
+            suddenDeath.StartSuddenDeath();
+            await ToSignal(suddenDeath, SuddenDeath.SignalName.GameFinished);
+            _matchFlowAnimPlayer.Play("black_panel_in");
+            await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
+            suddenDeath.QueueFree();
+        }
+
+        // Show match placement.
         _matchPlacement.Visible = true;
         _matchPlacement.ShowPlacement(_matchData);
         _matchFlowAnimPlayer.Play("black_panel_out");
@@ -170,10 +187,10 @@ public partial class MatchManager : Node2D
         _matchPlacement.Visible = false;
 
         // Show single winner.
-        _singleWinnerDisplay.SetWinner(matchWinners[0]);
+        _singleWinnerDisplay.SetWinner(_matchData.Employees.OrderByDescending(p => p.TotalPoints).ToArray<EmployeeData>()[0]);
         _singleWinnerDisplay.Visible = true;
         _matchFlowAnimPlayer.Play("black_panel_out");
-        await ToSignal(GetTree().CreateTimer(3.0f), SceneTreeTimer.SignalName.Timeout);
+        await ToSignal(GetTree().CreateTimer(4.0f), SceneTreeTimer.SignalName.Timeout);
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _singleWinnerDisplay.Visible = false;
