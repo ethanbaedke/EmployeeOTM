@@ -20,7 +20,8 @@ public partial class Scientist : CharacterBody2D
 	public const double GRAVITY = 5000.0f;
 	const double KNOCKBACK_DURATION = 0.3f;
 
-	const double JUMP_FORCE = 1200.0f;
+	public const double JUMP_FORCE = 1200.0f;
+	public const double JUMP_HOLD_FORCE = 2000.0f;
 
 	public EmployeeData HeldEmployeeData = null;
 
@@ -113,7 +114,7 @@ public partial class Scientist : CharacterBody2D
 
 		else if (this.Velocity.Y < 0) 
 		{ 
-			this.Velocity = new Vector2(this.Velocity.X, this.Velocity.Y - 2000.0f * (float)delta); //the user is holding jump, slowly decrease their vertical velocity until they hit the peak of their jump
+			this.Velocity = new Vector2(this.Velocity.X, this.Velocity.Y - (float)JUMP_HOLD_FORCE * (float)delta); //the user is holding jump, slowly decrease their vertical velocity until they hit the peak of their jump
 		}
 	}
 
@@ -181,38 +182,35 @@ public partial class Scientist : CharacterBody2D
 	}
 
 	private void ApplyHorizontalMovement(double delta)
-{
-    double targetSpeed = MAX_GROUND_SPEED * _movement_direction;
-    double acceleration = 0;
+	{
+		double targetSpeed = MAX_GROUND_SPEED * _movement_direction;
+		double acceleration = HorizontalAcceleration(IsOnFloor(), _movement_direction, Velocity.X);
+		Velocity = Velocity.MoveToward(
+			new Vector2((float)targetSpeed, Velocity.Y),
+			(float)acceleration * (float)delta
+		);
+	}
 
-    if (IsOnFloor())
-    {
-        if (Mathf.IsZeroApprox(_movement_direction))
-        {
-            // Stop quickly when no direction is pressed.
-            acceleration = MAX_GROUND_DECELERATION;
-        }
-        else if (Velocity.X * _movement_direction < 0)
-        {
-            // Turn quickly when pressing the opposite direction.
-            acceleration = MAX_GROUND_TURN_ACCELERATION;
-        }
-        else
-        {
-            // Preserve normal acceleration from a stop.
-            acceleration = MAX_GROUND_ACCELERATION;
-        }
-    }
-    else
-    {
-        acceleration = MAX_AIR_ACCELERATION;
-    }
-
-    Velocity = Velocity.MoveToward(
-        new Vector2((float)targetSpeed, Velocity.Y),
-        (float)acceleration * (float)delta
-    );
-}
+	// Public for NavGraph's jump trace.
+	public static double HorizontalAcceleration(bool onFloor, float direction, float velocityX)
+	{
+		if (onFloor == false)
+		{
+			return MAX_AIR_ACCELERATION;
+		}
+		if (Mathf.IsZeroApprox(direction))
+		{
+			// Stop quickly when no direction is pressed.
+			return MAX_GROUND_DECELERATION;
+		}
+		if (velocityX * direction < 0)
+		{
+			// Turn quickly when pressing the opposite direction.
+			return MAX_GROUND_TURN_ACCELERATION;
+		}
+		// Preserve normal acceleration from a stop.
+		return MAX_GROUND_ACCELERATION;
+	}
 
 	private void CollisionDetection()
 	{
