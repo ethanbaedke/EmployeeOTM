@@ -4,13 +4,13 @@
 [ext_resource type="VideoStream" uid="uid://d3krjbo2bg53k" path="res://minigames/lunch_break/lunch_break_tutorial.ogv" id="2_3nb3e"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="3_wfl2g"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="4_plj1m"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="5_gdul3"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="5_phgy5"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="6_rnoom"]
 [ext_resource type="PackedScene" uid="uid://l5uwc7ffka73" path="res://minigames/generic_maps/map_2.tscn" id="7_phgy5"]
 [ext_resource type="PackedScene" uid="uid://cs3rdyu7wyyg7" path="res://entities/capture_area.tscn" id="8_rsxae"]
 [ext_resource type="Shader" uid="uid://c7bfxsm3751mg" path="res://entities/capture_area.tres" id="9_mvuoj"]
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_phgy5"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_3nb3e"]
 resource_local_to_scene = true
 shader = ExtResource("9_mvuoj")
 shader_parameter/OwnerColor = Color(0, 1, 0, 1)
@@ -20,7 +20,7 @@ shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wwllm"]
 size = Vector2(0.5, 1.0799999)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_3nb3e"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wfl2g"]
 resource_local_to_scene = true
 shader = ExtResource("9_mvuoj")
 shader_parameter/OwnerColor = Color(0, 1, 0, 1)
@@ -30,7 +30,7 @@ shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_15ohx"]
 size = Vector2(0.59178066, 1.6800003)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_wfl2g"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_plj1m"]
 resource_local_to_scene = true
 shader = ExtResource("9_mvuoj")
 shader_parameter/OwnerColor = Color(0, 1, 0, 1)
@@ -40,7 +40,7 @@ shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_t7cx7"]
 size = Vector2(0.41643864, 1.6800001)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_plj1m"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gdul3"]
 resource_local_to_scene = true
 shader = ExtResource("9_mvuoj")
 shader_parameter/OwnerColor = Color(0, 1, 0, 1)
@@ -50,7 +50,7 @@ shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_uuqd8"]
 size = Vector2(0.50136983, 1.08)
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_gdul3"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rnoom"]
 resource_local_to_scene = true
 shader = ExtResource("9_mvuoj")
 shader_parameter/OwnerColor = Color(0, 1, 0, 1)
@@ -65,7 +65,7 @@ script = ExtResource("1_phgy5")
 _captureAreas = [NodePath("CaptureArea"), NodePath("CaptureArea5"), NodePath("CaptureArea2"), NodePath("CaptureArea4"), NodePath("CaptureArea3")]
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
-_camera = NodePath("Camera2D")
+_camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Capture microwaves to heat your lunch!"
 _tutorialVideo = ExtResource("2_3nb3e")
@@ -76,10 +76,7 @@ _tutorialVideo = ExtResource("2_3nb3e")
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("4_plj1m")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=78114846]
-position = Vector2(960, 540)
-position_smoothing_enabled = true
-script = ExtResource("5_gdul3")
+[node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("5_phgy5")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("6_rnoom")]
 position = Vector2(289, 448)
@@ -100,7 +97,7 @@ position = Vector2(658, 200)
 scale = Vector2(365, 200)
 
 [node name="Sprite2D" parent="CaptureArea" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_phgy5")
+material = SubResource("ShaderMaterial_3nb3e")
 position = Vector2(-0.2780821, -0.29999995)
 scale = Vector2(0.50136983, 1.08)
 
@@ -113,7 +110,7 @@ position = Vector2(1098, 684)
 scale = Vector2(365, 200)
 
 [node name="Sprite2D" parent="CaptureArea5" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_3nb3e")
+material = SubResource("ShaderMaterial_wfl2g")
 position = Vector2(0.24657533, -0.01999991)
 scale = Vector2(0.59178096, 1.6800002)
 
@@ -126,7 +123,7 @@ position = Vector2(1487, 887)
 scale = Vector2(365, 200)
 
 [node name="Sprite2D" parent="CaptureArea2" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_wfl2g")
+material = SubResource("ShaderMaterial_plj1m")
 position = Vector2(0.2739726, -0.034999937)
 scale = Vector2(0.41643885, 1.6800001)
 
@@ -139,7 +136,7 @@ position = Vector2(1024, 147.99992)
 scale = Vector2(365, 200)
 
 [node name="Sprite2D" parent="CaptureArea4" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_plj1m")
+material = SubResource("ShaderMaterial_gdul3")
 position = Vector2(0.2506848, -0.039999783)
 scale = Vector2(0.50136983, 1.0799996)
 
@@ -152,7 +149,7 @@ position = Vector2(184.00002, 913)
 scale = Vector2(365, 200)
 
 [node name="Sprite2D" parent="CaptureArea3" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_gdul3")
+material = SubResource("ShaderMaterial_rnoom")
 position = Vector2(0.3383561, -0.16499987)
 scale = Vector2(0.5013699, 1.68)
 

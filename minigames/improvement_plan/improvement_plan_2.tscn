@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dd5hllhv0bgwb" path="res://minigames/improvement_plan/ImprovementPlan.cs" id="1_auovm"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="2_d13e2"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="3_t1tpc"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="4_as1i8"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="4_auovm"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="5_a1wj5"]
 [ext_resource type="PackedScene" uid="uid://l5uwc7ffka73" path="res://minigames/generic_maps/map_2.tscn" id="6_auovm"]
 
@@ -11,7 +11,7 @@
 script = ExtResource("1_auovm")
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
-_camera = NodePath("Camera2D")
+_camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Avoid getting PIP'd by the boss."
 
@@ -21,9 +21,7 @@ _miniGameDescription = "Avoid getting PIP'd by the boss."
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("3_t1tpc")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=211476339]
-position = Vector2(960, 540)
-script = ExtResource("4_as1i8")
+[node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("4_auovm")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("5_a1wj5")]
 position = Vector2(1040, 248)

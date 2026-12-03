@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://hfwtx2m0newe"]
+
+[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="1_uk84t"]
+
+[sub_resource type="Curve" id="Curve_ynfla"]
+_data = [Vector2(0, 1), 0.0, -2.0, 0, 0, Vector2(1, 0.10344827), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_i2gh2"]
+_limits = [1.0, 2.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Curve" id="Curve_r3f8q"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="MiniGameCamera" type="Camera2D" unique_id=1074734529]
+position = Vector2(960, 540)
+limit_left = -32
+limit_top = -32
+limit_right = 1952
+limit_bottom = 1112
+script = ExtResource("1_uk84t")
+_timeCurve = SubResource("Curve_ynfla")
+_zoomCurve = SubResource("Curve_i2gh2")
+_positionPercentCurve = SubResource("Curve_r3f8q")

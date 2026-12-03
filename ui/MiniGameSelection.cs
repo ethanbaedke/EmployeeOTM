@@ -36,25 +36,28 @@ public partial class MiniGameSelection : Control
         _miniGameOrder.RemoveAt(0);
 
         // Selection animation.
-        int targetInd = _miniGames.IndexOf(miniGame);
-        Array<int> animationOrder = new Array<int>();
-        for (int i = 0; i < _miniGames.Count; i++)
+        if (_miniGames.Count > 1)
         {
-            animationOrder.Add(i);
-        }
-        animationOrder.Remove(targetInd);
-        for (int i = 0; i < NUM_SELECTION_HIGHLIGHTS; i++)
-        {
-            int highlightInd = i % animationOrder.Count;
-            if (i == NUM_SELECTION_HIGHLIGHTS - 1)
+            int targetInd = _miniGames.IndexOf(miniGame);
+            Array<int> animationOrder = new Array<int>();
+            for (int i = 0; i < _miniGames.Count; i++)
             {
-                highlightInd = _miniGames.IndexOf(miniGame);
+                animationOrder.Add(i);
             }
+            animationOrder.Remove(targetInd);
+            for (int i = 0; i < NUM_SELECTION_HIGHLIGHTS; i++)
+            {
+                int highlightInd = i % animationOrder.Count;
+                if (i == NUM_SELECTION_HIGHLIGHTS - 1)
+                {
+                    highlightInd = _miniGames.IndexOf(miniGame);
+                }
 
-            HighlightMiniGame(highlightInd);
-            float percentFinished = i / (float)NUM_SELECTION_HIGHLIGHTS;
-            float waitTime = _selectionHoldTime.Sample(percentFinished);
-            await ToSignal(GetTree().CreateTimer(waitTime), SceneTreeTimer.SignalName.Timeout);
+                HighlightMiniGame(highlightInd);
+                float percentFinished = i / (float)NUM_SELECTION_HIGHLIGHTS;
+                float waitTime = _selectionHoldTime.Sample(percentFinished);
+                await ToSignal(GetTree().CreateTimer(waitTime), SceneTreeTimer.SignalName.Timeout);
+            }
         }
 
         // Select the actual mini-game.

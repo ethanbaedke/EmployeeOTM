@@ -1,26 +1,13 @@
 [gd_scene format=3 uid="uid://di4se8ia57nf5"]
 
 [ext_resource type="Script" uid="uid://clrtpyftiiojr" path="res://minigames/holiday_party/HolidayParty.cs" id="1_ib4vy"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="2_rw4jl"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="3_5q636"]
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="4_mq8v0"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="4_sxf0m"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="5_nernm"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="6_fs7m8"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="6_ma6ui"]
 [ext_resource type="PackedScene" uid="uid://bih2xj35ytmq0" path="res://entities/holiday_party_arrows.tscn" id="7_rw4jl"]
-
-[sub_resource type="Curve" id="Curve_ynfla"]
-_data = [Vector2(0, 1), 0.0, -2.0, 0, 0, Vector2(1, 0.10344827), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_i2gh2"]
-_limits = [1.0, 2.0, 0.0, 1.0]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_r3f8q"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
 
 [sub_resource type="Gradient" id="Gradient_ib4vy"]
 
@@ -36,7 +23,7 @@ script = ExtResource("1_ib4vy")
 _arrows = [NodePath("HolidayPartyArrows"), NodePath("HolidayPartyArrows2"), NodePath("HolidayPartyArrows3"), NodePath("HolidayPartyArrows4")]
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
-_camera = NodePath("Camera2D")
+_camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Show off your moves!"
 
@@ -47,12 +34,7 @@ metadata/_edit_use_anchors_ = true
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("6_ma6ui")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=78114846]
-position = Vector2(960, 540)
-script = ExtResource("2_rw4jl")
-_timeCurve = SubResource("Curve_ynfla")
-_zoomCurve = SubResource("Curve_i2gh2")
-_positionPercentCurve = SubResource("Curve_r3f8q")
+[node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("4_sxf0m")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("3_5q636")]
 position = Vector2(113, 251)

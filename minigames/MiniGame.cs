@@ -177,7 +177,7 @@ public abstract partial class MiniGame : Node2D
     private void AwardMiniGamePoints()
     {
         Scientist[] finishOrder = new Array<Scientist>(_scientists).OrderBy(p => p.HeldEmployeeData.MiniGamePointTracker).ToArray();
-        int toAward = 0;
+        int toAward = 10;
         int i = 0;
         while (i < 4)
         {

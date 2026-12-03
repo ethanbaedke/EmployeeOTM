@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://dqhs2wyr5o4ic" path="res://minigames/unhinged_coworker/UnhingedCoworker.cs" id="1_riq15"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="2_htoew"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="3_7m6eu"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="4_66ado"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="4_riq15"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="5_1ey3o"]
 [ext_resource type="PackedScene" uid="uid://l5uwc7ffka73" path="res://minigames/generic_maps/map_2.tscn" id="6_htoew"]
 
@@ -12,7 +12,7 @@ script = ExtResource("1_riq15")
 _hrSpawnPoints = [NodePath("HRSpawnPoint"), NodePath("HRSpawnPoint2"), NodePath("HRSpawnPoint3"), NodePath("HRSpawnPoint4"), NodePath("HRSpawnPoint5"), NodePath("HRSpawnPoint6"), NodePath("HRSpawnPoint7"), NodePath("HRSpawnPoint8"), NodePath("HRSpawnPoint9"), NodePath("HRSpawnPoint12"), NodePath("HRSpawnPoint10"), NodePath("HRSpawnPoint11")]
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
-_camera = NodePath("Camera2D")
+_camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Keep your coworker from telling HR a \"funny joke\"."
 
@@ -22,9 +22,7 @@ _miniGameDescription = "Keep your coworker from telling HR a \"funny joke\"."
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("3_7m6eu")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=211476339]
-position = Vector2(960, 540)
-script = ExtResource("4_66ado")
+[node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("4_riq15")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("5_1ey3o")]
 position = Vector2(1480, 1048)

@@ -4,28 +4,15 @@
 [ext_resource type="VideoStream" uid="uid://brna7qw8dkjga" path="res://minigames/friday_layoffs/friday_layoffs_tutorial.ogv" id="2_8jbdg"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="3_n5r0o"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="4_rqg3a"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="5_bysi2"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="6_8jbdg"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="6_cn25u"]
 [ext_resource type="PackedScene" uid="uid://l5uwc7ffka73" path="res://minigames/generic_maps/map_2.tscn" id="7_lqb1r"]
-
-[sub_resource type="Curve" id="Curve_ynfla"]
-_data = [Vector2(0, 1), 0.0, -2.0, 0, 0, Vector2(1, 0.10344827), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_i2gh2"]
-_limits = [1.0, 2.0, 0.0, 1.0]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 2), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_r3f8q"]
-_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
-point_count = 2
 
 [node name="FridayLayoffs" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_lqb1r")
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
-_camera = NodePath("Camera2D")
+_camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Don't end up with the pink slip when time runs out!"
 _tutorialVideo = ExtResource("2_8jbdg")
@@ -36,12 +23,7 @@ _tutorialVideo = ExtResource("2_8jbdg")
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("4_rqg3a")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=211476339]
-position = Vector2(960, 540)
-script = ExtResource("5_bysi2")
-_timeCurve = SubResource("Curve_ynfla")
-_zoomCurve = SubResource("Curve_i2gh2")
-_positionPercentCurve = SubResource("Curve_r3f8q")
+[node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("6_8jbdg")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("6_cn25u")]
 position = Vector2(555, 248)

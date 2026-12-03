@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c602q0q8qjsfn"]
 
 [ext_resource type="Script" uid="uid://un60s6vccvbu" path="res://minigames/coffee_run/CoffeeRun.cs" id="1_26183"]
-[ext_resource type="Script" uid="uid://bxqgwtb01dhmb" path="res://minigames/MiniGameCamera.cs" id="3_e5f7s"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="4_ax5gq"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_s6oqh"]
 [ext_resource type="PackedScene" uid="uid://bepm3h4a0pmj4" path="res://entities/coffee_pot.tscn" id="6_1ican"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="6_mv618"]
@@ -15,7 +15,7 @@ _coffeePots = [NodePath("CoffeePot"), NodePath("CoffeePot2"), NodePath("CoffeePo
 _coffeeRecipients = [NodePath("CoffeeRecipient"), NodePath("CoffeeRecipient2"), NodePath("CoffeeRecipient3"), NodePath("CoffeeRecipient4")]
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
-_camera = NodePath("Camera2D")
+_camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Grab brewed coffee and deliver it to management."
 
@@ -25,9 +25,7 @@ _miniGameDescription = "Grab brewed coffee and deliver it to management."
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("7_7mb3i")]
 
-[node name="Camera2D" type="Camera2D" parent="." unique_id=211476339]
-position = Vector2(960, 540)
-script = ExtResource("3_e5f7s")
+[node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("4_ax5gq")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("4_s6oqh")]
 position = Vector2(491, 648)
