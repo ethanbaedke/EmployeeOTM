@@ -48,13 +48,8 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         _pinkSlipHandoffTarget = null;
         _canHandoffPinkSlip = false;
 
-        // Slow game.
-        Tween timeTween = CreateTween();
-        timeTween.SetIgnoreTimeScale();
-        timeTween.TweenProperty(Engine.Singleton, "time_scale", 0.1f, OtmAudioManager.Instance.GetBeatTime());
-
-        // Zoom in on employee getting fired.
-        _camera.ZoomOnTarget(_pinkSlipHolder, OtmAudioManager.Instance.GetBeatTime());
+        // Zoom in on employee getting fired. The camera also slows time.
+        _camera.ZoomIn(_pinkSlipHolder, OtmAudioManager.Instance.GetBeatTime() * 2.0f);
 
         await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
 
@@ -67,25 +62,21 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         if (_remainingScientists.Count > 1)
         {
             // Zoom in on next holder.
-            _camera.ResetZoom(OtmAudioManager.Instance.GetBeatTime());
-            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime(), ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
             Scientist nextHolder = GetNextPinkSlipScientist();
-            _camera.ZoomOnTarget(nextHolder, OtmAudioManager.Instance.GetBeatTime());
-            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime(), ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
+            _camera.SwitchTarget(nextHolder, OtmAudioManager.Instance.GetBeatTime() * 2.0f);
+            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
 
             // Give new holder pink slip.
             GiveNewPinkSlipToScientist(nextHolder);
             await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
 
-            _camera.ResetZoom(OtmAudioManager.Instance.GetBeatTime());
-            Engine.TimeScale = 1.0f;
+            _camera.ZoomOut(OtmAudioManager.Instance.GetBeatTime());
             _canHandoffPinkSlip = true;
         }
         else
         {
-            _camera.ResetZoom(OtmAudioManager.Instance.GetBeatTime());
+            _camera.ZoomOut(OtmAudioManager.Instance.GetBeatTime());
             await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 4.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
-            Engine.TimeScale = 1.0f;
         }
     }
 

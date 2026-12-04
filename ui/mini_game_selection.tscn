@@ -3,21 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://dixcjh6ecuky8" path="res://ui/shift_schedule.svg" id="1_aergq"]
 [ext_resource type="Theme" uid="uid://b7dmkta068ob5" path="res://ui/shift_schedule.tres" id="1_tbeyl"]
 [ext_resource type="Script" uid="uid://bu4pxp0psagn5" path="res://ui/MiniGameSelection.cs" id="2_kg6bc"]
-[ext_resource type="PackedScene" uid="uid://c602q0q8qjsfn" path="res://minigames/coffee_run/coffee_run_1.tscn" id="3_ibsyw"]
-[ext_resource type="PackedScene" uid="uid://nom1d8ddeyar" path="res://minigames/coffee_run/coffee_run_2.tscn" id="3_kg6bc"]
-[ext_resource type="PackedScene" uid="uid://bvqw7lc1tcsrt" path="res://minigames/friday_layoffs/friday_layoffs_1.tscn" id="5_2hrty"]
-[ext_resource type="PackedScene" uid="uid://cj0lie1pv8ut2" path="res://minigames/friday_layoffs/friday_layoffs_2.tscn" id="6_cpema"]
-[ext_resource type="PackedScene" uid="uid://di4se8ia57nf5" path="res://minigames/holiday_party/holiday_party.tscn" id="7_kbu5k"]
-[ext_resource type="PackedScene" uid="uid://bt4c44pnaed0s" path="res://minigames/lunch_break/lunch_break_1.tscn" id="8_ejpmv"]
-[ext_resource type="PackedScene" uid="uid://37o61ow4qybe" path="res://minigames/lunch_break/lunch_break_2.tscn" id="9_f5mpv"]
-[ext_resource type="PackedScene" uid="uid://dcue026mxa2el" path="res://minigames/office_flood/office_flood.tscn" id="10_csn5u"]
-[ext_resource type="PackedScene" uid="uid://c57njtnyyu2oe" path="res://minigames/mail_room/mail_room.tscn" id="11_h48g1"]
 [ext_resource type="PackedScene" uid="uid://coxls0woj60sf" path="res://minigames/recess/recess.tscn" id="12_fqbyq"]
-[ext_resource type="PackedScene" uid="uid://b7bvesmd6fsng" path="res://minigames/company_swag/company_swag.tscn" id="13_oxuv8"]
-[ext_resource type="PackedScene" uid="uid://bkljc2myl8af6" path="res://minigames/improvement_plan/improvement_plan_1.tscn" id="14_a842v"]
-[ext_resource type="PackedScene" uid="uid://8flu602me58b" path="res://minigames/improvement_plan/improvement_plan_2.tscn" id="15_78mae"]
-[ext_resource type="PackedScene" uid="uid://7h1cjt085l44" path="res://minigames/unhinged_coworker/unhinged_coworker_1.tscn" id="16_8ihvi"]
-[ext_resource type="PackedScene" uid="uid://cq6sfe57n8sj" path="res://minigames/unhinged_coworker/unhinged_coworker_2.tscn" id="17_8ab5r"]
 
 [sub_resource type="Curve" id="Curve_kg6bc"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.8, 0.3), 1.1577299, 1.1577299, 0, 0, Vector2(1, 1), 6.3275824, 0.0, 0, 0]
@@ -33,9 +19,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_tbeyl")
 script = ExtResource("2_kg6bc")
-_ffaMiniGameScenes = Array[Array]([[ExtResource("3_ibsyw"), ExtResource("3_kg6bc")], [ExtResource("5_2hrty"), ExtResource("6_cpema")], [ExtResource("7_kbu5k")], [ExtResource("8_ejpmv"), ExtResource("9_f5mpv")], [ExtResource("10_csn5u")]])
-_2v2MiniGameScenes = Array[Array]([[ExtResource("11_h48g1")], [ExtResource("12_fqbyq")]])
-_3v1MiniGameScenes = Array[Array]([[ExtResource("13_oxuv8")], [ExtResource("14_a842v"), ExtResource("15_78mae")], [ExtResource("16_8ihvi"), ExtResource("17_8ab5r")]])
+_ffaMiniGameScenes = Array[Array]([[ExtResource("12_fqbyq")]])
 _miniGameContainer = NodePath("MiniGames")
 _selectionHoldTime = SubResource("Curve_kg6bc")
 

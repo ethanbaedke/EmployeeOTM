@@ -75,6 +75,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("4_2vlo4")]
+_maxZoom = 3.0
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("4_vciv2")]
 position = Vector2(102, 1045)

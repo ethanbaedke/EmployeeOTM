@@ -17,6 +17,15 @@ public partial class Recess : MiniGame, INameProvider
     private Label _rightScoreLabel;
     [Export]
     private Label _messageLabel;
+    /// <summary>Real seconds the camera spends zooming in on the ball as it nears the ground.</summary>
+    [Export]
+    private float _groundZoomDuration = 0.75f;
+    /// <summary>Real seconds before the ball hits the ground by which the camera is fully zoomed in.</summary>
+    [Export]
+    private float _groundZoomHoldDuration = 0.25f;
+    /// <summary>Real seconds the camera takes to zoom back out, after the ball lands or is knocked away.</summary>
+    [Export]
+    private float _groundZoomOutDuration = 0.5f;
 
     private const int NUM_BALLS = 3;
 
@@ -32,7 +41,6 @@ public partial class Recess : MiniGame, INameProvider
     private Volleyball _ball;
     private int _ballsRemaining = NUM_BALLS;
     private BallState _ballState = BallState.WAITING_TO_SPAWN;
-    private float _unzoomTime = 1.0f;
     private int _leftScore = 0;
     private int _rightScore = 0;
 
@@ -79,7 +87,7 @@ public partial class Recess : MiniGame, INameProvider
             _rightScore++;
         }
 
-        _unzoomTime = 1.0f;
+        _camera.ZoomOut(_groundZoomOutDuration);
         _ball.Disable();
         _ballState = BallState.WAITING_TO_CLEANUP;
     }
@@ -225,34 +233,18 @@ public partial class Recess : MiniGame, INameProvider
             if (_ballState == BallState.IN_PLAY)
             {
                 float timeToHit = _ball.GetTimeToHitGround();
-                if (timeToHit < 0.0f || timeToHit > 0.25)
+                if (timeToHit < 0.0f)
                 {
-                    _camera.SetZoomManual(_ball, 0.0f);
-                    return;
+                    // No ground hit predicted. Treat it as far away so any zoom eases out instead of snapping.
+                    timeToHit = float.PositiveInfinity;
                 }
-                else if (timeToHit <= 0.125f)
-                {
-                    _camera.SetZoomManual(_ball, 1.0f);
-                }
-                else
-                {
-                    _camera.SetZoomManual(_ball, -(timeToHit * 8.0f) + 2.0f);
-                }
+
+                _camera.SetZoomForTimeRemaining(_ball, timeToHit, _groundZoomDuration, _groundZoomHoldDuration, _groundZoomOutDuration);
             }
-            else if (_ballState == BallState.WAITING_TO_CLEANUP)
+            else if (_ballState == BallState.WAITING_TO_CLEANUP && !_camera.IsZoomed)
             {
-                if (_unzoomTime > 0.0f)
-                {
-                    _unzoomTime -= (float)delta * 4.0f;
-                    _camera.SetZoomManual(_ball, _unzoomTime);
-                }
-                else
-                {
-                    _unzoomTime = 0.0f;
-                    _camera.SetZoomManual(_ball, 0.0f);
-                    _ball.QueueFree();
-                    _ballState = BallState.WAITING_TO_SPAWN;
-                }
+                _ball.QueueFree();
+                _ballState = BallState.WAITING_TO_SPAWN;
             }
         }
     }
