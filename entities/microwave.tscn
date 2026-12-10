@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://bugi3spgvf60t"]
+
+[ext_resource type="Script" uid="uid://b0mq1goosot4e" path="res://entities/Microwave.cs" id="1_ox3rs"]
+[ext_resource type="Texture2D" uid="uid://ccvv8bra50e37" path="res://entities/microwave.PNG" id="1_weodv"]
+
+[sub_resource type="Gradient" id="Gradient_ox3rs"]
+resource_local_to_scene = true
+colors = PackedColorArray(1, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fp7e7"]
+resource_local_to_scene = true
+gradient = SubResource("Gradient_ox3rs")
+width = 1
+
+[sub_resource type="Animation" id="Animation_weodv"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D2:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(0, 0, 0, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_ox3rs"]
+resource_name = "on"
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D2:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(0.5, 0.5, 0.5, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_fp7e7"]
+resource_name = "start"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D2:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(0, 0, 0, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fp7e7"]
+_data = {
+&"RESET": SubResource("Animation_weodv"),
+&"on": SubResource("Animation_ox3rs"),
+&"start": SubResource("Animation_fp7e7")
+}
+
+[node name="Microwave" type="Node2D" unique_id=2039985473 node_paths=PackedStringArray("_animPlayer", "_colorSprite")]
+script = ExtResource("1_ox3rs")
+_animPlayer = NodePath("AnimationPlayer")
+_colorSprite = NodePath("Sprite2D2")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=320040237]
+modulate = Color(0, 0, 0, 1)
+position = Vector2(-18, -4.5000005)
+scale = Vector2(82, 51.000004)
+texture = SubResource("GradientTexture1D_fp7e7")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=734513646]
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("1_weodv")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1718431228]
+libraries/ = SubResource("AnimationLibrary_fp7e7")

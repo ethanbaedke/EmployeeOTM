@@ -9,16 +9,8 @@
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="7_6v4r3"]
 [ext_resource type="PackedScene" uid="uid://dprimbgd8la1p" path="res://minigames/generic_maps/map_1.tscn" id="7_qw0t3"]
 [ext_resource type="Shader" uid="uid://c7bfxsm3751mg" path="res://entities/capture_area.tres" id="9_uuqd8"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_7cexr"]
-resource_local_to_scene = true
-shader = ExtResource("9_uuqd8")
-shader_parameter/OwnerColor = Color(0, 1, 0, 1)
-shader_parameter/CapturePercent = 0.5
-shader_parameter/ContesterColor = Color(1, 0, 0, 1)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_wwllm"]
-size = Vector2(0.5041095, 1.6799998)
+[ext_resource type="Texture2D" uid="uid://ccytmt2urshca" path="res://entities/counter.PNG" id="10_7cexr"]
+[ext_resource type="PackedScene" uid="uid://bugi3spgvf60t" path="res://entities/microwave.tscn" id="11_nphy6"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bi4yf"]
 resource_local_to_scene = true
@@ -27,8 +19,8 @@ shader_parameter/OwnerColor = Color(0, 1, 0, 1)
 shader_parameter/CapturePercent = 0.5
 shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_15ohx"]
-size = Vector2(0.50137, 1.6799998)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wwllm"]
+size = Vector2(0.78356177, 1.6799998)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_nphy6"]
 resource_local_to_scene = true
@@ -37,8 +29,8 @@ shader_parameter/OwnerColor = Color(0, 1, 0, 1)
 shader_parameter/CapturePercent = 0.5
 shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_t7cx7"]
-size = Vector2(0.5000005, 1.0799997)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_15ohx"]
+size = Vector2(0.7835616, 1.6799998)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_j7tfi"]
 resource_local_to_scene = true
@@ -47,8 +39,8 @@ shader_parameter/OwnerColor = Color(0, 1, 0, 1)
 shader_parameter/CapturePercent = 0.5
 shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_uuqd8"]
-size = Vector2(0.50137, 1.0799997)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_t7cx7"]
+size = Vector2(0.78356165, 1.0799997)
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_x4cui"]
 resource_local_to_scene = true
@@ -57,8 +49,18 @@ shader_parameter/OwnerColor = Color(0, 1, 0, 1)
 shader_parameter/CapturePercent = 0.5
 shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uuqd8"]
+size = Vector2(0.7835618, 1.0799997)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bf841"]
+resource_local_to_scene = true
+shader = ExtResource("9_uuqd8")
+shader_parameter/OwnerColor = Color(0, 1, 0, 1)
+shader_parameter/CapturePercent = 0.5
+shader_parameter/ContesterColor = Color(1, 0, 0, 1)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3jeoq"]
-size = Vector2(0.41369867, 1.3600008)
+size = Vector2(0.7835617, 1.3600008)
 
 [node name="LunchBreak" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_captureAreas", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_mu6ct")
@@ -75,10 +77,6 @@ _tutorialVideo = ExtResource("2_6v4r3")
 [node name="CenterScreenCountdown" parent="CanvasLayer" unique_id=1320922543 instance=ExtResource("7_6v4r3")]
 
 [node name="MiniGameTutorial" parent="CanvasLayer" unique_id=858250490 instance=ExtResource("6_6v4r3")]
-offset_left = 148.0
-offset_top = 3.0
-offset_right = 148.0
-offset_bottom = 3.0
 
 [node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("5_f3xkn")]
 
@@ -96,70 +94,120 @@ position = Vector2(1813, 448)
 
 [node name="Map1" parent="." unique_id=1736230360 instance=ExtResource("7_qw0t3")]
 
-[node name="CaptureArea" parent="." unique_id=1561438111 instance=ExtResource("6_l53ne")]
-position = Vector2(1328, 548)
+[node name="CaptureArea" parent="." unique_id=1561438111 node_paths=PackedStringArray("_microwave") instance=ExtResource("6_l53ne")]
+position = Vector2(1284, 548)
 scale = Vector2(365, 200)
+_microwave = NodePath("../Counter3/Microwave")
 
 [node name="Sprite2D" parent="CaptureArea" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_7cexr")
-position = Vector2(-0.25205487, -0.34000003)
-scale = Vector2(0.5041095, 1.68)
+material = SubResource("ShaderMaterial_bi4yf")
+position = Vector2(0.008219242, -0.53)
+scale = Vector2(0.78356177, 1.3000002)
 
 [node name="CollisionShape2D" parent="CaptureArea" index="1" unique_id=1725909082]
-position = Vector2(-0.2520547, -0.34000015)
+position = Vector2(0.008219242, -0.34000015)
 shape = SubResource("RectangleShape2D_wwllm")
 
-[node name="CaptureArea5" parent="." unique_id=1043393287 instance=ExtResource("6_l53ne")]
-position = Vector2(1328, 883.99994)
+[node name="CaptureArea5" parent="." unique_id=1043393287 node_paths=PackedStringArray("_microwave") instance=ExtResource("6_l53ne")]
+position = Vector2(1279, 884)
 scale = Vector2(365, 200)
+_microwave = NodePath("../Counter4/Microwave")
 
 [node name="Sprite2D" parent="CaptureArea5" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_bi4yf")
-position = Vector2(0.25068486, -0.01999981)
-scale = Vector2(0.50136995, 1.68)
+material = SubResource("ShaderMaterial_nphy6")
+position = Vector2(0.24383545, -0.20999995)
+scale = Vector2(0.7835617, 1.2999997)
 
 [node name="CollisionShape2D" parent="CaptureArea5" index="1" unique_id=1725909082]
-position = Vector2(0.25068498, -0.019999504)
+position = Vector2(0.24383569, -0.019999504)
 shape = SubResource("RectangleShape2D_15ohx")
 
-[node name="CaptureArea2" parent="." unique_id=646186409 instance=ExtResource("6_l53ne")]
-position = Vector2(594.00006, 147.99992)
+[node name="CaptureArea2" parent="." unique_id=646186409 node_paths=PackedStringArray("_microwave") instance=ExtResource("6_l53ne")]
+position = Vector2(682, 147.99992)
 scale = Vector2(365, 200)
+_microwave = NodePath("../Counter/Microwave")
 
 [node name="Sprite2D" parent="CaptureArea2" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_nphy6")
-position = Vector2(0.24999996, -0.039999783)
-scale = Vector2(0.50000006, 1.0799996)
+material = SubResource("ShaderMaterial_j7tfi")
+position = Vector2(0.2547944, -0.22999963)
+scale = Vector2(0.78356165, 0.69999987)
 
 [node name="CollisionShape2D" parent="CaptureArea2" index="1" unique_id=1725909082]
-position = Vector2(0.25000024, -0.039999783)
+position = Vector2(0.25479436, -0.039999783)
 shape = SubResource("RectangleShape2D_t7cx7")
 
-[node name="CaptureArea4" parent="." unique_id=1501616499 instance=ExtResource("6_l53ne")]
+[node name="CaptureArea4" parent="." unique_id=1501616499 node_paths=PackedStringArray("_microwave") instance=ExtResource("6_l53ne")]
 position = Vector2(1240, 147.99992)
 scale = Vector2(365, 200)
+_microwave = NodePath("../Counter2/Microwave")
 
 [node name="Sprite2D" parent="CaptureArea4" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_j7tfi")
-position = Vector2(0.24999994, -0.039999783)
-scale = Vector2(0.5000001, 1.0799996)
+material = SubResource("ShaderMaterial_x4cui")
+position = Vector2(0.24931514, -0.2299996)
+scale = Vector2(0.7835618, 0.69999987)
 
 [node name="CollisionShape2D" parent="CaptureArea4" index="1" unique_id=1725909082]
-position = Vector2(0.25068498, -0.039999783)
+position = Vector2(0.24931502, -0.039999783)
 shape = SubResource("RectangleShape2D_uuqd8")
 
-[node name="CaptureArea3" parent="." unique_id=768799365 instance=ExtResource("6_l53ne")]
-position = Vector2(373, 883)
+[node name="CaptureArea3" parent="." unique_id=768799365 node_paths=PackedStringArray("_microwave") instance=ExtResource("6_l53ne")]
+position = Vector2(344, 883)
 scale = Vector2(365, 200)
+_microwave = NodePath("../Counter5/Microwave")
 
 [node name="Sprite2D" parent="CaptureArea3" index="0" unique_id=2052795631]
-material = SubResource("ShaderMaterial_x4cui")
-position = Vector2(0.30821913, -0.17499995)
-scale = Vector2(0.41369855, 1.3600001)
+material = SubResource("ShaderMaterial_bf841")
+position = Vector2(0.5726027, -0.36499986)
+scale = Vector2(0.7835615, 0.9800003)
 
 [node name="CollisionShape2D" parent="CaptureArea3" index="1" unique_id=1725909082]
-position = Vector2(0.3082192, -0.17500019)
+position = Vector2(0.57260275, -0.17500019)
 shape = SubResource("RectangleShape2D_3jeoq")
+
+[node name="Counter" type="Sprite2D" parent="." unique_id=875711299]
+z_index = -1
+position = Vector2(783, 184)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_7cexr")
+
+[node name="Microwave" parent="Counter" unique_id=2039985473 instance=ExtResource("11_nphy6")]
+position = Vector2(-10, -62)
+
+[node name="Counter2" type="Sprite2D" parent="." unique_id=689338769]
+z_index = -1
+position = Vector2(1339, 184)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_7cexr")
+
+[node name="Microwave" parent="Counter2" unique_id=257720640 instance=ExtResource("11_nphy6")]
+position = Vector2(-10, -62)
+
+[node name="Counter3" type="Sprite2D" parent="." unique_id=404021612]
+z_index = -1
+position = Vector2(1295, 584)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_7cexr")
+
+[node name="Microwave" parent="Counter3" unique_id=1884860481 instance=ExtResource("11_nphy6")]
+position = Vector2(-10, -62)
+
+[node name="Counter4" type="Sprite2D" parent="." unique_id=853572038]
+z_index = -1
+position = Vector2(1376, 984)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_7cexr")
+
+[node name="Microwave" parent="Counter4" unique_id=522403198 instance=ExtResource("11_nphy6")]
+position = Vector2(-10, -62)
+
+[node name="Counter5" type="Sprite2D" parent="." unique_id=947776292]
+z_index = -1
+position = Vector2(561, 920)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("10_7cexr")
+
+[node name="Microwave" parent="Counter5" unique_id=182151460 instance=ExtResource("11_nphy6")]
+position = Vector2(-150, -62)
 
 [editable path="CaptureArea"]
 [editable path="CaptureArea5"]

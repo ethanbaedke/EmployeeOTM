@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://cdm31sodabhdi"]
 
 [ext_resource type="Script" uid="uid://c0cl07wdb17kc" path="res://entities/Volleyball.cs" id="1_fvqiq"]
-[ext_resource type="Texture2D" uid="uid://cpoquu7ycgy1a" path="res://circle.svg" id="2_ib7kv"]
+[ext_resource type="Texture2D" uid="uid://cr50qu50lg3yy" path="res://entities/recess_ball.png" id="2_ib7kv"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_ib7kv"]
 friction = 0.0
@@ -22,7 +22,8 @@ _groundCast = NodePath("RayCast2D")
 _collisionShape = NodePath("CollisionShape2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=318992001]
-scale = Vector2(0.15, 0.15)
+position = Vector2(-0.3, 4.5)
+scale = Vector2(0.057, 0.057)
 texture = ExtResource("2_ib7kv")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=576212495]

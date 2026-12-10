@@ -35,8 +35,8 @@ public partial class CoffeePot : Area2D
 
     private void SetCoffeeFillPercentage(float percent)
     {
-        _coffeeSprite.Scale = new Vector2(533.333f, (float)Mathf.Lerp(0.0, 533.333, percent));
-        _coffeeSprite.Position = new Vector2(0.0f, (float)Mathf.Lerp(266.666, 0.0, percent));
+        _coffeeSprite.Scale = new Vector2(650.0f, (float)Mathf.Lerp(0.0f, 487.5f, percent));
+        _coffeeSprite.Position = new Vector2(37.5f, (float)Mathf.Lerp(287.5f, 43.75f, percent));
     }
 
     private void OnBodyEntered(Node2D body)

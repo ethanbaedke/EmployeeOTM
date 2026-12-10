@@ -4,7 +4,10 @@ using Godot.Collections;
 
 public partial class CaptureArea : Area2D
 {
-    [Export] private Sprite2D _sprite;
+    [Export]
+    private Sprite2D _sprite;
+    [Export]
+    private Microwave _microwave;
 
     private const double TIME_TO_CAPTURE = 2.0;
 
@@ -15,6 +18,7 @@ public partial class CaptureArea : Area2D
     private Scientist _capturingScientist = null;
     private Color _uncontrolledColor = Colors.Gray;
     private double _capturePercent = 0.0f;
+    private bool _microwaveStarted = false;
 
     private void UpdateCaptureProgress(double delta)
     {
@@ -39,6 +43,7 @@ public partial class CaptureArea : Area2D
                 ControllingScientist = _capturingScientist;
                 _capturingScientist = null;
                 _capturePercent = 0.0;
+                _microwave.SetColor(ControllingScientist.HeldEmployeeData.EmpColor.PrimaryColor);
             }
         }
         // The capturing scientist has left the area.
@@ -115,6 +120,12 @@ public partial class CaptureArea : Area2D
 
         UpdateCaptureProgress(delta);
         UpdateColors();
+
+        if (_microwaveStarted == false && ControllingScientist != null)
+        {
+            _microwave.TurnOn();
+            _microwaveStarted = true;
+        }
     }
 
 }

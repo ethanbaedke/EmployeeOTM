@@ -9,15 +9,6 @@
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="6_ma6ui"]
 [ext_resource type="PackedScene" uid="uid://bih2xj35ytmq0" path="res://entities/holiday_party_arrows.tscn" id="7_rw4jl"]
 
-[sub_resource type="Gradient" id="Gradient_ib4vy"]
-
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_jsssl"]
-gradient = SubResource("Gradient_ib4vy")
-width = 1
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jsssl"]
-size = Vector2(96, 256)
-
 [node name="HolidayParty" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_arrows", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_ib4vy")
 _arrows = [NodePath("HolidayPartyArrows"), NodePath("HolidayPartyArrows2"), NodePath("HolidayPartyArrows3"), NodePath("HolidayPartyArrows4")]
@@ -37,16 +28,16 @@ metadata/_edit_use_anchors_ = true
 [node name="MiniGameCamera" parent="." unique_id=1074734529 instance=ExtResource("4_sxf0m")]
 
 [node name="Scientist" parent="." unique_id=1174776970 instance=ExtResource("3_5q636")]
-position = Vector2(113, 251)
+position = Vector2(162, 205)
 
 [node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("3_5q636")]
-position = Vector2(113, 789)
+position = Vector2(162, 745)
 
 [node name="Scientist3" parent="." unique_id=1859229547 instance=ExtResource("3_5q636")]
-position = Vector2(1105, 251)
+position = Vector2(1144, 205)
 
 [node name="Scientist4" parent="." unique_id=1556663606 instance=ExtResource("3_5q636")]
-position = Vector2(1104, 789)
+position = Vector2(1144, 745)
 
 [node name="MapOutline" parent="." unique_id=2146941401 instance=ExtResource("6_fs7m8")]
 
@@ -98,45 +89,37 @@ rotation = 1.5707964
 position = Vector2(0, 907)
 rotation = 1.5707964
 
-[node name="EmployeePlatform" type="StaticBody2D" parent="." unique_id=17602201]
-position = Vector2(112, 917)
+[node name="DirtPlatform" parent="." unique_id=103481063 instance=ExtResource("4_mq8v0")]
+position = Vector2(131, 928)
+rotation = 1.5707964
 
-[node name="EmployeePlatform" type="Sprite2D" parent="EmployeePlatform" unique_id=997988665]
-scale = Vector2(96, 256)
-texture = SubResource("GradientTexture1D_jsssl")
+[node name="DirtPlatform2" parent="." unique_id=1675481535 instance=ExtResource("4_mq8v0")]
+position = Vector2(194, 928)
+rotation = 1.5707964
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePlatform" unique_id=1174901476]
-shape = SubResource("RectangleShape2D_jsssl")
+[node name="DirtPlatform3" parent="." unique_id=530053264 instance=ExtResource("4_mq8v0")]
+position = Vector2(131, 388)
+rotation = 1.5707964
 
-[node name="EmployeePlatform2" type="StaticBody2D" parent="." unique_id=515713175]
-position = Vector2(112, 379)
+[node name="DirtPlatform4" parent="." unique_id=725845380 instance=ExtResource("4_mq8v0")]
+position = Vector2(194, 388)
+rotation = 1.5707964
 
-[node name="EmployeePlatform" type="Sprite2D" parent="EmployeePlatform2" unique_id=1043724295]
-scale = Vector2(96, 256)
-texture = SubResource("GradientTexture1D_jsssl")
+[node name="DirtPlatform5" parent="." unique_id=31731560 instance=ExtResource("4_mq8v0")]
+position = Vector2(1113, 388)
+rotation = 1.5707964
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePlatform2" unique_id=1532681184]
-shape = SubResource("RectangleShape2D_jsssl")
+[node name="DirtPlatform6" parent="." unique_id=483506645 instance=ExtResource("4_mq8v0")]
+position = Vector2(1176, 388)
+rotation = 1.5707964
 
-[node name="EmployeePlatform3" type="StaticBody2D" parent="." unique_id=1991212151]
-position = Vector2(1104, 379)
+[node name="DirtPlatform7" parent="." unique_id=1325646303 instance=ExtResource("4_mq8v0")]
+position = Vector2(1113, 928)
+rotation = 1.5707964
 
-[node name="EmployeePlatform" type="Sprite2D" parent="EmployeePlatform3" unique_id=497747487]
-scale = Vector2(96, 256)
-texture = SubResource("GradientTexture1D_jsssl")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePlatform3" unique_id=984738806]
-shape = SubResource("RectangleShape2D_jsssl")
-
-[node name="EmployeePlatform4" type="StaticBody2D" parent="." unique_id=2113443056]
-position = Vector2(1104, 917)
-
-[node name="EmployeePlatform" type="Sprite2D" parent="EmployeePlatform4" unique_id=1147949504]
-scale = Vector2(96, 256)
-texture = SubResource("GradientTexture1D_jsssl")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="EmployeePlatform4" unique_id=192376045]
-shape = SubResource("RectangleShape2D_jsssl")
+[node name="DirtPlatform8" parent="." unique_id=1281473476 instance=ExtResource("4_mq8v0")]
+position = Vector2(1176, 928)
+rotation = 1.5707964
 
 [node name="HolidayPartyArrows" parent="." unique_id=1499591222 instance=ExtResource("7_rw4jl")]
 position = Vector2(535, 443)
