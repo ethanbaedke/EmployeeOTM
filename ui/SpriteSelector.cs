@@ -74,6 +74,7 @@ public partial class SpriteSelector : Node2D
         _textureIndex = (_textureIndex + 1) % _textures.Length;
 
         _animPlayer.Play("scroll_left");
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
         await ToSignal(_animPlayer, "animation_finished");
         UpdateTextures();
 
@@ -97,6 +98,7 @@ public partial class SpriteSelector : Node2D
         }
 
         _animPlayer.Play("scroll_right");
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
         await ToSignal(_animPlayer, "animation_finished");
         UpdateTextures();
 

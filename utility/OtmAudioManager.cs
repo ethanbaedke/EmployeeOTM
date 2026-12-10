@@ -4,12 +4,46 @@ using FmodGodot;
 using Godot;
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 
 public partial class OtmAudioManager : Node2D
 {
     public static OtmAudioManager Instance { get; private set; } = null;
+
+    public enum SoundEffect
+    {
+        Collision,
+        Jump,
+        CustomizationSelect,
+        CustomizationScroll,
+        MinigameScroll,
+        MinigameSelect,
+    }
+
+    public readonly record struct SoundEffectProperties(
+        float PitchScale = 1.0f,
+        // Linear volume: 0 is silent, 1 is the sound's default level.
+        float Volume = 1.0f,
+        // When false, the effect plays every time it's requested, even within SoundEffectRepeatThreshold.
+        bool UseRepeatThreshold = true
+    );
+
+    // If the same sound effect is triggered again within this many seconds, the repeat is skipped.
+    private const float SoundEffectRepeatThreshold = 0.1f;
+    private const int MaxSimultaneousSoundEffects = 32;
+
+    private static readonly AudioStreamWav CollisionSound = GD.Load<AudioStreamWav>("res://sfx/collision.wav");
+    private static readonly AudioStreamWav JumpSound = GD.Load<AudioStreamWav>("res://sfx/jump.wav");
+    private static readonly AudioStreamWav CustomizationSelect = GD.Load<AudioStreamWav>("res://sfx/customization_select.wav");
+    private static readonly AudioStreamWav CustomizationScroll = GD.Load<AudioStreamWav>("res://sfx/customization_scroll.wav");
+    private static readonly AudioStreamWav MinigameSelect = GD.Load<AudioStreamWav>("res://sfx/minigame_select.wav");
+
+    // Non-positional player, so sound effects play at full volume regardless of distance.
+    private AudioStreamPlayer _soundEffectPlayer;
+    private AudioStreamPlaybackPolyphonic _soundEffectPlayback;
+    private readonly Dictionary<SoundEffect, ulong> _lastSoundEffectPlayTimesMsec = new Dictionary<SoundEffect, ulong>();
 
     public readonly record struct MusicCallbackData(
         EVENT_CALLBACK_TYPE Type,
@@ -35,6 +69,73 @@ public partial class OtmAudioManager : Node2D
     public EventInstance GameMusicInstance;
     // Must store callback delegate in field to prevent garbage collection.
     private EVENT_CALLBACK _gameMusicInstanceCallback;
+
+    public void PlaySoundEffect(SoundEffect soundEffect)
+    {
+        SoundEffectProperties properties = GetSoundEffectProperties(soundEffect);
+
+        // Real time, so the threshold is unaffected by Engine.TimeScale.
+        ulong nowMsec = Time.GetTicksMsec();
+        if (properties.UseRepeatThreshold
+            && _lastSoundEffectPlayTimesMsec.TryGetValue(soundEffect, out ulong lastPlayMsec)
+            && nowMsec - lastPlayMsec < (ulong)(SoundEffectRepeatThreshold * 1000.0f))
+        {
+            return;
+        }
+
+        AudioStreamWav stream = GetSoundEffectStream(soundEffect);
+        if (stream == null)
+        {
+            OTMLogger.Instance.Error(this, $"No audio stream found for sound effect {soundEffect}.");
+            return;
+        }
+
+        float volume = Mathf.Clamp(properties.Volume, 0.0f, 1.0f);
+        if (volume <= 0.0f)
+        {
+            // Silent, so don't use up a playback slot.
+            return;
+        }
+
+        float volumeDb = Mathf.LinearToDb(volume);
+        long streamId = _soundEffectPlayback.PlayStream(stream, volumeDb: volumeDb, pitchScale: properties.PitchScale);
+        if (streamId == AudioStreamPlaybackPolyphonic.InvalidId)
+        {
+            OTMLogger.Instance.Warn(this, $"Could not play sound effect {soundEffect}: too many sound effects playing.");
+            return;
+        }
+
+        _lastSoundEffectPlayTimesMsec[soundEffect] = nowMsec;
+    }
+
+    public AudioStreamWav GetSoundEffectStream(SoundEffect soundEffect)
+    {
+        return soundEffect switch
+        {
+            SoundEffect.Collision => CollisionSound,
+            SoundEffect.Jump => JumpSound,
+            SoundEffect.CustomizationSelect => CustomizationSelect,
+            SoundEffect.CustomizationScroll => CustomizationScroll,
+            SoundEffect.MinigameScroll => MinigameSelect,
+            SoundEffect.MinigameSelect => MinigameSelect,
+            _ => null,
+        };
+    }
+
+    // Built on every call, so an effect can return randomized values (for example, a random pitch per play).
+    public SoundEffectProperties GetSoundEffectProperties(SoundEffect soundEffect)
+    {
+        return soundEffect switch
+        {
+            SoundEffect.Collision => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.8, 1.2), Volume: 0.5f),
+            SoundEffect.Jump => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.8, 1.2), Volume: 0.25f),
+            SoundEffect.CustomizationSelect => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.CustomizationScroll => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.MinigameScroll => new SoundEffectProperties(PitchScale: 0.8f, Volume: 0.5f, UseRepeatThreshold: false),
+            SoundEffect.MinigameSelect => new SoundEffectProperties(PitchScale: 1.2f, Volume: 0.5f),
+            _ => new SoundEffectProperties(),
+        };
+    }
 
     public float GetBeatTime()
     {
@@ -111,6 +212,12 @@ public partial class OtmAudioManager : Node2D
         _gameMusicInstanceCallback = OnGameMusicInstanceCallback;
         GameMusicInstance.setCallback(_gameMusicInstanceCallback);
         GameMusicInstance.start();
+
+        _soundEffectPlayer = new AudioStreamPlayer();
+        _soundEffectPlayer.Stream = new AudioStreamPolyphonic { Polyphony = MaxSimultaneousSoundEffects };
+        AddChild(_soundEffectPlayer);
+        _soundEffectPlayer.Play();
+        _soundEffectPlayback = (AudioStreamPlaybackPolyphonic)_soundEffectPlayer.GetStreamPlayback();
     }
 
     public override void _Process(double delta)

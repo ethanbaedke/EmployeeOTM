@@ -76,6 +76,7 @@ public partial class ColorSelector : Node2D
         _colorIndex = (_colorIndex + 1) % _colors.Length;
 
         _animPlayer.Play("scroll_left");
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
         await ToSignal(_animPlayer, "animation_finished");
         UpdateColors();
 
@@ -99,6 +100,7 @@ public partial class ColorSelector : Node2D
         }
 
         _animPlayer.Play("scroll_right");
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
         await ToSignal(_animPlayer, "animation_finished");
         UpdateColors();
 

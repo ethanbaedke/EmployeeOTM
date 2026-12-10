@@ -398,6 +398,7 @@ public partial class Lobby : Node2D
             {
                 _colorChangeInputEnabled = false;
                 _colorChangingScientist.UpdateColor(_colorSelector.GetSelectedColor());
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
                 Tween colorSelectScaleTween = CreateTween();
                 colorSelectScaleTween.TweenProperty(_colorSelector, "scale", Vector2.Zero, 0.25);
                 ReleaseFromParent(_colorChangingScientist);
@@ -441,6 +442,7 @@ public partial class Lobby : Node2D
             {
                 _spriteChangeInputEnabled = false;
                 _spriteChangingScientist.UpdateSprite(_spriteSelector.GetSelectedTexture());
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
                 Tween spriteSelectScaleTween = CreateTween();
                 spriteSelectScaleTween.TweenProperty(_spriteSelector, "scale", Vector2.Zero, 0.25);
                 ReleaseFromParent(_spriteChangingScientist);

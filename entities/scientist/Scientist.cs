@@ -76,6 +76,7 @@ public partial class Scientist : CharacterBody2D
         SetCollisionLayerValue(5, false);
         SetCollisionMaskValue(5, false);
         SetCollisionLayerValue(6, true);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Collision);
         await ToSignal(_animPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _readyToUnstun = true;
     }
@@ -136,7 +137,7 @@ public partial class Scientist : CharacterBody2D
 
 	public void Jump(bool isInitialJump, double delta)
 	{
-        if (_ignoreInput)
+        if (_ignoreInput || ProcessMode == ProcessModeEnum.Disabled)
         {
             return;
         }
@@ -144,7 +145,8 @@ public partial class Scientist : CharacterBody2D
 		if (isInitialJump && IsOnFloor())
 		{
 			this.Velocity = new Vector2(this.Velocity.X,-(float)JUMP_FORCE);  //this is the very first time the user is hitting the jump button, apply beginning jump force
-		}
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Jump);
+        }
 
 		else if (this.Velocity.Y < 0) 
 		{ 
