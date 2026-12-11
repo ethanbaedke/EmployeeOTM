@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://ckh5s6hi6xd20"]
+
+[ext_resource type="Script" uid="uid://cgtrgvebp573e" path="res://utility/OtmCrtDisplay.cs" id="1_crt"]
+[ext_resource type="Shader" uid="uid://olgsier7p3pb" path="res://effects/crt_display.gdshader" id="2_crt"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("2_crt")
+shader_parameter/curvature = 0.02000000095
+shader_parameter/scanline_count = 300.0
+shader_parameter/scanline_strength = 0.35
+shader_parameter/mask_strength = 0.2
+shader_parameter/chromatic_aberration = 2.0
+shader_parameter/bloom_strength = 0.25
+shader_parameter/bloom_radius = 5.0
+shader_parameter/vignette_strength = 0.3
+shader_parameter/flicker_strength = 0.01
+shader_parameter/noise_strength = 0.03
+shader_parameter/rolling_bar_strength = 0.03
+shader_parameter/brightness = 1.15
+shader_parameter/black_level = Color(0.02, 0.025, 0.025, 1)
+
+[node name="OtmCrtDisplay" type="CanvasLayer" unique_id=385050240]
+layer = 127
+script = ExtResource("1_crt")
+
+[node name="CrtRect" type="ColorRect" parent="." unique_id=1117580635]
+material = SubResource("ShaderMaterial_crt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

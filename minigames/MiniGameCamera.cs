@@ -17,6 +17,17 @@ using Godot;
 /// Switching targets moves a focus point from the old target to the new one over time, without
 /// touching zoom progress. Both targets are tracked live during the move, so the camera keeps
 /// following whichever one it is leaving and lands on the new one even if it is moving.
+///
+/// Shake is driven by a single force value (0 to 1). Mini-games raise it with AddForce, and it falls
+/// back to the ambient force over time. At a force of 0 the camera only sways (slow, barely visible
+/// movement that keeps the scene alive), and as force rises it blends into a full shake. Distance,
+/// tilt and speed all come from the force, and the noise is read along one continuous path, so the
+/// sway flows into a triggered shake and back with no jumps. Shake runs in real time, so it is unaffected by slow motion.
+///
+/// The shake is applied to the viewport's canvas transform on top of what Camera2D sets, instead of
+/// to the camera node. That keeps it out of the zoom and position logic, and means rotating it never
+/// rotates the camera's children (some mini-games put colliders under the camera). The shake is kept
+/// small enough that the view never shows past the camera's limits.
 /// </summary>
 public partial class MiniGameCamera : Camera2D
 {
@@ -44,6 +55,64 @@ public partial class MiniGameCamera : Camera2D
     [Export]
     private Tween.EaseType _switchEase = Tween.EaseType.Out;
 
+    /// <summary>
+    /// Shake force when nothing else is shaking the camera (0 to 1). At 0 the camera only sways.
+    /// Mini-games can change it with SetAmbientForce.
+    /// </summary>
+    [ExportGroup("Shake")]
+    [Export(PropertyHint.Range, "0,1,0.01")]
+    private float _ambientForce = 0.0f;
+
+    /// <summary>Largest sway offset in screen pixels, at a force of 0. The gentle movement that is always there.</summary>
+    [Export]
+    private float _swayDistance = 3.0f;
+
+    /// <summary>Largest sway tilt in degrees, at a force of 0.</summary>
+    [Export]
+    private float _swayRotationDegrees = 0.1f;
+
+    /// <summary>
+    /// How fast the sway moves at a force of 0 when the mini-game starts, in noise units per real second
+    /// (about one drift per unit). It builds to the end speed as SwayProgress goes from 0 to 1.
+    /// </summary>
+    [Export]
+    private float _swayStartSpeed = 0.1f;
+
+    /// <summary>How fast the sway moves at a force of 0 once SwayProgress reaches 1, in noise units per real second.</summary>
+    [Export]
+    private float _swayEndSpeed = 0.2f;
+
+    /// <summary>Largest shake offset in screen pixels, reached at a force of 1.</summary>
+    [Export]
+    private float _maxShakeDistance = 24.0f;
+
+    /// <summary>Largest shake tilt in degrees, reached at a force of 1.</summary>
+    [Export]
+    private float _maxShakeRotationDegrees = 1.0f;
+
+    /// <summary>How fast the shake moves at a force of 1, in noise units per real second.</summary>
+    [Export]
+    private float _maxShakeSpeed = 12.0f;
+
+    /// <summary>How much force is lost per real second as it falls back to the ambient force.</summary>
+    [Export]
+    private float _forceDecayPerSecond = 1.0f;
+
+    /// <summary>
+    /// Distance and tilt blend from the sway to the full shake by force raised to this power. Above 1,
+    /// small forces stay subtle and large ones ramp up quickly. Speed blends linearly with force.
+    /// </summary>
+    [Export]
+    private float _shakeForceExponent = 2.0f;
+
+    // Rows of the noise read for each shake channel, far enough apart to be unrelated.
+    private const float ShakeNoiseRowX = 0.0f;
+    private const float ShakeNoiseRowY = 100.0f;
+    private const float ShakeNoiseRowRotation = 200.0f;
+
+    // Longest real frame time the shake will step through at once, so a hitch doesn't skip ahead.
+    private const float MaxShakeStep = 0.1f;
+
     private Vector2 _homePosition;
     private Vector2 _homeZoom;
 
@@ -66,14 +135,48 @@ public partial class MiniGameCamera : Camera2D
     private float _switchProgress = 1.0f;
     private Tween _switchTween;
 
+    // Shake state. The phase is how far along the noise the shake has travelled.
+    private FastNoiseLite _shakeNoise;
+    private float _force;
+    private float _shakePhase;
+    private ulong _lastShakeTicks;
+    private float _swayProgress;
+
     public bool IsZoomed => _progress > 0.0f;
 
     public bool IsSwitching => _switchProgress < 1.0f;
+
+    /// <summary>The current shake force (0 to 1), including the ambient force.</summary>
+    public float ShakeForce => _force;
+
+    /// <summary>The force the shake falls back to when nothing else is shaking the camera.</summary>
+    public float AmbientForce => _ambientForce;
+
+    /// <summary>
+    /// Moves the sway speed from its start speed (0) to its end speed (1). Clamped to 0 to 1.
+    /// MiniGame sets this from its progress through the average game time.
+    /// </summary>
+    public float SwayProgress
+    {
+        get => _swayProgress;
+        set => _swayProgress = Mathf.Clamp(value, 0.0f, 1.0f);
+    }
 
     public override void _Ready()
     {
         _homePosition = GlobalPosition;
         _homeZoom = Zoom;
+
+        _shakeNoise = new FastNoiseLite
+        {
+            NoiseType = FastNoiseLite.NoiseTypeEnum.SimplexSmooth,
+            FractalType = FastNoiseLite.FractalTypeEnum.None,
+            Frequency = 1.0f,
+            Seed = (int)GD.Randi(),
+        };
+
+        _ambientForce = Mathf.Clamp(_ambientForce, 0.0f, 1.0f);
+        _force = _ambientForce;
     }
 
     public override void _Process(double delta)
@@ -81,6 +184,21 @@ public partial class MiniGameCamera : Camera2D
         if (IsZoomed)
         {
             ApplyProgress();
+        }
+
+        UpdateShake();
+        ApplyShake();
+    }
+
+    public override void _Notification(int what)
+    {
+        base._Notification(what);
+
+        // Camera2D resets the canvas transform whenever the camera moves, which would drop the shake
+        // until the next _Process (for example when a mini-game moves the camera after it has processed).
+        if (what == NotificationTransformChanged)
+        {
+            ApplyShake();
         }
     }
 
@@ -91,6 +209,36 @@ public partial class MiniGameCamera : Camera2D
         {
             Engine.TimeScale = 1.0;
         }
+
+        // Don't leave the last shake baked into the canvas transform.
+        if (IsCurrent())
+        {
+            ForceUpdateScroll();
+        }
+    }
+
+    /// <summary>
+    /// Adds to the shake force, which is capped at 1. The force then falls back to the ambient force
+    /// over time, so repeated calls build up a stronger, faster shake.
+    /// </summary>
+    public void AddForce(float amount)
+    {
+        if (amount < 0.0f)
+        {
+            OTMLogger.Instance.Warn(this, $"AddForce called with a negative amount ({amount}). Ignoring.");
+            return;
+        }
+
+        _force = Mathf.Min(_force + amount, 1.0f);
+    }
+
+    /// <summary>
+    /// Sets the force the shake falls back to (0 to 1). The shake moves to the new ambient force at the
+    /// normal decay rate rather than jumping to it.
+    /// </summary>
+    public void SetAmbientForce(float force)
+    {
+        _ambientForce = Mathf.Clamp(force, 0.0f, 1.0f);
     }
 
     /// <summary>
@@ -384,6 +532,7 @@ public partial class MiniGameCamera : Camera2D
             Zoom = _homeZoom;
             GlobalPosition = _homePosition;
             Engine.TimeScale = 1.0;
+            ApplyShake();
             return;
         }
 
@@ -402,6 +551,9 @@ public partial class MiniGameCamera : Camera2D
         Zoom = zoom;
         GlobalPosition = ClampToLimits(center, zoom);
         Engine.TimeScale = Mathf.Lerp(1.0f, _minTimeScale, _progress);
+
+        // Setting zoom resets the canvas transform, and zoom tweens run after _Process, so put the shake back.
+        ApplyShake();
     }
 
     /// <summary>The world point the camera zooms toward: the target, or a blend of two targets while switching.</summary>
@@ -453,5 +605,128 @@ public partial class MiniGameCamera : Camera2D
     {
         // If the view is larger than the limits on this axis, center it between them.
         return min > max ? (min + max) * 0.5f : Mathf.Clamp(value, min, max);
+    }
+
+    /// <summary>Moves the force toward the ambient force and advances along the noise, in real time.</summary>
+    private void UpdateShake()
+    {
+        ulong now = Time.GetTicksUsec();
+        float realDelta = _lastShakeTicks == 0 ? 0.0f : (now - _lastShakeTicks) / 1000000.0f;
+        _lastShakeTicks = now;
+        realDelta = Mathf.Min(realDelta, MaxShakeStep);
+
+        _force = Mathf.MoveToward(_force, _ambientForce, _forceDecayPerSecond * realDelta);
+
+        // The phase is advanced by speed each frame rather than computed as time * speed, so changing
+        // the speed changes how fast the shake moves without jumping to a different point in the noise.
+        float swaySpeed = Mathf.Lerp(_swayStartSpeed, _swayEndSpeed, _swayProgress);
+        _shakePhase += Mathf.Lerp(swaySpeed, _maxShakeSpeed, _force) * realDelta;
+    }
+
+    /// <summary>Applies the current shake on top of the canvas transform Camera2D sets.</summary>
+    private void ApplyShake()
+    {
+        if (_shakeNoise == null || !IsInsideTree() || !IsCurrent())
+        {
+            return;
+        }
+
+        // Reset the canvas transform to the unshaken view so the shake is never applied twice.
+        ForceUpdateScroll();
+
+        float blend = Mathf.Pow(_force, _shakeForceExponent);
+        float distance = Mathf.Lerp(_swayDistance, _maxShakeDistance, blend);
+        float rotationDegrees = Mathf.Lerp(_swayRotationDegrees, _maxShakeRotationDegrees, blend);
+        if (distance <= 0.0f && rotationDegrees <= 0.0f)
+        {
+            return;
+        }
+
+        Vector2 offset = new Vector2(
+            _shakeNoise.GetNoise2D(_shakePhase, ShakeNoiseRowX),
+            _shakeNoise.GetNoise2D(_shakePhase, ShakeNoiseRowY)) * distance;
+        float angle = _shakeNoise.GetNoise2D(_shakePhase, ShakeNoiseRowRotation) * Mathf.DegToRad(rotationDegrees);
+
+        FitShakeToLimits(ref offset, ref angle);
+
+        // Tilt around the center of the screen, then offset. Both are in screen space, so the shake
+        // looks the same size whether or not the camera is zoomed.
+        Viewport viewport = GetViewport();
+        Vector2 screenCenter = GetViewportRect().Size * 0.5f;
+        Transform2D shake = new Transform2D(angle, screenCenter + offset) * new Transform2D(0.0f, -screenCenter);
+        viewport.CanvasTransform = shake * viewport.CanvasTransform;
+    }
+
+    /// <summary>
+    /// Shrinks the tilt and then the offset as needed so the shaken view stays inside the camera's limits.
+    /// Offset is in screen pixels and angle is in radians.
+    /// </summary>
+    private void FitShakeToLimits(ref Vector2 offset, ref float angle)
+    {
+        Vector2 zoom = Zoom;
+        Vector2 halfView = GetViewportRect().Size * 0.5f / zoom;
+        Vector2 center = GetScreenCenterPosition();
+
+        // World space room between the unshaken view and the limits, on the tighter side of each axis.
+        Vector2 room = new Vector2(
+            Mathf.Max(0.0f, Mathf.Min(center.X - halfView.X - LimitLeft, LimitRight - center.X - halfView.X)),
+            Mathf.Max(0.0f, Mathf.Min(center.Y - halfView.Y - LimitTop, LimitBottom - center.Y - halfView.Y)));
+
+        if (!TiltFits(halfView, angle, room))
+        {
+            // Find the largest share of the tilt that fits.
+            float fits = 0.0f;
+            float fails = 1.0f;
+            for (int i = 0; i < 8; i++)
+            {
+                float mid = (fits + fails) * 0.5f;
+                if (TiltFits(halfView, angle * mid, room))
+                {
+                    fits = mid;
+                }
+                else
+                {
+                    fails = mid;
+                }
+            }
+
+            angle *= fits;
+        }
+
+        // The world point at the center of the shaken view is center - shift, where shift is the screen
+        // offset turned back by the tilt and converted to world units. Keep the tilted view's bounding box
+        // inside the limits by clamping that shift.
+        Vector2 halfExtents = GetTiltedHalfExtents(halfView, angle);
+        Vector2 shift = offset.Rotated(-angle) / zoom;
+        shift.X = ClampShakeShift(shift.X, center.X, LimitLeft + halfExtents.X, LimitRight - halfExtents.X);
+        shift.Y = ClampShakeShift(shift.Y, center.Y, LimitTop + halfExtents.Y, LimitBottom - halfExtents.Y);
+        offset = (shift * zoom).Rotated(angle);
+    }
+
+    private static bool TiltFits(Vector2 halfView, float angle, Vector2 room)
+    {
+        Vector2 growth = GetTiltedHalfExtents(halfView, angle) - halfView;
+        return growth.X <= room.X && growth.Y <= room.Y;
+    }
+
+    /// <summary>Half the size of the bounding box of a view tilted by the given angle.</summary>
+    private static Vector2 GetTiltedHalfExtents(Vector2 halfView, float angle)
+    {
+        float cos = Mathf.Abs(Mathf.Cos(angle));
+        float sin = Mathf.Abs(Mathf.Sin(angle));
+        return new Vector2(
+            (halfView.X * cos) + (halfView.Y * sin),
+            (halfView.X * sin) + (halfView.Y * cos));
+    }
+
+    private static float ClampShakeShift(float shift, float center, float minCenter, float maxCenter)
+    {
+        // No room on this axis: don't shake along it.
+        if (minCenter > maxCenter)
+        {
+            return 0.0f;
+        }
+
+        return Mathf.Clamp(shift, center - maxCenter, center - minCenter);
     }
 }

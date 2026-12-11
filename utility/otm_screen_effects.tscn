@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://die3w7nbbkkes"]
+
+[ext_resource type="Script" uid="uid://b8na1ebhu0qgh" path="res://utility/OtmScreenEffects.cs" id="1_fx"]
+[ext_resource type="Shader" uid="uid://18chovt5fxf" path="res://effects/rgb_split.gdshader" id="2_rgb"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rgb"]
+shader = ExtResource("2_rgb")
+shader_parameter/strength = 0.6000000285
+shader_parameter/max_offset = 4.00000019
+shader_parameter/drift_speed = 0.25
+
+[node name="OtmScreenEffects" type="CanvasLayer" unique_id=1547615561 node_paths=PackedStringArray("_rgbSplitRect")]
+layer = 128
+script = ExtResource("1_fx")
+_rgbSplitRect = NodePath("RgbSplitRect")
+
+[node name="BackBufferCopy" type="BackBufferCopy" parent="." unique_id=1763152755]
+copy_mode = 2
+
+[node name="RgbSplitRect" type="ColorRect" parent="." unique_id=694744075]
+material = SubResource("ShaderMaterial_rgb")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2

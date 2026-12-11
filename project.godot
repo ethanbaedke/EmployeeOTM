@@ -20,6 +20,8 @@ config/icon="res://icon.svg"
 LoggerGlobal="*uid://8y3ypkmwi7io"
 OtmSaveData="*uid://ckrrv0dmeiiel"
 OtmAudioManager="*uid://deisvmwa6obr6"
+OtmCrtDisplay="*res://utility/otm_crt_display.tscn"
+OtmScreenEffects="*res://utility/otm_screen_effects.tscn"
 
 [display]
 

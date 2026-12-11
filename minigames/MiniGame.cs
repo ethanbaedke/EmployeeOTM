@@ -26,6 +26,9 @@ public abstract partial class MiniGame : Node2D
     private string _miniGameDescription;
     [Export]
     private VideoStreamTheora _tutorialVideo;
+    // Typical length of this mini-game in seconds. Screen effects build up over this time, then hold at their peak.
+    [Export]
+    private float _averageGameTime = 60.0f;
 
     [Signal]
     public delegate void GameFinishedEventHandler();
@@ -36,6 +39,9 @@ public abstract partial class MiniGame : Node2D
     protected bool _miniGameStarted = false;
     // True when running as background footage on the attract screen.
     protected bool _attractMode = false;
+    // True from the end of the countdown until the mini-game ends, while it drives the screen effects' progress.
+    private bool _trackingProgress = false;
+    private ulong _progressStartMsec = 0;
 
     private PackedScene _playerControllerScene = GD.Load<PackedScene>("res://entities/scientist/PlayerController.tscn");
     private PackedScene _aiControllerScene = GD.Load<PackedScene>("res://entities/scientist/AIController.tscn");
@@ -47,6 +53,25 @@ public abstract partial class MiniGame : Node2D
     public NavGraph NavGraph { get; private set; }
 
     public Scientist[] Scientists => _scientists;
+
+    /// <summary>
+    /// How far through the mini-game's average length it is, in real time from the end of the countdown.
+    /// 0 before the mini-game starts and 1 at the average game time. Keeps rising past 1 if the mini-game
+    /// runs long, so clamp it when building something up to a peak.
+    /// </summary>
+    public float MiniGameProgress
+    {
+        get
+        {
+            if (_trackingProgress == false)
+            {
+                return 0.0f;
+            }
+
+            float elapsed = (Time.GetTicksMsec() - _progressStartMsec) / 1000.0f;
+            return elapsed / Mathf.Max(_averageGameTime, 0.001f);
+        }
+    }
 
     // Runs the mini-game as background footage on the attract screen: no music, tutorial, countdown or ending.
     // Must be called before the mini-game enters the tree, since _Ready sets music parameters.
@@ -121,6 +146,9 @@ public abstract partial class MiniGame : Node2D
             SetGameMusicParameter("BuildupIndex", 3.0f);
             await ToSignal(this, SignalName.StartCountdownFinished);
             SetGameMusicParameter("MiniGameInProgress", 1.0f);
+            _trackingProgress = true;
+            _progressStartMsec = Time.GetTicksMsec();
+            OtmScreenEffects.Instance.MiniGameProgress = 0.0f;
         }
 
         OTMLogger.Instance.Info(this, "Starting mini-game.");
@@ -195,6 +223,7 @@ public abstract partial class MiniGame : Node2D
     {
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
         SetGameMusicParameter("MiniGameInProgress", 0.0f);
+        StopTrackingProgress();
         SetGameMusicParameter("BuildupIndex", 1.0f);
         AwardMiniGamePoints();
         EmitSignal("GameFinished");
@@ -300,6 +329,41 @@ public abstract partial class MiniGame : Node2D
         _debugIsAIEnabled = enabled;
     }
 
+    public override void _Process(double delta)
+    {
+        base._Process(delta);
+
+        // Real time, so it keeps pace with the music-driven mini-game length through slow-motion zooms.
+        if (_trackingProgress)
+        {
+            float progress = MiniGameProgress;
+            OtmScreenEffects.Instance.MiniGameProgress = progress;
+
+            if (_camera != null)
+            {
+                _camera.SwayProgress = progress;
+            }
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        // In case the mini-game is removed before it ends normally.
+        StopTrackingProgress();
+    }
+
+    private void StopTrackingProgress()
+    {
+        if (_trackingProgress == false)
+        {
+            return;
+        }
+        _trackingProgress = false;
+        OtmScreenEffects.Instance.MiniGameProgress = 0.0f;
+    }
+
     public override void _Input(InputEvent @event)
     {
         base._Input(@event);
@@ -341,6 +405,16 @@ public abstract partial class MiniGame : Node2D
                 else if (keyEvent.Keycode == Key.Key7 && _navDebugDraw != null)
                 {
                     _navDebugDraw.ShowPaths = !_navDebugDraw.ShowPaths;
+                }
+                else if (keyEvent.Keycode == Key.Key8 && _camera != null)
+                {
+                    _camera.AddForce(0.3f);
+                    OTMLogger.Instance.Debug(this, $"Added small camera shake. Force is now {_camera.ShakeForce:0.00}.");
+                }
+                else if (keyEvent.Keycode == Key.Key9 && _camera != null)
+                {
+                    _camera.AddForce(1.0f);
+                    OTMLogger.Instance.Debug(this, $"Added full camera shake. Force is now {_camera.ShakeForce:0.00}.");
                 }
 
                 if (scientistInd != -1)

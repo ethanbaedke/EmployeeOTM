@@ -9,3 +9,6 @@ limit_top = -32
 limit_right = 1952
 limit_bottom = 1112
 script = ExtResource("1_uk84t")
+_ambientForce = 0.2
+_swayEndSpeed = 0.3
+_maxShakeSpeed = 1.5
