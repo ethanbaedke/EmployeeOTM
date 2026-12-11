@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using Godot.Collections;
 using System;
 using System.Threading.Tasks;
@@ -84,7 +84,7 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 9.0f);
+        SetGameMusicParameter("MiniGameIndex", 9.0f);
 
         _jokeTeller = _scientists[0];
         _jokeStoppers = new Scientist[]

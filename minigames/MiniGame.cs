@@ -1,4 +1,4 @@
-using FMOD;
+﻿using FMOD;
 using FMOD.Studio;
 using Godot;
 using Godot.Collections;
@@ -34,6 +34,8 @@ public abstract partial class MiniGame : Node2D
     private delegate void StartCountdownFinishedEventHandler();
 
     protected bool _miniGameStarted = false;
+    // True when running as background footage on the attract screen.
+    protected bool _attractMode = false;
 
     private PackedScene _playerControllerScene = GD.Load<PackedScene>("res://entities/scientist/PlayerController.tscn");
     private PackedScene _aiControllerScene = GD.Load<PackedScene>("res://entities/scientist/AIController.tscn");
@@ -46,11 +48,22 @@ public abstract partial class MiniGame : Node2D
 
     public Scientist[] Scientists => _scientists;
 
+    // Runs the mini-game as background footage on the attract screen: no music, tutorial, countdown or ending.
+    // Must be called before the mini-game enters the tree, since _Ready sets music parameters.
+    public void EnableAttractMode()
+    {
+        _attractMode = true;
+    }
+
     public void InitializeMiniGame(MatchData matchData)
     {
-        OTMLogger.Instance.Info(this, "Initializing mini-game.");
+        OTMLogger.Instance.Info(this, $"Initializing mini-game{(_attractMode ? " in attract mode" : "")}.");
 
-        OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+        // Attract mode doesn't follow the game music.
+        if (_attractMode == false)
+        {
+            OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+        }
 
         if (matchData.Employees.Length != 4)
         {
@@ -100,11 +113,15 @@ public abstract partial class MiniGame : Node2D
         await ToSignal(GetTree().CreateTimer(returnWaitTime), SceneTreeTimer.SignalName.Timeout);
     }
 
+    // In attract mode this starts right away instead of waiting for the countdown.
     public virtual async Task StartMiniGame()
     {
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("BuildupIndex", 3.0f);
-        await ToSignal(this, SignalName.StartCountdownFinished);
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameInProgress", 1.0f);
+        if (_attractMode == false)
+        {
+            SetGameMusicParameter("BuildupIndex", 3.0f);
+            await ToSignal(this, SignalName.StartCountdownFinished);
+            SetGameMusicParameter("MiniGameInProgress", 1.0f);
+        }
 
         OTMLogger.Instance.Info(this, "Starting mini-game.");
 
@@ -114,6 +131,16 @@ public abstract partial class MiniGame : Node2D
             _scientists[i].ProcessMode = ProcessModeEnum.Inherit;
         }
         _miniGameStarted = true;
+    }
+
+    // Background mini-games on the attract screen must not change the game music.
+    protected void SetGameMusicParameter(string name, float value)
+    {
+        if (_attractMode)
+        {
+            return;
+        }
+        OtmAudioManager.Instance.GameMusicInstance.setParameterByName(name, value);
     }
 
     protected void DisplayPointAwardEffect(Scientist scientist, int numPoints)
@@ -167,8 +194,8 @@ public abstract partial class MiniGame : Node2D
     private void EndMiniGame()
     {
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameInProgress", 0.0f);
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("BuildupIndex", 1.0f);
+        SetGameMusicParameter("MiniGameInProgress", 0.0f);
+        SetGameMusicParameter("BuildupIndex", 1.0f);
         AwardMiniGamePoints();
         EmitSignal("GameFinished");
     }

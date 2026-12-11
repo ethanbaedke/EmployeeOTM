@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using Godot.Collections;
 using System.Linq;
@@ -162,7 +162,7 @@ public partial class FridayLayoffs : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 2.0f);
+        SetGameMusicParameter("MiniGameIndex", 2.0f);
 
         _remainingScientists = new Array<Scientist>(_scientists);
         // TODO: Listen for collisions between scientists.

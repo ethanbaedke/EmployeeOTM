@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using Godot.Collections;
 using System.Linq;
@@ -58,6 +58,6 @@ public partial class LunchBreak : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 5.0f);
+        SetGameMusicParameter("MiniGameIndex", 5.0f);
     }
 }

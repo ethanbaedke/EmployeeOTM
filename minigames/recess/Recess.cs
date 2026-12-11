@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Runtime.CompilerServices;
 using System.Threading.Tasks;
@@ -57,7 +57,7 @@ public partial class Recess : MiniGame, INameProvider
 
     private void ReleaseBall()
     {
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("BallInPlay", 1.0f);
+        SetGameMusicParameter("BallInPlay", 1.0f);
 
         _ball.ProcessMode = ProcessModeEnum.Inherit;
         int dir = GD.RandRange(0, 1);
@@ -76,7 +76,7 @@ public partial class Recess : MiniGame, INameProvider
             return;
         }
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("BallInPlay", 0.0f);
+        SetGameMusicParameter("BallInPlay", 0.0f);
 
         if (_ball.GlobalPosition.X > 1920.0f * 0.5f)
         {
@@ -147,7 +147,7 @@ public partial class Recess : MiniGame, INameProvider
 
     private async void HandleShowFinalScore()
     {
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("RecessOver", 1.0f);
+        SetGameMusicParameter("RecessOver", 1.0f);
 
         _scientists[0].HeldEmployeeData.MiniGamePointTracker = _leftScore;
         _scientists[1].HeldEmployeeData.MiniGamePointTracker = _leftScore;
@@ -220,8 +220,8 @@ public partial class Recess : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 8.0f);
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("RecessOver", 0.0f);
+        SetGameMusicParameter("MiniGameIndex", 8.0f);
+        SetGameMusicParameter("RecessOver", 0.0f);
     }
 
     public override void _PhysicsProcess(double delta)

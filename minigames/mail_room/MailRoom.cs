@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using Godot.Collections;
 
 public partial class MailRoom : MiniGame, INameProvider
@@ -215,7 +215,7 @@ public partial class MailRoom : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 6.0f);
+        SetGameMusicParameter("MiniGameIndex", 6.0f);
         
         _leftTeam = new Scientist[]
         {

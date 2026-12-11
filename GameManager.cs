@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Threading.Tasks;
 using Godot.Collections;
@@ -34,6 +34,7 @@ public partial class GameManager : Node2D
     };
 
 	[Export] private MatchManager _matchManager;
+	[Export] private Attract _attract;
 	[Export] private PackedScene _lobbyScene;
 
 	private async void GameLoop()
@@ -42,39 +43,71 @@ public partial class GameManager : Node2D
 
 		while (true)
 		{
-			// Wait for lobby to start.
-			Lobby lobby = _lobbyScene.Instantiate<Lobby>();
-			this.AddChild(lobby);
-			await _matchManager.BlackPanelOutExternal();
-			Variant[] returnValues = await ToSignal(lobby, "PlayersReady");
-			Array<EmployeeData> employeeData = returnValues[0].As<Array<EmployeeData>>();
-			await _matchManager.BlackPanelInExternal();
-			lobby.QueueFree();
-			await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
-
-			// Fill empty players with ai.
-            Array<CompressedTexture2D> unusedTextures = new Array<CompressedTexture2D>(EmployeeTextures);
-			Array<EmployeeColor> unusedColors = new Array<EmployeeColor>(EmployeeColors);
-			foreach (EmployeeData data in employeeData)
+			Attract.MenuOption option = await _attract.GetMenuSelection();
+			switch (option)
 			{
-                unusedTextures.Remove(data.EmployeeTexture);
-				unusedColors.Remove(data.EmpColor);
+				case Attract.MenuOption.SingleGame:
+					await PlaySingleGame();
+					break;
+				case Attract.MenuOption.Tournament:
+					OTMLogger.Instance.Warn(this, "Tournament is not implemented yet.");
+					break;
+				case Attract.MenuOption.Settings:
+					OTMLogger.Instance.Warn(this, "Settings is not implemented yet.");
+					break;
+				case Attract.MenuOption.Quit:
+					OTMLogger.Instance.Info(this, "Quitting game.");
+					GetTree().Quit();
+					return;
 			}
-			for (int i = employeeData.Count; i < 4; i++)
-			{
-                CompressedTexture2D aiTexture = unusedTextures.PickRandom();
-                unusedTextures.Remove(aiTexture);
-				EmployeeColor aiColor = unusedColors.PickRandom();
-				unusedColors.Remove(aiColor);
-				EmployeeData aiData = new EmployeeData();
-                aiData.EmployeeTexture = aiTexture;
-                aiData.EmpColor = aiColor;
-				employeeData.Add(aiData);
-			}
-
-			// Play match.
-			await _matchManager.StartMatchLoop(employeeData.ToArray());
 		}
+	}
+
+	private async Task PlaySingleGame()
+	{
+		// Leave the attract screen.
+		await _matchManager.BlackPanelInExternal();
+		_attract.HideAttract();
+
+		// Wait for lobby to start.
+		Lobby lobby = _lobbyScene.Instantiate<Lobby>();
+		this.AddChild(lobby);
+		await _matchManager.BlackPanelOutExternal();
+		Variant[] returnValues = await ToSignal(lobby, "PlayersReady");
+		Array<EmployeeData> employeeData = returnValues[0].As<Array<EmployeeData>>();
+		await _matchManager.BlackPanelInExternal();
+		lobby.QueueFree();
+		await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+		// Play match.
+		await _matchManager.StartMatchLoop(FillWithAIEmployees(employeeData));
+	}
+
+	// Returns the given employees plus AI employees, up to 4 total, with unused textures and colors.
+	public static EmployeeData[] FillWithAIEmployees(Array<EmployeeData> employeeData)
+	{
+		// C# lists, not Godot arrays: picking from a Godot array round-trips the static resources through Variants,
+		// which leaves them referenced at exit.
+		System.Collections.Generic.List<EmployeeData> filledEmployeeData = new System.Collections.Generic.List<EmployeeData>(employeeData);
+		System.Collections.Generic.List<CompressedTexture2D> unusedTextures = new System.Collections.Generic.List<CompressedTexture2D>(EmployeeTextures);
+		System.Collections.Generic.List<EmployeeColor> unusedColors = new System.Collections.Generic.List<EmployeeColor>(EmployeeColors);
+		foreach (EmployeeData data in filledEmployeeData)
+		{
+			unusedTextures.Remove(data.EmployeeTexture);
+			unusedColors.Remove(data.EmpColor);
+		}
+		for (int i = filledEmployeeData.Count; i < 4; i++)
+		{
+			CompressedTexture2D aiTexture = unusedTextures[GD.RandRange(0, unusedTextures.Count - 1)];
+			unusedTextures.Remove(aiTexture);
+			EmployeeColor aiColor = unusedColors[GD.RandRange(0, unusedColors.Count - 1)];
+			unusedColors.Remove(aiColor);
+			EmployeeData aiData = new EmployeeData();
+			aiData.EmployeeTexture = aiTexture;
+			aiData.EmpColor = aiColor;
+			filledEmployeeData.Add(aiData);
+		}
+		return filledEmployeeData.ToArray();
 	}
 
 	public override void _Ready()

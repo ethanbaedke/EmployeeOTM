@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using Godot.Collections;
 using System.Threading.Tasks;
@@ -97,7 +97,7 @@ public partial class OfficeFlood : MiniGame, INameProvider
             if (_remainingEmployees.Count == 1)
             {
                 _winConditionMet = true;
-                OtmAudioManager.Instance.GameMusicInstance.setParameterByName("FloodInProgress", 0.0f);
+                SetGameMusicParameter("FloodInProgress", 0.0f);
             }
         }
     }
@@ -113,14 +113,14 @@ public partial class OfficeFlood : MiniGame, INameProvider
 
         await base.StartMiniGame();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("FloodInProgress", 1.0f);
+        SetGameMusicParameter("FloodInProgress", 1.0f);
     }
 
     public override void _Ready()
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 7.0f);
+        SetGameMusicParameter("MiniGameIndex", 7.0f);
 
         _waterArea.BodyEntered += OnWaterAreaBodyEntered;
         _previousRowPlatformXPositions = new Array<float>(_evenRowSpawnXs);

@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://c7snkvdnrpo7"]
+
+[ext_resource type="Script" uid="uid://c4oolxygyfuq6" path="res://Attract.cs" id="1_v57uq"]
+[ext_resource type="Script" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
+[ext_resource type="Shader" uid="uid://m8dcmu1l1row" path="res://effects/blur.gdshader" id="3_blur"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
+shader = ExtResource("3_blur")
+shader_parameter/blur_amount = 1.0
+
+[node name="Attract" type="Node2D" unique_id=776430671 node_paths=PackedStringArray("_menuLayer", "_optionLabels", "_footageLayer", "_footageView", "_footageFade", "_footageViewport")]
+script = ExtResource("1_v57uq")
+_menuLayer = NodePath("MenuLayer")
+_optionLabels = [NodePath("MenuLayer/Menu/Options/SingleGame"), NodePath("MenuLayer/Menu/Options/Tournament"), NodePath("MenuLayer/Menu/Options/Settings"), NodePath("MenuLayer/Menu/Options/Quit")]
+_footageLayer = NodePath("FootageLayer")
+_footageView = NodePath("FootageLayer/FootageView")
+_footageFade = NodePath("FootageLayer/FootageFade")
+_footageViewport = NodePath("FootageViewport")
+
+[node name="FootageViewport" type="SubViewport" parent="."]
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="FootageLayer" type="CanvasLayer" parent="."]
+layer = -3
+
+[node name="FootageView" type="TextureRect" parent="FootageLayer"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="FootageFade" type="ColorRect" parent="FootageLayer"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="FootageBlur" type="ColorRect" parent="FootageLayer"]
+material = SubResource("ShaderMaterial_blur")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Menu" type="Control" parent="MenuLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Options" type="HBoxContainer" parent="MenuLayer/Menu"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -220.0
+offset_bottom = -100.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 140
+alignment = 1
+
+[node name="SingleGame" type="Label" parent="MenuLayer/Menu/Options"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 72
+text = "Single Game"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Tournament" type="Label" parent="MenuLayer/Menu/Options"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 72
+text = "Tournament"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Settings" type="Label" parent="MenuLayer/Menu/Options"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 72
+text = "Settings"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Quit" type="Label" parent="MenuLayer/Menu/Options"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_font_sizes/font_size = 72
+text = "Quit"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")

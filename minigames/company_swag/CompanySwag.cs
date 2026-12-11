@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Threading.Tasks;
 
@@ -136,7 +136,7 @@ public partial class CompanySwag : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 1.0f);
+        SetGameMusicParameter("MiniGameIndex", 1.0f);
 
         _swagCannon.SwagBoxFired += (SwagBox swagBox) =>
         {

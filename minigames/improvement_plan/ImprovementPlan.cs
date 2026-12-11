@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Reflection.Metadata;
 
@@ -128,7 +128,7 @@ public partial class ImprovementPlan : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 4.0f);
+        SetGameMusicParameter("MiniGameIndex", 4.0f);
 
         _bossEmployee = _scientists[0];
         for (int i = 0; i < 3; i++)

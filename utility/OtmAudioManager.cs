@@ -1,4 +1,4 @@
-using FMOD;
+﻿using FMOD;
 using FMOD.Studio;
 using FmodGodot;
 using Godot;
@@ -70,8 +70,16 @@ public partial class OtmAudioManager : Node2D
     // Must store callback delegate in field to prevent garbage collection.
     private EVENT_CALLBACK _gameMusicInstanceCallback;
 
+    // While true, every sound effect is dropped. Used to silence the attract screen's background mini-games.
+    public bool SoundEffectsMuted { get; set; } = false;
+
     public void PlaySoundEffect(SoundEffect soundEffect)
     {
+        if (SoundEffectsMuted)
+        {
+            return;
+        }
+
         SoundEffectProperties properties = GetSoundEffectProperties(soundEffect);
 
         // Real time, so the threshold is unaffected by Engine.TimeScale.

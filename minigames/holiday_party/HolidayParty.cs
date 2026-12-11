@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Threading.Tasks;
 using Godot.Collections;
@@ -165,7 +165,7 @@ public partial class HolidayParty : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 3.0f);
+        SetGameMusicParameter("MiniGameIndex", 3.0f);
 
         for (int i = 0; i < _arrows.Length; i++)
         {

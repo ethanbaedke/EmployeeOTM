@@ -1,0 +1,52 @@
+using Godot;
+using System;
+
+// A selectable menu label that grows and changes color when highlighted.
+public partial class MenuOptionLabel : Label
+{
+    [Export]
+    private Color _normalColor = Colors.White;
+    [Export]
+    private Color _highlightColor = new Color(1.0f, 0.82f, 0.25f);
+    [Export]
+    private float _highlightScale = 1.2f;
+    [Export]
+    private float _tweenDuration = 0.12f;
+
+    private Tween _highlightTween = null;
+
+    public bool Highlighted { get; private set; } = false;
+
+    public void SetHighlighted(bool highlighted)
+    {
+        if (highlighted == Highlighted)
+        {
+            return;
+        }
+        Highlighted = highlighted;
+
+        _highlightTween?.Kill();
+        // Ignore time scale so the camera's slow motion doesn't slow the menu.
+        _highlightTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
+        _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? _highlightScale : 1.0f), _tweenDuration)
+            .SetTrans(Tween.TransitionType.Back)
+            .SetEase(Tween.EaseType.Out);
+        _highlightTween.TweenProperty(this, "theme_override_colors/font_color", highlighted ? _highlightColor : _normalColor, _tweenDuration);
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        AddThemeColorOverride("font_color", _normalColor);
+
+        // Scale from the center.
+        Resized += OnResized;
+        OnResized();
+    }
+
+    private void OnResized()
+    {
+        PivotOffset = Size / 2.0f;
+    }
+}

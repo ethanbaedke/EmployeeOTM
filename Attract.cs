@@ -1,0 +1,413 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+public partial class Attract : Node2D
+{
+    public enum MenuOption
+    {
+        SingleGame,
+        Tournament,
+        Settings,
+        Quit,
+    }
+
+    // Matches the thresholds used in Lobby.
+    private const float AXIS_PRESS_THRESHOLD = 0.8f;
+    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
+
+    // Background mini-games are picked from this scene's lists.
+    private const string MINI_GAME_SELECTION_SCENE_PATH = "res://ui/mini_game_selection.tscn";
+
+    [Export]
+    private CanvasLayer _menuLayer;
+    // Ordered to match MenuOption.
+    [Export]
+    private MenuOptionLabel[] _optionLabels = new MenuOptionLabel[4];
+    [Export]
+    private CanvasLayer _footageLayer;
+    [Export]
+    private TextureRect _footageView;
+    // Covers the footage while switching mini-games.
+    [Export]
+    private ColorRect _footageFade;
+    // Real-time seconds each background mini-game plays before switching.
+    [Export]
+    private float _footageMiniGameDuration = 10.0f;
+    // Real-time seconds for each half of the fade between mini-games.
+    [Export]
+    private float _footageFadeDuration = 0.25f;
+    // The background mini-game runs here, isolated from the rest of the game.
+    [Export]
+    private SubViewport _footageViewport;
+
+    [Signal]
+    private delegate void OptionConfirmedEventHandler(int option);
+
+    private MenuOption _selectedOption = MenuOption.SingleGame;
+    private bool _inputEnabled = false;
+    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+
+    // Scene paths grouped by mini-game type, so map variants of the same mini-game count as one.
+    private Dictionary<Type, List<string>> _footageMiniGamePaths = new Dictionary<Type, List<string>>();
+    private List<Type> _footageMiniGameTypes = new List<Type>();
+    private Type _lastFootageMiniGameType = null;
+    private MiniGame _footageMiniGame = null;
+    private MatchData _footageMatchData = null;
+    private Tween _footageFadeTween = null;
+    // Incremented whenever the footage loop starts or stops, so a stale loop knows to exit.
+    private int _footageLoopId = 0;
+
+    // Waits for the user to confirm a menu option.
+    public async Task<MenuOption> GetMenuSelection()
+    {
+        OTMLogger.Instance.Info(this, "Waiting for menu selection.");
+
+        _inputEnabled = true;
+        Variant[] returnValues = await ToSignal(this, SignalName.OptionConfirmed);
+        MenuOption option = (MenuOption)returnValues[0].AsInt32();
+
+        OTMLogger.Instance.Info(this, $"Menu option {option} selected.");
+        return option;
+    }
+
+    public void ShowAttract()
+    {
+        OTMLogger.Instance.Info(this, "Showing attract screen.");
+        _menuLayer.Visible = true;
+        _footageLayer.Visible = true;
+        RunFootageLoop();
+    }
+
+    public void HideAttract()
+    {
+        OTMLogger.Instance.Info(this, "Hiding attract screen.");
+        _menuLayer.Visible = false;
+        _footageLayer.Visible = false;
+        StopFootageLoop();
+    }
+
+    // Plays random mini-games one after another, fading between them, until the loop is stopped.
+    private async void RunFootageLoop()
+    {
+        StopFootageLoop();
+        int loopId = _footageLoopId;
+
+        await StartFootageMiniGame();
+
+        while (true)
+        {
+            await ToSignal(GetTree().CreateTimer(_footageMiniGameDuration, ignoreTimeScale: true), SceneTreeTimer.SignalName.Timeout);
+            if (loopId != _footageLoopId)
+            {
+                return;
+            }
+
+            await FadeFootage(1.0f);
+            if (loopId != _footageLoopId)
+            {
+                return;
+            }
+
+            await StartFootageMiniGame();
+
+            await FadeFootage(0.0f);
+            if (loopId != _footageLoopId)
+            {
+                return;
+            }
+        }
+    }
+
+    private void StopFootageLoop()
+    {
+        _footageLoopId++;
+
+        // Finish any running fade so the loop waiting on it can exit.
+        if (_footageFadeTween != null && _footageFadeTween.IsValid() && _footageFadeTween.IsRunning())
+        {
+            _footageFadeTween.CustomStep(_footageFadeDuration);
+        }
+        SetFootageFadeAlpha(0.0f);
+
+        StopFootageMiniGame();
+    }
+
+    private async Task FadeFootage(float targetAlpha)
+    {
+        _footageFadeTween = CreateTween().SetIgnoreTimeScale(true);
+        _footageFadeTween.TweenProperty(_footageFade, "modulate:a", targetAlpha, _footageFadeDuration);
+        await ToSignal(_footageFadeTween, Tween.SignalName.Finished);
+    }
+
+    private void SetFootageFadeAlpha(float alpha)
+    {
+        Color modulate = _footageFade.Modulate;
+        modulate.A = alpha;
+        _footageFade.Modulate = modulate;
+    }
+
+    // Reads every mini-game listed on the mini-game selection scene, so its lists control what shows here.
+    // Only paths are kept, so the scenes aren't held in memory while unused.
+    private void LoadFootageMiniGamePaths()
+    {
+        PackedScene selectionScene = GD.Load<PackedScene>(MINI_GAME_SELECTION_SCENE_PATH);
+        // Never added to the tree, so its _Ready logic doesn't run.
+        MiniGameSelection selection = selectionScene.Instantiate<MiniGameSelection>();
+        foreach (Godot.Collections.Array<PackedScene> variants in selection.AllMiniGameScenes)
+        {
+            foreach (PackedScene scene in variants)
+            {
+                // Instantiate once to learn the mini-game's type. It never enters the tree.
+                Node instance = scene.Instantiate();
+                Type miniGameType = instance.GetType();
+                instance.Free();
+
+                if (miniGameType.IsAssignableTo(typeof(MiniGame)) == false)
+                {
+                    OTMLogger.Instance.Error(this, $"{scene.ResourcePath} is not a mini-game. Skipping it for background footage.");
+                    continue;
+                }
+
+                if (_footageMiniGamePaths.TryGetValue(miniGameType, out List<string> paths) == false)
+                {
+                    paths = new List<string>();
+                    _footageMiniGamePaths[miniGameType] = paths;
+                    _footageMiniGameTypes.Add(miniGameType);
+                }
+                if (paths.Contains(scene.ResourcePath) == false)
+                {
+                    paths.Add(scene.ResourcePath);
+                }
+            }
+        }
+        selection.Free();
+
+        if (_footageMiniGameTypes.Count == 0)
+        {
+            OTMLogger.Instance.Error(this, "No mini-games found for background footage.");
+        }
+    }
+
+    private async Task StartFootageMiniGame()
+    {
+        StopFootageMiniGame();
+
+        if (_footageMiniGameTypes.Count == 0)
+        {
+            return;
+        }
+
+        // Pick a random mini-game other than the last one (unless it's the only one), then a random map variant of it.
+        List<Type> candidateTypes = _footageMiniGameTypes.FindAll(type => type != _lastFootageMiniGameType);
+        if (candidateTypes.Count == 0)
+        {
+            candidateTypes = _footageMiniGameTypes;
+        }
+        Type miniGameType = candidateTypes[GD.RandRange(0, candidateTypes.Count - 1)];
+        _lastFootageMiniGameType = miniGameType;
+        List<string> variantPaths = _footageMiniGamePaths[miniGameType];
+        string scenePath = variantPaths[GD.RandRange(0, variantPaths.Count - 1)];
+        OTMLogger.Instance.Info(this, $"Starting background mini-game {scenePath}.");
+
+        _footageMatchData = new MatchData();
+        _footageMatchData.Employees = GameManager.FillWithAIEmployees(new Godot.Collections.Array<EmployeeData>());
+
+        PackedScene scene = GD.Load<PackedScene>(scenePath);
+        // Sound effects can't be told apart by viewport, so mute them all while background footage plays.
+        OtmAudioManager.Instance.SoundEffectsMuted = true;
+
+        _footageMiniGame = scene.Instantiate<MiniGame>();
+        _footageMiniGame.EnableAttractMode();
+        _footageViewport.AddChild(_footageMiniGame);
+        _footageMiniGame.InitializeMiniGame(_footageMatchData);
+        // Skips the tutorial and countdown. The mini-game never ends on its own; the loop replaces it.
+        await _footageMiniGame.StartMiniGame();
+    }
+
+    private void StopFootageMiniGame()
+    {
+        if (_footageMiniGame == null)
+        {
+            return;
+        }
+
+        // Take it out of the tree right away so it stops processing this frame.
+        _footageViewport.RemoveChild(_footageMiniGame);
+        _footageMiniGame.QueueFree();
+        _footageMiniGame = null;
+
+        OtmAudioManager.Instance.SoundEffectsMuted = false;
+
+        FreeFootageMatchData();
+    }
+
+    // Employee data and match data are never in the tree, so they must be freed by hand.
+    private void FreeFootageMatchData()
+    {
+        if (_footageMatchData == null)
+        {
+            return;
+        }
+
+        foreach (EmployeeData data in _footageMatchData.Employees)
+        {
+            data.Free();
+        }
+        _footageMatchData.Free();
+        _footageMatchData = null;
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        // The mini-game is freed with the tree, but its match data is not.
+        FreeFootageMatchData();
+    }
+
+    private void HighlightOption(MenuOption option)
+    {
+        _selectedOption = option;
+        for (int i = 0; i < _optionLabels.Length; i++)
+        {
+            _optionLabels[i].SetHighlighted(i == (int)option);
+        }
+    }
+
+    private void MoveSelection(int direction)
+    {
+        int index = Mathf.Clamp((int)_selectedOption + direction, 0, _optionLabels.Length - 1);
+        HighlightOption((MenuOption)index);
+    }
+
+    private void ConfirmOption()
+    {
+        _inputEnabled = false;
+        EmitSignal(SignalName.OptionConfirmed, (int)_selectedOption);
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        _footageView.Texture = _footageViewport.GetTexture();
+        LoadFootageMiniGamePaths();
+        ShowAttract();
+
+        if (_optionLabels.Length != Enum.GetValues<MenuOption>().Length)
+        {
+            OTMLogger.Instance.Error(this, "Option label count does not match the number of menu options.");
+            return;
+        }
+
+        for (int i = 0; i < _optionLabels.Length; i++)
+        {
+            MenuOption option = (MenuOption)i;
+            MenuOptionLabel label = _optionLabels[i];
+            label.MouseEntered += () => OnOptionMouseEntered(option);
+            label.GuiInput += (InputEvent @event) => OnOptionGuiInput(label, option, @event);
+        }
+
+        HighlightOption(MenuOption.SingleGame);
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        base._Input(@event);
+
+        if (_inputEnabled == false)
+        {
+            return;
+        }
+
+        // Mouse input is handled by each label.
+        if (@event is InputEventMouseMotion || @event is InputEventMouseButton)
+        {
+            return;
+        }
+
+        // Get the device and the action pressed. Mappings come from settings so remapped controls work here too.
+        int device = @event.Device;
+        Settings.InputAction action = Settings.InputAction.NONE;
+        if (@event is InputEventKey keyEvent)
+        {
+            device = -1;
+            action = OTMSaveData.Instance.Settings.GetActionFromKey(keyEvent.Keycode);
+        }
+        else if (@event is InputEventJoypadButton buttonEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromButton(buttonEvent.ButtonIndex);
+        }
+        else if (@event is InputEventJoypadMotion motionEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);
+        }
+
+        // Axis motion is handled before the press check, so releasing the stick resets it.
+        if (action == Settings.InputAction.MOVE_AXIS)
+        {
+            HandleMoveAxis(device, (@event as InputEventJoypadMotion).AxisValue);
+            return;
+        }
+
+        // Only accept initial presses (no releases or holds).
+        if (@event.IsPressed() == false || @event.IsEcho())
+        {
+            return;
+        }
+
+        if (action == Settings.InputAction.MOVE_LEFT)
+        {
+            MoveSelection(-1);
+        }
+        else if (action == Settings.InputAction.MOVE_RIGHT)
+        {
+            MoveSelection(1);
+        }
+        else if (action == Settings.InputAction.JUMP)
+        {
+            // Eat the press so it doesn't also join a player in the lobby.
+            GetViewport().SetInputAsHandled();
+            ConfirmOption();
+        }
+    }
+
+    private void HandleMoveAxis(int device, float axisValue)
+    {
+        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
+        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        {
+            MoveSelection((int)Mathf.Sign(axisValue));
+            _deviceJoypadAxisActive[device] = true;
+        }
+        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
+        {
+            _deviceJoypadAxisActive[device] = false;
+        }
+    }
+
+    private void OnOptionMouseEntered(MenuOption option)
+    {
+        if (_inputEnabled)
+        {
+            HighlightOption(option);
+        }
+    }
+
+    private void OnOptionGuiInput(MenuOptionLabel label, MenuOption option, InputEvent @event)
+    {
+        if (_inputEnabled == false)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            label.AcceptEvent();
+            HighlightOption(option);
+            ConfirmOption();
+        }
+    }
+}

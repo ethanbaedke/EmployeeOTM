@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using System.Threading.Tasks;
 
@@ -34,7 +34,7 @@ public partial class CoffeeRun : MiniGame, INameProvider
     {
         base._Ready();
 
-        OtmAudioManager.Instance.GameMusicInstance.setParameterByName("MiniGameIndex", 0.0f);
+        SetGameMusicParameter("MiniGameIndex", 0.0f);
 
         foreach (CoffeePot pot in _coffeePots)
         {

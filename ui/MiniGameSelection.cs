@@ -1,4 +1,4 @@
-using Godot;
+﻿using Godot;
 using System;
 using Godot.Collections;
 using System.Reflection;
@@ -21,6 +21,21 @@ public partial class MiniGameSelection : Control
     private Array<Array<PackedScene>> _miniGameOrder = new Array<Array<PackedScene>>();
     private Array<Label> _miniGameLabels = new Array<Label>();
     private Label _highlightedLabel = null;
+
+    // Every mini-game across all categories, each as an array of its map variants.
+    // Built from the exported lists directly, so it also works on an instance that never entered the tree.
+    public Array<Array<PackedScene>> AllMiniGameScenes
+    {
+        get
+        {
+            Array<Array<PackedScene>> allScenes = new Array<Array<PackedScene>>();
+            allScenes.AddRange(_ffaMiniGameScenes);
+            allScenes.AddRange(_2v2MiniGameScenes);
+            allScenes.AddRange(_3v1MiniGameScenes);
+            allScenes.AddRange(_teamMiniGameScenes);
+            return allScenes;
+        }
+    }
 
     public async Task<PackedScene> SelectMiniGame()
     {

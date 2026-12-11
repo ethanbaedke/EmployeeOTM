@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://cpgb6caqng3qx"]
+﻿[gd_scene format=3 uid="uid://cpgb6caqng3qx"]
 
 [ext_resource type="Script" uid="uid://dcb310uu47ii7" path="res://MatchManager.cs" id="1_5j2v8"]
 [ext_resource type="PackedScene" uid="uid://r1fqj5c7yp72" path="res://ui/mini_game_selection.tscn" id="2_3tnfu"]
@@ -388,6 +388,7 @@ visible = false
 visible = false
 
 [node name="ResultsShadow" type="Panel" parent="CanvasLayer" unique_id=1253959680]
+mouse_filter = 2
 modulate = Color(0, 0, 0, 0)
 anchors_preset = 15
 anchor_right = 1.0
