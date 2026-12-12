@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://c3iaghd8xprvu" path="res://minigames/recess/Recess.cs" id="1_4h88e"]
 [ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="4_2vlo4"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_vciv2"]
+[ext_resource type="Theme" uid="uid://f0ek2xr146qy" path="res://ui/center_text_theme.tres" id="5_f8s0s"]
 [ext_resource type="PackedScene" uid="uid://ds1jpsgotdqyp" path="res://entities/volleyball_net.tscn" id="5_ynfla"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="7_2vlo4"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="7_rg5mq"]
@@ -48,6 +49,7 @@ anchors_preset = 10
 anchor_right = 1.0
 offset_bottom = 698.0
 grow_horizontal = 2
+theme = ExtResource("5_f8s0s")
 theme_override_font_sizes/font_size = 256
 text = "Match Point"
 horizontal_alignment = 1
@@ -64,6 +66,7 @@ grow_horizontal = 2
 [node name="Label" type="Label" parent="CanvasLayer/TextArea/Score" unique_id=1171637336]
 layout_mode = 2
 size_flags_horizontal = 3
+theme = ExtResource("5_f8s0s")
 theme_override_font_sizes/font_size = 512
 text = "0"
 horizontal_alignment = 1
@@ -72,6 +75,7 @@ vertical_alignment = 1
 [node name="Label2" type="Label" parent="CanvasLayer/TextArea/Score" unique_id=297704849]
 layout_mode = 2
 size_flags_horizontal = 3
+theme = ExtResource("5_f8s0s")
 theme_override_font_sizes/font_size = 512
 text = "0"
 horizontal_alignment = 1

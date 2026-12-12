@@ -71,7 +71,6 @@ public partial class Volleyball : RigidBody2D
     {
         _groundCast.Enabled = false;
         _collisionShape.SetDeferred("disabled", true);
-        this.Visible = false;
         this.SetDeferred("process_mode", (int)ProcessModeEnum.Disabled);
     }
 

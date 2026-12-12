@@ -10,6 +10,28 @@ bounce = 1.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_ib7kv"]
 radius = 39.0
 
+[sub_resource type="Gradient" id="Gradient_trail_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.16666667, 0.33333334, 0.5, 0.6666667, 0.8333333)
+colors = PackedColorArray(1, 0.25, 0.25, 1, 1, 0.6, 0.15, 1, 1, 0.92, 0.2, 1, 0.3, 0.9, 0.35, 1, 0.3, 0.6, 1, 1, 0.7, 0.4, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_trail_colors"]
+gradient = SubResource("Gradient_trail_colors")
+
+[sub_resource type="Gradient" id="Gradient_trail_fade"]
+colors = PackedColorArray(1, 1, 1, 0.2, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_trail_fade"]
+gradient = SubResource("Gradient_trail_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trail"]
+particle_flag_disable_z = true
+gravity = Vector3(0, 0, 0)
+scale_min = 0.057
+scale_max = 0.057
+color_ramp = SubResource("GradientTexture1D_trail_fade")
+color_initial_ramp = SubResource("GradientTexture1D_trail_colors")
+
 [node name="Volleyball" type="RigidBody2D" unique_id=1579505157 node_paths=PackedStringArray("_groundCast", "_collisionShape")]
 collision_mask = 49
 physics_material_override = SubResource("PhysicsMaterial_ib7kv")
@@ -20,6 +42,16 @@ linear_damp = 0.75
 script = ExtResource("1_fvqiq")
 _groundCast = NodePath("RayCast2D")
 _collisionShape = NodePath("CollisionShape2D")
+
+[node name="RainbowTrail" type="GPUParticles2D" parent="." unique_id=318992002]
+position = Vector2(-0.3, 4.5)
+amount = 5
+texture = ExtResource("2_ib7kv")
+lifetime = 0.8
+fixed_fps = 0
+local_coords = false
+visibility_rect = Rect2(-4000, -4000, 8000, 8000)
+process_material = SubResource("ParticleProcessMaterial_trail")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=318992001]
 position = Vector2(-0.3, 4.5)

@@ -28,6 +28,10 @@ public partial class Recess : MiniGame, INameProvider
     private float _groundZoomOutDuration = 0.5f;
 
     private const int NUM_BALLS = 3;
+    // In attract mode, beats a new ball hangs at the spawn point before it's released.
+    private const float ATTRACT_SERVE_DELAY_BEATS = 1.0f;
+    // Real seconds the ball takes to fade out after it lands.
+    private const float BALL_FADE_DURATION = 0.4f;
 
     private enum BallState
     {
@@ -41,6 +45,8 @@ public partial class Recess : MiniGame, INameProvider
     private Volleyball _ball;
     private int _ballsRemaining = NUM_BALLS;
     private BallState _ballState = BallState.WAITING_TO_SPAWN;
+    // Fades the landed ball out. It's cleaned up once this finishes.
+    private Tween _ballFadeTween;
     private int _leftScore = 0;
     private int _rightScore = 0;
 
@@ -90,6 +96,12 @@ public partial class Recess : MiniGame, INameProvider
         _camera.ZoomOut(_groundZoomOutDuration);
         _ball.Disable();
         _ballState = BallState.WAITING_TO_CLEANUP;
+
+        // Fade the ball out where it landed. Created on the mini-game, since the disabled ball doesn't
+        // process its own tweens. Real time, so the camera's slow motion doesn't drag it out.
+        _ballFadeTween = CreateTween();
+        _ballFadeTween.SetIgnoreTimeScale(true);
+        _ballFadeTween.TweenProperty(_ball, "modulate:a", 0.0f, BALL_FADE_DURATION);
     }
 
     private async void HandleScoreShowIntoBallSpawn()
@@ -216,6 +228,26 @@ public partial class Recess : MiniGame, INameProvider
         }
     }
 
+    // Attract mode has no music, so the timeline markers that spawn, release and respawn the ball never fire.
+    // Spawns a ball and releases it a beat later instead. Bound to a tween so it's dropped if the mini-game is freed.
+    private void ServeAttractBall()
+    {
+        SpawnBall();
+        Tween serveTween = CreateTween();
+        serveTween.TweenInterval(OtmAudioManager.Instance.GetBeatTime() * ATTRACT_SERVE_DELAY_BEATS);
+        serveTween.TweenCallback(Callable.From(ReleaseBall));
+    }
+
+    public override async Task StartMiniGame()
+    {
+        await base.StartMiniGame();
+
+        if (_attractMode)
+        {
+            ServeAttractBall();
+        }
+    }
+
     public override void _Ready()
     {
         base._Ready();
@@ -241,10 +273,16 @@ public partial class Recess : MiniGame, INameProvider
 
                 _camera.SetZoomForTimeRemaining(_ball, timeToHit, _groundZoomDuration, _groundZoomHoldDuration, _groundZoomOutDuration);
             }
-            else if (_ballState == BallState.WAITING_TO_CLEANUP && !_camera.IsZoomed)
+            else if (_ballState == BallState.WAITING_TO_CLEANUP && !_camera.IsZoomed && !_ballFadeTween.IsRunning())
             {
                 _ball.QueueFree();
                 _ballState = BallState.WAITING_TO_SPAWN;
+
+                // No score display in attract mode, so serve the next ball straight away.
+                if (_attractMode)
+                {
+                    ServeAttractBall();
+                }
             }
         }
     }

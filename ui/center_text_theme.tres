@@ -1,0 +1,6 @@
+[gd_resource type="Theme" format=3 uid="uid://f0ek2xr146qy"]
+
+[resource]
+Label/colors/font_color = Color(0.98039216, 0.9529412, 0.90588236, 1)
+Label/colors/font_outline_color = Color(0.41960785, 0.35686275, 0.29411766, 1)
+Label/constants/outline_size = 64
