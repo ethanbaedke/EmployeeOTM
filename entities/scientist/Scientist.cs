@@ -123,6 +123,28 @@ public partial class Scientist : CharacterBody2D
         _animPlayer.Play("unstun");
     }
 
+    /// <summary>
+    /// Stops the scientist where it is, for when it's eliminated but still shown (for example while it
+    /// sinks). It stops processing and moving, and stops colliding so nothing can stand on it or hit it.
+    /// Dust already out plays out rather than freezing in the air.
+    /// </summary>
+    public void Freeze()
+    {
+        _runDust.Emitting = false;
+        // Dust emitters otherwise inherit the disabled process mode below, which freezes their particles.
+        _runDust.ProcessMode = ProcessModeEnum.Pausable;
+        foreach (GpuParticles2D emitter in _burstDustEmitters)
+        {
+            emitter.ProcessMode = ProcessModeEnum.Pausable;
+        }
+
+        ProcessMode = ProcessModeEnum.Disabled;
+        Velocity = Vector2.Zero;
+        // Deferred, since this may be called from a physics callback.
+        SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
+        SetDeferred(CollisionObject2D.PropertyName.CollisionMask, 0);
+    }
+
     public void SetIgnoreInput(bool value)
     {
         _ignoreInput = value;

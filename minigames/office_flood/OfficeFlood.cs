@@ -6,6 +6,13 @@ using System.Threading.Tasks;
 public partial class OfficeFlood : MiniGame, INameProvider
 {
     private const float ROW_SPACING = 200.0f;
+    // Sinking into the water when eliminated.
+    private const float SINK_TILT = 0.35f;
+    private const float SINK_TILT_DURATION = 0.3f;
+    private const float SINK_DEPTH = 220.0f;
+    private const float SINK_DURATION = 1.2f;
+    // Fraction of the scientist's horizontal speed (in pixels per second) it drifts by while sinking.
+    private const float SINK_DRIFT_FACTOR = 0.15f;
     private readonly float[] _evenRowSpawnXs = { 285.0f, 735.0f, 1185.0f, 1635.0f };
     private readonly float[] _oddRowSpawnXs = { 60.0f, 510.0f, 960.0f, 1410.0f, 1860.0f };
 
@@ -80,12 +87,37 @@ public partial class OfficeFlood : MiniGame, INameProvider
         _previousRowPlatformXPositions = new Array<float>(currentRowXPositions);
     }
 
+    // Eliminates the scientist on the spot: it stops falling, tips over and sinks out of sight
+    // behind the water (which draws in front of it), then hides.
+    private void SinkScientist(Scientist scientist)
+    {
+        // Tip toward the way it was moving, or a random way if it fell straight down.
+        float tipDirection = Mathf.Sign(scientist.Velocity.X);
+        if (tipDirection == 0.0f)
+        {
+            tipDirection = GD.Randf() < 0.5f ? -1.0f : 1.0f;
+        }
+        // Keep a little of its sideways momentum as it sinks.
+        float driftX = scientist.Velocity.X * SINK_DRIFT_FACTOR;
+
+        scientist.Freeze();
+
+        // Created on the mini-game, since the scientist no longer processes its own tweens.
+        Tween tween = CreateTween();
+        tween.TweenProperty(scientist, "rotation", tipDirection * SINK_TILT, SINK_TILT_DURATION)
+            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        tween.Parallel().TweenProperty(scientist, "position:y", scientist.Position.Y + SINK_DEPTH, SINK_DURATION)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        tween.Parallel().TweenProperty(scientist, "position:x", scientist.Position.X + driftX, SINK_DURATION)
+            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
+        tween.TweenCallback(Callable.From(() => scientist.Visible = false));
+    }
+
     private void OnWaterAreaBodyEntered(Node2D body)
     {
         if (body is Scientist scientist)
         {
-            scientist.ProcessMode = ProcessModeEnum.Disabled;
-            scientist.Visible = false;
+            SinkScientist(scientist);
             _remainingEmployees.Remove(scientist);
 
             // Award points to remaining scientists.

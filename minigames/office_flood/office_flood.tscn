@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="5_vwdiw"]
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="6_r8d1f"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
+[ext_resource type="Shader" path="res://minigames/office_flood/water.gdshader" id="water_shader"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_852r7"]
 size = Vector2(50, 1620)
@@ -16,6 +17,9 @@ size = Vector2(1920, 50)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3uj6b"]
 size = Vector2(1920, 200)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_water"]
+shader = ExtResource("water_shader")
 
 [sub_resource type="Gradient" id="Gradient_852r7"]
 colors = PackedColorArray(0, 0, 0.7, 1, 1, 1, 1, 1)
@@ -73,6 +77,7 @@ collision_mask = 49
 shape = SubResource("RectangleShape2D_3uj6b")
 
 [node name="Sprite2D" type="Sprite2D" parent="MiniGameCamera/WaterArea" unique_id=1645707500]
+material = SubResource("ShaderMaterial_water")
 scale = Vector2(1920, 200)
 texture = SubResource("GradientTexture1D_852r7")
 
