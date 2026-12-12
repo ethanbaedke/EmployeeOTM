@@ -5,7 +5,12 @@ using Godot.Collections;
 public partial class HolidayPartyArrows : Node2D
 {
     [Signal]
-    public delegate void ArrowHitEventHandler();
+    public delegate void ArrowHitEventHandler(bool isPerfect);
+
+    // How close to an arrow's target time a press must be, in beats either side, to count as a hit.
+    private const float HIT_THRESHOLD_BEATS = 0.25f;
+    // A tighter window inside the hit window that counts as a perfect hit.
+    private const float PERFECT_HIT_THRESHOLD_BEATS = 0.0625f;
 
     [Export]
     private Sprite2D _leftArrow;
@@ -25,12 +30,12 @@ public partial class HolidayPartyArrows : Node2D
         _inputDevice = inputDevice;
     }
 
-    public void AddArrows(Array<HolidayPartyArrowData> newArrowData)
+    public void AddArrows(Array<HolidayPartyArrowData> newArrowData, Color arrowColor)
     {
         foreach (HolidayPartyArrowData data in newArrowData)
         {
             HolidayPartyArrow arrow = _partyArrowScene.Instantiate<HolidayPartyArrow>();
-            arrow.InitializeArrow(data);
+            arrow.InitializeArrow(data, arrowColor);
             this.AddChild(arrow);
             arrow.Position = Vector2.Zero;
             _partyArrows.Add(arrow);
@@ -53,13 +58,20 @@ public partial class HolidayPartyArrows : Node2D
 
         AnimateArrowPress(arrowSprite);
 
+        float beatTime = OtmAudioManager.Instance.GetBeatTime();
         foreach (HolidayPartyArrow arrow in _partyArrows)
         {
-            // If an arrow is hit within a quarter of its target time, count it.
-            if (arrow.ArrowData.ArrowDirection == inputDir && arrow.HasBeenHit == false && Mathf.Abs(arrow.ArrowData.TargetTime - arrow.Lifetime) <= OtmAudioManager.Instance.GetBeatTime() * 0.25f)
+            if (arrow.ArrowData.ArrowDirection != inputDir || arrow.HasBeenHit)
             {
-                arrow.Hit();
-                EmitSignal(SignalName.ArrowHit);
+                continue;
+            }
+
+            float timingError = Mathf.Abs(arrow.TargetTime - arrow.Lifetime);
+            if (timingError <= beatTime * HIT_THRESHOLD_BEATS)
+            {
+                bool isPerfect = timingError <= beatTime * PERFECT_HIT_THRESHOLD_BEATS;
+                arrow.Hit(isPerfect);
+                EmitSignal(SignalName.ArrowHit, isPerfect);
             }
         }
     }

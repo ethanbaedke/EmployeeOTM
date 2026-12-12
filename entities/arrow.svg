@@ -23,9 +23,9 @@
      inkscape:pagecheckerboard="0"
      inkscape:deskcolor="#d1d1d1"
      inkscape:document-units="px"
-     inkscape:zoom="1.1145218"
-     inkscape:cx="216.68486"
-     inkscape:cy="282.1838"
+     inkscape:zoom="0.78808592"
+     inkscape:cx="8.2478317"
+     inkscape:cy="154.17101"
      inkscape:window-width="1920"
      inkscape:window-height="1009"
      inkscape:window-x="-8"
@@ -40,15 +40,8 @@
      id="layer1">
     <path
        id="rect1"
-       style="fill:#ffffff;stroke-width:1.0001;paint-order:stroke markers fill"
-       d="M 250.63445,115.74474 250,242 l 1e-5,127.52416 -139.5787,-124.35191 z"
-       sodipodi:nodetypes="ccccc" />
-    <rect
-       style="fill:#ffffff;stroke-width:0.729325;paint-order:stroke markers fill"
-       id="rect2"
-       width="174.47336"
-       height="144.65428"
-       x="225.89095"
-       y="170.94176" />
+       style="fill:#ffffff;stroke:#000000;stroke-width:8;stroke-dasharray:none;stroke-opacity:1;paint-order:normal"
+       d="m 250.63445,115.74474 -0.31723,55.19702 H 400.3643 V 315.59604 H 250.22431 l -0.2243,53.92812 -139.5787,-124.35191 z"
+       sodipodi:nodetypes="cccccccc" />
   </g>
 </svg>

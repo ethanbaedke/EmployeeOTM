@@ -6,8 +6,40 @@ using System.Text.RegularExpressions;
 
 public partial class HolidayParty : MiniGame, INameProvider
 {
+    // Round whose arrow pattern plays in attract mode. Round 1 mixes beats and half beats, so it looks lively.
+    private const int ATTRACT_ARROW_ROUND = 1;
+    private const int HIT_POINTS = 1;
+    private const int PERFECT_HIT_POINTS = 2;
+    // Comic popup under a scientist's feet on every hit: "GOOD!" for a regular hit, a larger "PERFECT!" for a perfect one.
+    private const float GOOD_POPUP_SIZE = 0.45f;
+    private const float PERFECT_POPUP_SIZE = 0.65f;
+    private const float HIT_POPUP_OFFSET_Y = 60.0f;
+    private const float HIT_POPUP_HOLD_BEATS = 0.5f;
+
     [Export]
     private HolidayPartyArrows[] _arrows = new HolidayPartyArrows[4];
+
+    // Each scientist's current hit popup, so a new one can replace it.
+    private ComicPopup[] _hitPopups = new ComicPopup[4];
+
+    private void ShowHitPopup(int scientistIndex, bool isPerfect)
+    {
+        // Hits can come every half beat, so replace the last popup rather than stacking them.
+        ComicPopup previousPopup = _hitPopups[scientistIndex];
+        if (IsInstanceValid(previousPopup))
+        {
+            previousPopup.QueueFree();
+        }
+
+        Scientist scientist = _scientists[scientistIndex];
+        _hitPopups[scientistIndex] = ComicPopup.Show(
+            this,
+            scientist.GlobalPosition + new Vector2(0.0f, HIT_POPUP_OFFSET_Y),
+            isPerfect ? "PERFECT!" : "GOOD!",
+            scientist.HeldEmployeeData.EmpColor.PrimaryColor,
+            isPerfect ? PERFECT_POPUP_SIZE : GOOD_POPUP_SIZE,
+            OtmAudioManager.Instance.GetBeatTime() * HIT_POPUP_HOLD_BEATS);
+    }
 
     // Should be called 4-beats before the arrows should be hit.
     // Round should be 0-3;
@@ -96,9 +128,10 @@ public partial class HolidayParty : MiniGame, INameProvider
     private void InitializeArrowsForRound(int round)
     {
         Array<HolidayPartyArrowData> arrows = GenerateArrows(round);
-        foreach (HolidayPartyArrows arrowCollection in _arrows)
+        for (int i = 0; i < _arrows.Length; i++)
         {
-            arrowCollection.AddArrows(arrows);
+            // Each player's falling arrows are drawn in the colour of the scientist they control.
+            _arrows[i].AddArrows(arrows, _scientists[i].HeldEmployeeData.EmpColor.PrimaryColor);
         }
     }
 
@@ -159,6 +192,13 @@ public partial class HolidayParty : MiniGame, INameProvider
         }
 
         await base.StartMiniGame();
+
+        // Attract mode has no music, so the timeline markers that send each round never fire.
+        // Send one round of arrows up front instead; it lasts about as long as the attract footage.
+        if (_attractMode)
+        {
+            InitializeArrowsForRound(ATTRACT_ARROW_ROUND);
+        }
     }
 
     public override void _Ready()
@@ -170,10 +210,12 @@ public partial class HolidayParty : MiniGame, INameProvider
         for (int i = 0; i < _arrows.Length; i++)
         {
             int capturedIndex = i;
-            _arrows[i].ArrowHit += () =>
+            _arrows[i].ArrowHit += (bool isPerfect) =>
             {
-                _scientists[capturedIndex].HeldEmployeeData.MiniGamePointTracker += 1;
-                DisplayPointAwardEffect(_scientists[capturedIndex], 1);
+                int points = isPerfect ? PERFECT_HIT_POINTS : HIT_POINTS;
+                _scientists[capturedIndex].HeldEmployeeData.MiniGamePointTracker += points;
+                DisplayPointAwardEffect(_scientists[capturedIndex], points);
+                ShowHitPopup(capturedIndex, isPerfect);
             };
         }
     }

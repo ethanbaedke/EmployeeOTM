@@ -9,27 +9,11 @@ public partial class FridayLayoffs : MiniGame, INameProvider
 {
     private const double HAND_OFF_COOLDOWN = 0.25;
     // "FIRED!" popup.
-    private const int FIRED_LABEL_FONT_SIZE = 72;
-    private const int FIRED_LABEL_OUTLINE_SIZE = 20;
-    private const int FIRED_LABEL_Z_INDEX = 3;
-    private const float FIRED_LABEL_START_OFFSET_Y = -60.0f;
-    // Animation timings, in real seconds.
-    private const float FIRED_SLAM_DURATION = 0.1f;
-    private const float FIRED_SETTLE_DURATION = 0.2f;
-    private const float FIRED_EXIT_DURATION = 0.15f;
-    private const float FIRED_SLAM_START_SCALE = 3.5f;
-    private const float FIRED_SLAM_START_ROTATION = -0.5f;
-    private const float FIRED_TILT = -0.14f;
-    private static readonly Vector2 FIRED_SQUASH_SCALE = new Vector2(1.25f, 0.8f);
+    private const float FIRED_POPUP_SIZE = 1.0f;
+    private const float FIRED_POPUP_OFFSET_Y = -60.0f;
     private const float FIRED_IMPACT_SHAKE = 0.6f;
     private const float FIRED_IMPACT_RGB_SPLIT = 1.5f;
     private const float FIRED_IMPACT_RGB_SPLIT_DURATION = 0.4f;
-    // Starburst behind the text.
-    private const int FIRED_BURST_SPIKE_COUNT = 12;
-    private const float FIRED_BURST_OUTER_RADIUS = 200.0f;
-    private const float FIRED_BURST_INNER_RADIUS = 140.0f;
-    private const float FIRED_BURST_Y_SQUASH = 0.6f;
-    private const float FIRED_BURST_OUTLINE_SIZE = 10.0f;
 
     private PackedScene _pinkSlipScene = GD.Load<PackedScene>("res://entities/pink_slip.tscn");
     private Array<Scientist> _remainingScientists;
@@ -152,112 +136,26 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         }
     }
 
-    // Slams a comic-book "FIRED" popup down over the scientist, with a starburst behind it, then pops it away.
+    // Slams a comic-book "FIRED!" popup down over the scientist, then pops it away.
     private void ShowFiredLabel(Scientist scientist)
     {
-        // The popup isn't a child of the scientist, since the scientist is hidden when fired.
-        Node2D labelRoot = new Node2D();
-        // Draw in front of the map outline (z 2).
-        labelRoot.ZIndex = FIRED_LABEL_Z_INDEX;
-        AddChild(labelRoot);
-        labelRoot.GlobalPosition = scientist.GlobalPosition + new Vector2(0.0f, FIRED_LABEL_START_OFFSET_Y);
+        // The whole popup fits in the two beats before points are awarded.
+        float holdDuration = OtmAudioManager.Instance.GetBeatTime() * 2.0f - ComicPopup.ANIMATION_DURATION;
 
-        Node2D burst = CreateFiredBurst(scientist.HeldEmployeeData.EmpColor.PrimaryColor);
-        labelRoot.AddChild(burst);
-
-        Label label = new Label();
-        label.Text = "FIRED!";
-        label.HorizontalAlignment = HorizontalAlignment.Center;
-        label.VerticalAlignment = VerticalAlignment.Center;
-        label.AddThemeFontSizeOverride("font_size", FIRED_LABEL_FONT_SIZE);
-        label.AddThemeColorOverride("font_color", Colors.White);
-        label.AddThemeColorOverride("font_outline_color", Colors.Black);
-        label.AddThemeConstantOverride("outline_size", FIRED_LABEL_OUTLINE_SIZE);
-        labelRoot.AddChild(label);
-        // Center the label on its root.
-        label.ResetSize();
-        label.Position = -label.Size / 2.0f;
-
-        // Start big, transparent and over-rotated, so it slams down onto the screen.
-        labelRoot.Scale = Vector2.One * FIRED_SLAM_START_SCALE;
-        labelRoot.Rotation = FIRED_SLAM_START_ROTATION;
-        labelRoot.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.0f);
-        burst.Scale = Vector2.Zero;
-
-        // Time is slowed while the camera is zoomed in, so everything runs in real time.
-        // The whole effect fits in the two beats before points are awarded.
-        float totalDuration = OtmAudioManager.Instance.GetBeatTime() * 2.0f;
-        float holdDuration = Mathf.Max(totalDuration - FIRED_SLAM_DURATION - FIRED_SETTLE_DURATION - FIRED_EXIT_DURATION, 0.0f);
-
-        Tween tween = labelRoot.CreateTween();
-        tween.SetIgnoreTimeScale(true);
-
-        // Slam in, speeding up into the impact.
-        tween.TweenProperty(labelRoot, "scale", Vector2.One, FIRED_SLAM_DURATION)
-            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        tween.Parallel().TweenProperty(labelRoot, "rotation", FIRED_TILT, FIRED_SLAM_DURATION)
-            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
-        tween.Parallel().TweenProperty(labelRoot, "modulate:a", 1.0f, FIRED_SLAM_DURATION * 0.5f);
-
-        // Impact: shake the screen and pop the burst out from behind the text.
-        tween.TweenCallback(Callable.From(() =>
-        {
-            _camera.AddForce(FIRED_IMPACT_SHAKE);
-            OtmScreenEffects.Instance.PulseRgbSplit(FIRED_IMPACT_RGB_SPLIT, FIRED_IMPACT_RGB_SPLIT_DURATION);
-        }));
-        // Squash flat on impact, then spring back.
-        tween.Parallel().TweenProperty(labelRoot, "scale", FIRED_SQUASH_SCALE, FIRED_SETTLE_DURATION * 0.3f)
-            .SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.Out);
-        tween.TweenProperty(labelRoot, "scale", Vector2.One, FIRED_SETTLE_DURATION * 0.7f)
-            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-
-        tween.TweenInterval(holdDuration);
-
-        // Pop out.
-        tween.TweenProperty(labelRoot, "scale", Vector2.Zero, FIRED_EXIT_DURATION)
-            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.In);
-
-        tween.TweenCallback(Callable.From(labelRoot.QueueFree));
-
-        // The burst pops out from behind the text on impact. Freed along with the popup.
-        Tween burstTween = burst.CreateTween();
-        burstTween.SetIgnoreTimeScale(true);
-        burstTween.TweenInterval(FIRED_SLAM_DURATION);
-        burstTween.TweenProperty(burst, "scale", Vector2.One, FIRED_SETTLE_DURATION)
-            .SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
-    }
-
-    // Builds a comic-book starburst as a black outline polygon with a coloured fill on top.
-    private Node2D CreateFiredBurst(Color fillColor)
-    {
-        Node2D burst = new Node2D();
-
-        Polygon2D outline = new Polygon2D();
-        outline.Color = Colors.Black;
-        outline.Polygon = CreateBurstPoints(FIRED_BURST_OUTLINE_SIZE);
-        burst.AddChild(outline);
-
-        Polygon2D fill = new Polygon2D();
-        fill.Color = fillColor;
-        fill.Polygon = CreateBurstPoints(0.0f);
-        burst.AddChild(fill);
-
-        return burst;
-    }
-
-    // Alternates long spikes and short notches around an ellipse. Grow pushes every point outward.
-    private static Vector2[] CreateBurstPoints(float grow)
-    {
-        int pointCount = FIRED_BURST_SPIKE_COUNT * 2;
-        Vector2[] points = new Vector2[pointCount];
-        for (int i = 0; i < pointCount; i++)
-        {
-            float angle = Mathf.Tau * i / pointCount;
-            bool isSpike = i % 2 == 0;
-            float radius = (isSpike ? FIRED_BURST_OUTER_RADIUS : FIRED_BURST_INNER_RADIUS) + grow;
-            points[i] = new Vector2(Mathf.Cos(angle) * radius, Mathf.Sin(angle) * radius * FIRED_BURST_Y_SQUASH);
-        }
-        return points;
+        // Added to the mini-game rather than the scientist, since the scientist is hidden when fired.
+        ComicPopup.Show(
+            this,
+            scientist.GlobalPosition + new Vector2(0.0f, FIRED_POPUP_OFFSET_Y),
+            "FIRED!",
+            scientist.HeldEmployeeData.EmpColor.PrimaryColor,
+            FIRED_POPUP_SIZE,
+            holdDuration,
+            () =>
+            {
+                // Shake the screen as it lands.
+                _camera.AddForce(FIRED_IMPACT_SHAKE);
+                OtmScreenEffects.Instance.PulseRgbSplit(FIRED_IMPACT_RGB_SPLIT, FIRED_IMPACT_RGB_SPLIT_DURATION);
+            });
     }
 
     private void AwardPoints()
