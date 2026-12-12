@@ -12,6 +12,17 @@ resource_local_to_scene = true
 gradient = SubResource("Gradient_ox3rs")
 width = 1
 
+[sub_resource type="Gradient" id="Gradient_light"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_light"]
+gradient = SubResource("Gradient_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [sub_resource type="Animation" id="Animation_weodv"]
 length = 0.001
 tracks/0/type = "value"
@@ -25,6 +36,18 @@ tracks/0/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Color(0, 0, 0, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Light:energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
 }
 
 [sub_resource type="Animation" id="Animation_ox3rs"]
@@ -42,6 +65,18 @@ tracks/0/keys = {
 "update": 0,
 "values": [Color(1, 1, 1, 1), Color(0.5, 0.5, 0.5, 1), Color(1, 1, 1, 1)]
 }
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Light:energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.5, 1),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [1.0, 0.6, 1.0]
+}
 
 [sub_resource type="Animation" id="Animation_fp7e7"]
 resource_name = "start"
@@ -57,6 +92,18 @@ tracks/0/keys = {
 "update": 0,
 "values": [Color(0, 0, 0, 1), Color(1, 1, 1, 1)]
 }
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Light:energy")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 1),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_fp7e7"]
 _data = {
@@ -65,10 +112,11 @@ _data = {
 &"start": SubResource("Animation_fp7e7")
 }
 
-[node name="Microwave" type="Node2D" unique_id=2039985473 node_paths=PackedStringArray("_animPlayer", "_colorSprite")]
+[node name="Microwave" type="Node2D" unique_id=2039985473 node_paths=PackedStringArray("_animPlayer", "_colorSprite", "_light")]
 script = ExtResource("1_ox3rs")
 _animPlayer = NodePath("AnimationPlayer")
 _colorSprite = NodePath("Sprite2D2")
+_light = NodePath("Light")
 
 [node name="Sprite2D2" type="Sprite2D" parent="." unique_id=320040237]
 modulate = Color(0, 0, 0, 1)
@@ -79,6 +127,12 @@ texture = SubResource("GradientTexture1D_fp7e7")
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=734513646]
 scale = Vector2(0.25, 0.25)
 texture = ExtResource("1_weodv")
+
+[node name="Light" type="PointLight2D" parent="." unique_id=1288406131]
+position = Vector2(-18, -4.5000005)
+color = Color(1, 0, 0, 1)
+energy = 0.0
+texture = SubResource("GradientTexture2D_light")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1718431228]
 libraries/ = SubResource("AnimationLibrary_fp7e7")
