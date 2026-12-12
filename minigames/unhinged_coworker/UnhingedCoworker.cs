@@ -5,6 +5,15 @@ using System.Threading.Tasks;
 
 public partial class UnhingedCoworker : MiniGame, INameProvider
 {
+    // Where the coworker's swearing comes from, relative to them.
+    private const float SWEAR_EFFECT_OFFSET_Y = -110.0f;
+    // Seconds between idle swear words. Faster than the default, since swearing is the coworker's whole thing.
+    private const float SWEAR_TRICKLE_INTERVAL = 0.5f;
+    // Beats the joke recipient takes to fade in when it appears and fade out when it takes a joke.
+    private const float HR_FADE_BEATS = 0.5f;
+    // Seconds the recipient stays after taking a joke before it fades out.
+    private const float HR_FADE_OUT_DELAY = 1.0f;
+
     [Export]
     private Node2D[] _hrSpawnPoints;
 
@@ -14,6 +23,7 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     private Scientist _jokeTeller = null;
     private Scientist[] _jokeStoppers = null;
     private Array<Node2D> _remainingHrSpawnPoints;
+    private SwearEffect _swearEffect = null;
 
     public void SpawnHR()
     {
@@ -28,13 +38,38 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
         this.AddChild(_hr);
         _hr.GlobalPosition = spawnPoint.GlobalPosition;
         _hr.HeldItemRecieved += OnJokeRecieved;
+
+        // Fade in.
+        _hr.Modulate = Colors.Transparent;
+        Tween fadeInTween = _hr.CreateTween();
+        fadeInTween.TweenProperty(_hr, "modulate", Colors.White, OtmAudioManager.Instance.GetBeatTime() * HR_FADE_BEATS);
+    }
+
+    // Stops the recipient taking jokes, fades it out, then frees it.
+    private void RemoveHR(HeldItemRecipient hr)
+    {
+        hr.HeldItemRecieved -= OnJokeRecieved;
+        // Deferred, since this is called from the recipient's collision callback.
+        hr.SetDeferred(Area2D.PropertyName.Monitoring, false);
+
+        Tween fadeOutTween = hr.CreateTween();
+        // Hold first, so the joke can be seen landing on the recipient.
+        fadeOutTween.TweenInterval(HR_FADE_OUT_DELAY);
+        fadeOutTween.TweenProperty(hr, "modulate", Colors.Transparent, OtmAudioManager.Instance.GetBeatTime() * HR_FADE_BEATS);
+        fadeOutTween.TweenCallback(Callable.From(hr.QueueFree));
     }
 
     private void OnJokeRecieved(Scientist deliverer)
     {
+        // The coworker swears up a storm as they deliver the joke.
+        if (IsInstanceValid(_swearEffect))
+        {
+            _swearEffect.Burst();
+        }
+
         deliverer.HeldEmployeeData.MiniGamePointTracker += 5;
         DisplayPointAwardEffect(deliverer, 5);
-        _hr.QueueFree();
+        RemoveHR(_hr);
         GiveJokeToTeller();
         SpawnHR();
     }
@@ -75,6 +110,13 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     public override async Task StartMiniGame()
     {
         await base.StartMiniGame();
+
+        // The coworker mutters swears the whole game, and bursts when they deliver a joke.
+        _swearEffect = new SwearEffect();
+        _swearEffect.PlayBurstOnStart = false;
+        _swearEffect.TrickleInterval = SWEAR_TRICKLE_INTERVAL;
+        _swearEffect.Position = new Vector2(0.0f, SWEAR_EFFECT_OFFSET_Y);
+        _jokeTeller.AddChild(_swearEffect);
 
         GiveJokeToTeller();
         SpawnHR();

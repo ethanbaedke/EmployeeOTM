@@ -6,6 +6,9 @@ public partial class HeldItem : Node2D
     [Export]
     private Node2D _spriteParent;
 
+    /// <summary>Where the item settles, relative to whatever holds it. It slides there each frame.</summary>
+    public Vector2 TargetPosition { get; set; } = Vector2.Zero;
+
     public override void _Ready()
     {
         _spriteParent.Modulate = new Color(1.0f, 1.0f, 1.0f, 0.0f);
@@ -27,6 +30,6 @@ public partial class HeldItem : Node2D
     {
         base._Process(delta);
 
-        Position = Position.MoveToward(Vector2.Zero, Position.Length() * (float)delta * 20.0f);
+        Position = Position.MoveToward(TargetPosition, Position.DistanceTo(TargetPosition) * (float)delta * 20.0f);
     }
 }

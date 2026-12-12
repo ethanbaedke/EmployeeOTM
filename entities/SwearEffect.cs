@@ -4,7 +4,8 @@ using System;
 /// <summary>
 /// Cartoon swearing: grawlix words (like "#$%&!") that fly out of a character's head. Plays a burst
 /// when started, then one word every so often until Stop is called. Each particle picks a random word
-/// from an atlas of outlined words that is built when the effect is created.
+/// from an atlas of outlined words that is built when the effect is created. Call Burst to throw
+/// another burst at any time.
 /// </summary>
 public partial class SwearEffect : Node2D
 {
@@ -39,14 +40,21 @@ public partial class SwearEffect : Node2D
     private const float PARTICLE_SPIN_RANGE = 90.0f;
 
     private const int BURST_AMOUNT = 3;
-    // After the burst, one word every this many seconds until stopped. Keep it at least PARTICLE_LIFETIME:
-    // each word restarts the one-shot trickle emitter, which would remove a word still on screen.
-    private const float TRICKLE_INTERVAL = 2.0f;
+    // Shortest allowed trickle interval, so a bad value can't flood the screen.
+    private const float MIN_TRICKLE_INTERVAL = 0.05f;
 
     private GpuParticles2D _burst;
-    private GpuParticles2D _trickle;
+    // Single-word emitters, used in turn, so a word never restarts an emitter whose word is still showing.
+    private GpuParticles2D[] _trickleEmitters;
+    private int _nextTrickleEmitter = 0;
     private Timer _trickleTimer;
     private bool _stopped = false;
+
+    /// <summary>Whether the effect opens with a burst. Set before adding it to the tree.</summary>
+    public bool PlayBurstOnStart { get; set; } = true;
+
+    /// <summary>Seconds between idle words after the burst, until stopped. Set before adding it to the tree.</summary>
+    public float TrickleInterval { get; set; } = 2.0f;
 
     public override void _Ready()
     {
@@ -67,17 +75,43 @@ public partial class SwearEffect : Node2D
         _burst.OneShot = true;
         _burst.Explosiveness = 0.9f;
 
-        // A continuous emitter can't go slower than one particle per lifetime, so the trickle is a
-        // one-shot, single-particle emitter fired on a timer.
-        _trickle = CreateEmitter(atlas, canvasMaterial, processMaterial, 1);
-        _trickle.OneShot = true;
+        // A continuous emitter can't go slower than one particle per lifetime, so the trickle is
+        // one-shot, single-particle emitters fired on a timer. Restarting an emitter removes its word,
+        // so there are enough of them to cover every word that can be showing at once.
+        float trickleInterval = Mathf.Max(TrickleInterval, MIN_TRICKLE_INTERVAL);
+        int trickleEmitterCount = Mathf.CeilToInt(PARTICLE_LIFETIME / trickleInterval) + 1;
+        _trickleEmitters = new GpuParticles2D[trickleEmitterCount];
+        for (int i = 0; i < trickleEmitterCount; i++)
+        {
+            _trickleEmitters[i] = CreateEmitter(atlas, canvasMaterial, processMaterial, 1);
+            _trickleEmitters[i].OneShot = true;
+        }
         _trickleTimer = new Timer();
-        _trickleTimer.WaitTime = Mathf.Max(TRICKLE_INTERVAL, PARTICLE_LIFETIME);
-        _trickleTimer.Timeout += () => _trickle.Restart();
+        _trickleTimer.WaitTime = trickleInterval;
+        _trickleTimer.Timeout += EmitTrickleWord;
         AddChild(_trickleTimer);
         _trickleTimer.Start();
 
-        _burst.Emitting = true;
+        if (PlayBurstOnStart)
+        {
+            _burst.Emitting = true;
+        }
+    }
+
+    private void EmitTrickleWord()
+    {
+        _trickleEmitters[_nextTrickleEmitter].Restart();
+        _nextTrickleEmitter = (_nextTrickleEmitter + 1) % _trickleEmitters.Length;
+    }
+
+    /// <summary>Throws a burst of words on top of the trickle. Starting a new burst removes words from the last one still showing.</summary>
+    public void Burst()
+    {
+        if (_stopped)
+        {
+            return;
+        }
+        _burst.Restart();
     }
 
     /// <summary>Stops the trickle, lets the particles already out finish, then frees the effect.</summary>

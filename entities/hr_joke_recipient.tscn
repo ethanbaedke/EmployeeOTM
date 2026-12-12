@@ -9,6 +9,8 @@ radius = 32.0
 [node name="HRJokeRecipient" type="Area2D" unique_id=868211408]
 collision_mask = 49
 script = ExtResource("1_pmxyf")
+_keepItem = true
+_keptItemOffset = Vector2(0, 60)
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=7344676]
 scale = Vector2(0.15, 0.15)
