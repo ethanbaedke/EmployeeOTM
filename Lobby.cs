@@ -302,6 +302,9 @@ public partial class Lobby : Node2D
     {
         base._Ready();
 
+        // Let dust particles land on the ground.
+        GroundOccluders.AddToScene(this, this);
+
         _startArea.BodyEntered += OnStartAreaBodyEntered;
         _startArea.BodyExited += OnStartAreaBodyExited;
 

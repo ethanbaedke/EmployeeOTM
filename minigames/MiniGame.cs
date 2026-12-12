@@ -84,6 +84,9 @@ public abstract partial class MiniGame : Node2D
     {
         OTMLogger.Instance.Info(this, $"Initializing mini-game{(_attractMode ? " in attract mode" : "")}.");
 
+        // Let dust particles land on the ground.
+        GroundOccluders.AddToScene(this, this);
+
         // Attract mode doesn't follow the game music.
         if (_attractMode == false)
         {

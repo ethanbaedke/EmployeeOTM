@@ -14,6 +14,34 @@ public partial class Scientist : CharacterBody2D
     private AnimationPlayer _animPlayer;
     [Export]
     private CollisionShape2D _collisionShape;
+    // Dust left behind while running. Uses a copy of _burstDust's particle material, aimed behind the scientist.
+    [Export]
+    private GpuParticles2D _runDust;
+    // Extra dust kicked up all at once on landing.
+    [Export]
+    private GpuParticles2D _burstDust;
+
+    // Minimum downward speed when touching the ground for the landing dust to play, so stepping off small ledges stays quiet.
+    private const float LAND_DUST_MIN_FALL_SPEED = 400.0f;
+    // Minimum horizontal speed on the ground for running dust to emit, so slow shuffles and turnarounds stay quiet.
+    private const float RUN_DUST_MIN_SPEED = 300.0f;
+    // How much running dust rises as it kicks out behind the scientist (0 is flat along the ground, 1 is 45 degrees up).
+    private const float RUN_DUST_RISE = 1.0f;
+    // Spread of running dust around its kick direction, in degrees.
+    private const float RUN_DUST_SPREAD = 15.0f;
+    // Gravity on running dust. Lighter than the burst dust's, so the small kick behind the scientist arcs visibly upward before landing.
+    private const float RUN_DUST_GRAVITY = 400.0f;
+
+    // How many burst emitters take turns, so a new burst doesn't clear one that's still showing.
+    // Restarting an emitter removes all its particles, so this must cover every burst that can happen within one burst lifetime.
+    private const int BURST_DUST_EMITTER_COUNT = 4;
+
+    private ParticleProcessMaterial _runDustMaterial;
+    // Where the dust emitters sit relative to the scientist, taken from the scene.
+    private Vector2 _dustOffset;
+    // _burstDust plus copies of it, used in turn.
+    private GpuParticles2D[] _burstDustEmitters;
+    private int _nextBurstDustEmitter = 0;
 
 	public const double MAX_GROUND_SPEED = 750.0f;
 	public const double MAX_GROUND_ACCELERATION = 10000.0f;
@@ -167,9 +195,41 @@ public partial class Scientist : CharacterBody2D
 		return controller;
 	}
 
+	private void EmitDustBurst()
+	{
+		GpuParticles2D emitter = _burstDustEmitters[_nextBurstDustEmitter];
+		_nextBurstDustEmitter = (_nextBurstDustEmitter + 1) % _burstDustEmitters.Length;
+
+		emitter.GlobalPosition = GlobalPosition + _dustOffset;
+		emitter.Restart();
+	}
+
 	public override void _Ready()
 	{
 		base._Ready();
+
+		// Running dust looks the same as the burst dust, but kicks out behind instead of straight up.
+		_runDustMaterial = (ParticleProcessMaterial)_burstDust.ProcessMaterial.Duplicate();
+		_runDustMaterial.Spread = RUN_DUST_SPREAD;
+		_runDustMaterial.Gravity = new Vector3(0.0f, RUN_DUST_GRAVITY, 0.0f);
+		_runDust.ProcessMaterial = _runDustMaterial;
+
+		// The dust emitters don't follow the scientist on their own. They're moved to its feet only when they emit,
+		// so dust already out stays where it landed instead of being dragged along when the scientist jumps.
+		_dustOffset = _runDust.Position;
+		_runDust.TopLevel = true;
+		_burstDust.TopLevel = true;
+
+		// Copies of the burst emitter, so landings in quick succession don't cut each other's dust off.
+		_burstDustEmitters = new GpuParticles2D[BURST_DUST_EMITTER_COUNT];
+		_burstDustEmitters[0] = _burstDust;
+		for (int i = 1; i < BURST_DUST_EMITTER_COUNT; i++)
+		{
+			GpuParticles2D copy = (GpuParticles2D)_burstDust.Duplicate();
+			copy.Name = $"{_burstDust.Name}{i + 1}";
+			AddChild(copy);
+			_burstDustEmitters[i] = copy;
+		}
 	}
 
     public override void _Process(double delta)
@@ -209,6 +269,7 @@ public partial class Scientist : CharacterBody2D
         if (_movementLocked)
         {
             Velocity = Vector2.Zero;
+            _runDust.Emitting = false;
             MoveAndSlide();
             return;
         }
@@ -238,7 +299,21 @@ public partial class Scientist : CharacterBody2D
 			);
 		}
 
+		bool wasOnFloor = IsOnFloor();
+		float fallSpeed = Velocity.Y;
 		MoveAndSlide();
+
+		if (wasOnFloor == false && IsOnFloor() && fallSpeed >= LAND_DUST_MIN_FALL_SPEED)
+		{
+			EmitDustBurst();
+		}
+
+		_runDust.Emitting = IsOnFloor() && Mathf.Abs(Velocity.X) >= RUN_DUST_MIN_SPEED;
+		if (_runDust.Emitting)
+		{
+			_runDust.GlobalPosition = GlobalPosition + _dustOffset;
+			_runDustMaterial.Direction = new Vector3(-Mathf.Sign(Velocity.X), -RUN_DUST_RISE, 0.0f);
+		}
 
 		//check for collisions between scientists
 		CollisionDetection();

@@ -142,6 +142,9 @@ public partial class SuddenDeath : Node2D
     {
         base._Ready();
 
+        // Let dust particles land on the ground.
+        GroundOccluders.AddToScene(this, this);
+
         OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
         _deathArea.BodyEntered += OnDeathAreaBodyEntered;
     }

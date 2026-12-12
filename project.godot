@@ -51,4 +51,5 @@ banks/import/fmod_project_path="C:/Users/ethan/EOTM/FMOD Project/FMOD Project.fs
 
 [rendering]
 
+2d/sdf/scale=0
 rendering_device/driver.windows="d3d12"

@@ -5,6 +5,40 @@
 [ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="3_vxw10"]
 [ext_resource type="PackedScene" uid="uid://cl8cveasbxxxu" path="res://entities/stun_effect.tscn" id="4_dhk5n"]
 
+[sub_resource type="Gradient" id="Gradient_dhk5n"]
+colors = PackedColorArray(1, 1, 1, 0.49803922, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_dhk5n"]
+gradient = SubResource("Gradient_dhk5n")
+
+[sub_resource type="Curve" id="Curve_dust"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.8, 1), 0.0, -5.0, 0, 1, Vector2(1, 0), -5.0, 0.0, 1, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_dust"]
+curve = SubResource("Curve_dust")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_dust"]
+particle_flag_disable_z = true
+emission_shape = 3
+emission_box_extents = Vector3(14, 1, 1)
+direction = Vector3(0, -1, 0)
+spread = 60.0
+initial_velocity_min = 80.0
+initial_velocity_max = 170.0
+gravity = Vector3(0, 900, 0)
+damping_min = 20.0
+damping_max = 40.0
+scale_min = 4.0
+scale_max = 7.0
+scale_curve = SubResource("CurveTexture_dust")
+color = Color(0.78431374, 0.7019608, 0.6039216, 1)
+color_ramp = SubResource("GradientTexture1D_dhk5n")
+collision_mode = 1
+collision_friction = 0.7
+collision_bounce = 0.0
+collision_use_scale = true
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ar06b"]
 resource_local_to_scene = true
 shader = ExtResource("2_vxw10")
@@ -107,13 +141,36 @@ _data = {
 &"unstun": SubResource("Animation_s0k4c")
 }
 
-[node name="Scientist" type="CharacterBody2D" unique_id=1174776970 node_paths=PackedStringArray("Sprite", "_animPlayer", "_collisionShape")]
+[node name="Scientist" type="CharacterBody2D" unique_id=1174776970 node_paths=PackedStringArray("Sprite", "_animPlayer", "_collisionShape", "_runDust", "_burstDust")]
 collision_layer = 20
 collision_mask = 25
 script = ExtResource("1_uawpl")
 Sprite = NodePath("Sprite2D")
 _animPlayer = NodePath("AnimationPlayer")
 _collisionShape = NodePath("CollisionShape2D")
+_runDust = NodePath("RunDust")
+_burstDust = NodePath("BurstDust")
+
+[node name="RunDust" type="GPUParticles2D" parent="." unique_id=1311850427]
+z_index = -1
+position = Vector2(0, -10)
+amount = 4
+lifetime = 1.6
+fixed_fps = 0
+visibility_rect = Rect2(-1000, -600, 2000, 1200)
+process_material = SubResource("ParticleProcessMaterial_dust")
+
+[node name="BurstDust" type="GPUParticles2D" parent="." unique_id=1311850428]
+z_index = -1
+position = Vector2(0, -10)
+emitting = false
+amount = 2
+lifetime = 1.6
+one_shot = true
+explosiveness = 1.0
+fixed_fps = 0
+visibility_rect = Rect2(-1000, -600, 2000, 1200)
+process_material = SubResource("ParticleProcessMaterial_dust")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2072305348]
 material = SubResource("ShaderMaterial_ar06b")
