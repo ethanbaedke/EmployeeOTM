@@ -8,12 +8,12 @@ shader = ExtResource("2_cdpvo")
 shader_parameter/blur_amount = 0.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wyug6"]
-bg_color = Color(0.2, 0.2, 0.2, 1)
+bg_color = Color(0.41960785, 0.35686275, 0.29411766, 1)
 border_width_left = 10
 border_width_top = 10
 border_width_right = 10
 border_width_bottom = 10
-border_color = Color(0.1, 0.1, 0.1, 1)
+border_color = Color(0.16862746, 0.14901961, 0.12941177, 1)
 
 [node name="MiniGameTutorial" type="Control" unique_id=858250490 node_paths=PackedStringArray("_nameLabel", "_descriptionLabel", "_videoPlayer", "_tutorialContainer", "_colorRect")]
 layout_mode = 3

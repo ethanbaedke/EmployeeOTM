@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="4_auovm"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="5_a1wj5"]
 [ext_resource type="PackedScene" uid="uid://l5uwc7ffka73" path="res://minigames/generic_maps/map_2.tscn" id="6_auovm"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [node name="ImprovementPlan" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_auovm")
@@ -14,6 +15,8 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Avoid getting PIP'd by the boss."
+
+[node name="Background" parent="." unique_id=1612007495 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
 

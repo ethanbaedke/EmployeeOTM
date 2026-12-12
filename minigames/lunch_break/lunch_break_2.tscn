@@ -11,6 +11,7 @@
 [ext_resource type="Shader" uid="uid://c7bfxsm3751mg" path="res://entities/capture_area.tres" id="9_mvuoj"]
 [ext_resource type="Texture2D" uid="uid://ccytmt2urshca" path="res://entities/counter.PNG" id="10_wfl2g"]
 [ext_resource type="PackedScene" uid="uid://bugi3spgvf60t" path="res://entities/microwave.tscn" id="11_gdul3"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_wfl2g"]
 resource_local_to_scene = true
@@ -71,6 +72,8 @@ _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Capture microwaves to heat your lunch!"
 _tutorialVideo = ExtResource("2_3nb3e")
+
+[node name="Background" parent="." unique_id=1136339845 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
 

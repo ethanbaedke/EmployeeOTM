@@ -6,7 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="3_kot8c"]
 
 [sub_resource type="Gradient" id="Gradient_ibnd7"]
-colors = PackedColorArray(0.1, 0.1, 0.1, 1, 1, 1, 1, 1)
+colors = PackedColorArray(0.16862746, 0.14901961, 0.12941177, 1, 1, 1, 1, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_jsssl"]
 gradient = SubResource("Gradient_ibnd7")

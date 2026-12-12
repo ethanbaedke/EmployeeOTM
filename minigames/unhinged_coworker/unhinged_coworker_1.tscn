@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="5_2ysi6"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="6_64411"]
 [ext_resource type="PackedScene" uid="uid://dprimbgd8la1p" path="res://minigames/generic_maps/map_1.tscn" id="6_ave2b"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [node name="UnhingedCoworker" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_hrSpawnPoints", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_xkthf")
@@ -15,6 +16,8 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Keep your coworker from telling HR a \"funny joke\"."
+
+[node name="Background" parent="." unique_id=672223576 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
 

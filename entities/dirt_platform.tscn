@@ -8,6 +8,7 @@ size = Vector2(367, 64)
 [node name="DirtPlatform" type="StaticBody2D" unique_id=680107740]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=561536589]
+modulate = Color(0.41960785, 0.35686275, 0.29411766, 1)
 scale = Vector2(0.435, 0.6)
 texture = ExtResource("1_odc3n")
 

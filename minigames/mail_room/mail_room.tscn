@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="6_4j47b"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="7_h2pvg"]
 [ext_resource type="Texture2D" uid="uid://b8xy2jtkjgtpq" path="res://entities/platform.PNG" id="7_io768"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [sub_resource type="Gradient" id="Gradient_s7n27"]
 
@@ -65,6 +66,8 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Drop packages in their matching hoppers."
+
+[node name="Background" parent="." unique_id=1179854222 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
 

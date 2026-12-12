@@ -5,29 +5,31 @@
 [ext_resource type="PackedScene" uid="uid://crtjetvxkwxpi" path="res://ui/color_selector.tscn" id="2_2wvic"]
 [ext_resource type="PackedScene" uid="uid://j3xevbmsvxst" path="res://ui/sprite_selector.tscn" id="3_tftiq"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_tftiq"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="6_x4164"]
 
 [sub_resource type="Gradient" id="Gradient_xrgmn"]
-colors = PackedColorArray(0.15, 0.15, 0.15, 1, 0.15, 0.15, 0.15, 1)
+colors = PackedColorArray(0.06666667, 0.09411765, 0.15294118, 1, 0.06666667, 0.09411765, 0.15294118, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_5ll6n"]
 gradient = SubResource("Gradient_xrgmn")
 
 [sub_resource type="Gradient" id="Gradient_2wvic"]
-colors = PackedColorArray(0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3, 1)
+colors = PackedColorArray(0.06666667, 0.09411765, 0.15294118, 1, 0.3, 0.3, 0.3, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_4o8jc"]
 gradient = SubResource("Gradient_2wvic")
 width = 1
 
 [sub_resource type="Gradient" id="Gradient_tftiq"]
-colors = PackedColorArray(0.6, 0.6, 0.6, 1, 0.75, 0.75, 0.75, 1)
+colors = PackedColorArray(0.68235296, 0.7176471, 0.7764706, 1, 0.68235296, 0.7176471, 0.7764706, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_7ym4h"]
 gradient = SubResource("Gradient_tftiq")
 width = 1
 
 [sub_resource type="Gradient" id="Gradient_1gg6n"]
-colors = PackedColorArray(0.45, 0.45, 0.45, 1, 0.45, 0.45, 0.45, 1)
+offsets = PackedFloat32Array(0, 0.6426426, 1)
+colors = PackedColorArray(0.29411766, 0.33333334, 0.3882353, 1, 0.29411766, 0.33333334, 0.3882353, 1, 0.29411766, 0.33333334, 0.3882353, 1)
 
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_1l4d5"]
 gradient = SubResource("Gradient_1gg6n")
@@ -671,3 +673,5 @@ rotation = 1.5707964
 [node name="DirtPlatform3" parent="." unique_id=2010057752 instance=ExtResource("1_ll2xe")]
 position = Vector2(1469, -39)
 rotation = 1.5707964
+
+[node name="MiniGameBackground" parent="." unique_id=1873520461 instance=ExtResource("6_x4164")]

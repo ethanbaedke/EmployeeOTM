@@ -4,6 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="1_hrqre"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="2_cmwk0"]
 [ext_resource type="PackedScene" uid="uid://cqn5fb4oh63yh" path="res://entities/disappearing_platform.tscn" id="2_ogw5g"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hr5kn"]
 size = Vector2(2880, 128)
@@ -13,6 +14,8 @@ script = ExtResource("1_hr5kn")
 _spawnPoints = [NodePath("SpawnPoints/Node2D"), NodePath("SpawnPoints/Node2D2"), NodePath("SpawnPoints/Node2D3"), NodePath("SpawnPoints/Node2D4"), NodePath("SpawnPoints/Node2D5")]
 _deathArea = NodePath("DeathArea")
 _centerScreenCountdown = NodePath("CanvasLayer/CenterScreenCountdown")
+
+[node name="Background" parent="." unique_id=1512366061 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1875877197]
 

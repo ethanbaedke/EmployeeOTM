@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://dprimbgd8la1p" path="res://minigames/generic_maps/map_1.tscn" id="8_2af3h"]
 [ext_resource type="PackedScene" uid="uid://daas8h06bepum" path="res://entities/coffee_recipient.tscn" id="8_dgxen"]
 [ext_resource type="Texture2D" uid="uid://ccytmt2urshca" path="res://entities/counter.PNG" id="9_ic7lx"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [node name="CoffeeRun" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_coffeePots", "_coffeeRecipients", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_26183")
@@ -19,6 +20,8 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Grab brewed coffee and deliver it to management."
+
+[node name="Background" parent="." unique_id=807246176 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
 

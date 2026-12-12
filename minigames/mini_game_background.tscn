@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://dmgbgc7k2xq4r"]
+
+[node name="MiniGameBackground" type="CanvasLayer" unique_id=1873520461]
+layer = -1
+
+[node name="BackgroundColor" type="ColorRect" parent="." unique_id=1204937718]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.78431374, 0.7019608, 0.6039216, 1)

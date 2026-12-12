@@ -47,6 +47,7 @@ _employeeStands = [NodePath("P1Stand"), NodePath("P2Stand"), NodePath("P3Stand")
 _employeeTextures = [NodePath("P1"), NodePath("P2"), NodePath("P3"), NodePath("P4")]
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1974749359]
+modulate = Color(0.98039216, 0.9529412, 0.90588236, 1)
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

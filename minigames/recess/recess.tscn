@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="7_2vlo4"]
 [ext_resource type="PackedScene" uid="uid://km4o30h8u3rt" path="res://ui/center_screen_countdown.tscn" id="7_rg5mq"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="8_bur53"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 
 [node name="Recess" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_ballSpawnPoint", "_textArea", "_scoreParent", "_leftScoreLabel", "_rightScoreLabel", "_messageLabel", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 script = ExtResource("1_4h88e")
@@ -21,6 +22,8 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Hit the ball over the net. Don't let it touch the ground."
+
+[node name="Background" parent="." unique_id=144213981 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=743391810]
 
