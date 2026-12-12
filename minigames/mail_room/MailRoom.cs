@@ -3,6 +3,12 @@ using Godot.Collections;
 
 public partial class MailRoom : MiniGame, INameProvider
 {
+    // Comic popup over a hopper when a package lands in it: a green check for the right hopper, a red X for the wrong one.
+    private const float RESULT_POPUP_SIZE = 0.6f;
+    private const float RESULT_POPUP_OFFSET_Y = -40.0f;
+    private const float RESULT_POPUP_HOLD_BEATS = 1.0f;
+    private static readonly Color RESULT_POPUP_BURST_COLOR = new Color("ffd61f");
+
     [Export]
     private Array<Node2D> _leftPackageSpawnPositions;
     [Export]
@@ -32,8 +38,10 @@ public partial class MailRoom : MiniGame, INameProvider
     private PackedScene _bluePackageScene = GD.Load<PackedScene>("res://entities/blue_package.tscn");
     private Array<RigidBody2D> _redPackages = new Array<RigidBody2D>();
     private Array<RigidBody2D> _bluePackages = new Array<RigidBody2D>();
-    private PackedScene _greenCheckScene = GD.Load<PackedScene>("res://entities/green_check.tscn");
-    private PackedScene _redXScene = GD.Load<PackedScene>("res://entities/red_x.tscn");
+    private Texture2D _greenCheckTexture = GD.Load<Texture2D>("res://entities/green_check.svg");
+    private Texture2D _redXTexture = GD.Load<Texture2D>("res://entities/red_x.svg");
+    // Each hopper's current result popup, keyed by its indicator position, so a new one can replace it.
+    private System.Collections.Generic.Dictionary<Node2D, ComicPopup> _resultPopups = new System.Collections.Generic.Dictionary<Node2D, ComicPopup>();
     private int _beatsPerPackageDrop = 4;
     private int _beatsUntilNextPackageDrop = 0;
     private Scientist[] _leftTeam;
@@ -59,18 +67,56 @@ public partial class MailRoom : MiniGame, INameProvider
         package.GlobalPosition = spawnPos;
     }
 
+    // Drops one package on each side.
+    private void DropPackages()
+    {
+        DropPackage(_leftPackageSpawnPositions);
+        DropPackage(_rightPackageSpawnPositions);
+    }
+
+    public override async System.Threading.Tasks.Task StartMiniGame()
+    {
+        await base.StartMiniGame();
+
+        // Attract mode has no music, so the beats that drop packages never come. Drop them on a timer
+        // instead, at the starting drop rate: right away, then every few beats.
+        if (_attractMode)
+        {
+            DropPackages();
+            Timer attractDropTimer = new Timer();
+            attractDropTimer.WaitTime = OtmAudioManager.Instance.GetBeatTime() * (_beatsPerPackageDrop + 1);
+            attractDropTimer.Timeout += DropPackages;
+            AddChild(attractDropTimer);
+            attractDropTimer.Start();
+        }
+    }
+
     private void SpawnGreenCheck(Node2D positionNode)
     {
-        SuccessIndicator greenCheck = _greenCheckScene.Instantiate<SuccessIndicator>();
-        this.AddChild(greenCheck);
-        greenCheck.GlobalPosition = positionNode.GlobalPosition;
+        ShowResultPopup(positionNode, _greenCheckTexture);
     }
 
     private void SpawnRedX(Node2D positionNode)
     {
-        SuccessIndicator redX = _redXScene.Instantiate<SuccessIndicator>();
-        this.AddChild(redX);
-        redX.GlobalPosition = positionNode.GlobalPosition;
+        ShowResultPopup(positionNode, _redXTexture);
+    }
+
+    // Slams a comic-book popup with the check or X down over the hopper, then pops it away.
+    private void ShowResultPopup(Node2D positionNode, Texture2D icon)
+    {
+        // Packages can land in the same hopper back to back, so replace the last popup rather than stacking them.
+        if (_resultPopups.TryGetValue(positionNode, out ComicPopup previousPopup) && IsInstanceValid(previousPopup))
+        {
+            previousPopup.QueueFree();
+        }
+
+        _resultPopups[positionNode] = ComicPopup.Show(
+            this,
+            positionNode.GlobalPosition + new Vector2(0.0f, RESULT_POPUP_OFFSET_Y),
+            icon,
+            RESULT_POPUP_BURST_COLOR,
+            RESULT_POPUP_SIZE,
+            OtmAudioManager.Instance.GetBeatTime() * RESULT_POPUP_HOLD_BEATS);
     }
 
     public static string OTMGetName()
@@ -96,8 +142,7 @@ public partial class MailRoom : MiniGame, INameProvider
             else
             {
                 _beatsUntilNextPackageDrop = _beatsPerPackageDrop;
-                DropPackage(_leftPackageSpawnPositions);
-                DropPackage(_rightPackageSpawnPositions);
+                DropPackages();
             }
         }
         if (data.Type == FMOD.Studio.EVENT_CALLBACK_TYPE.TIMELINE_MARKER)

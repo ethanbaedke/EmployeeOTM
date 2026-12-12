@@ -2,7 +2,7 @@ using Godot;
 using System;
 
 /// <summary>
-/// A comic-book action popup: bold outlined text on a starburst that slams down onto the screen,
+/// A comic-book action popup: bold outlined text (or an icon) on a starburst that slams down onto the screen,
 /// squashes on impact, holds, then pops away and frees itself. Runs in real time, so slow motion
 /// doesn't drag it out.
 /// </summary>
@@ -14,6 +14,10 @@ public partial class ComicPopup : Node2D
     // Text and starburst, at a size of 1.
     private const int FONT_SIZE = 72;
     private const int OUTLINE_SIZE = 20;
+    // Icon (in place of text): its longest side, and its outline's thickness and smoothness.
+    private const float ICON_SIZE = 150.0f;
+    private const float ICON_OUTLINE_SIZE = 10.0f;
+    private const int ICON_OUTLINE_STEPS = 16;
     private const int BURST_SPIKE_COUNT = 12;
     private const float BURST_OUTER_RADIUS = 200.0f;
     private const float BURST_INNER_RADIUS = 140.0f;
@@ -39,17 +43,32 @@ public partial class ComicPopup : Node2D
     /// </summary>
     public static ComicPopup Show(Node parent, Vector2 globalPosition, string text, Color burstColor, float size, float holdDuration, Action onImpact = null)
     {
+        return Show(parent, globalPosition, CreateLabel(text), burstColor, size, holdDuration, onImpact);
+    }
+
+    /// <summary>
+    /// Same as the text version, but shows an icon (such as a check mark) with a bold black outline
+    /// in place of the text.
+    /// </summary>
+    public static ComicPopup Show(Node parent, Vector2 globalPosition, Texture2D icon, Color burstColor, float size, float holdDuration, Action onImpact = null)
+    {
+        return Show(parent, globalPosition, CreateIcon(icon), burstColor, size, holdDuration, onImpact);
+    }
+
+    private static ComicPopup Show(Node parent, Vector2 globalPosition, Node centrePiece, Color burstColor, float size, float holdDuration, Action onImpact)
+    {
         ComicPopup popup = new ComicPopup();
         parent.AddChild(popup);
         popup.GlobalPosition = globalPosition;
-        popup.Build(text, burstColor, size);
+        popup.Build(centrePiece, burstColor, size);
         popup.Play(holdDuration, onImpact);
         return popup;
     }
 
     private Node2D _burst;
 
-    private void Build(string text, Color burstColor, float size)
+    // Centre piece is the text or icon shown on the burst, centred on the origin.
+    private void Build(Node centrePiece, Color burstColor, float size)
     {
         ZIndex = Z_INDEX;
 
@@ -61,6 +80,17 @@ public partial class ComicPopup : Node2D
         _burst = CreateBurst(burstColor);
         content.AddChild(_burst);
 
+        content.AddChild(centrePiece);
+        if (centrePiece is Label label)
+        {
+            // Centre the label on the popup. Its size is only known once it's in the tree.
+            label.ResetSize();
+            label.Position = -label.Size / 2.0f;
+        }
+    }
+
+    private static Label CreateLabel(string text)
+    {
         Label label = new Label();
         label.Text = text;
         label.HorizontalAlignment = HorizontalAlignment.Center;
@@ -69,10 +99,34 @@ public partial class ComicPopup : Node2D
         label.AddThemeColorOverride("font_color", Colors.White);
         label.AddThemeColorOverride("font_outline_color", Colors.Black);
         label.AddThemeConstantOverride("outline_size", OUTLINE_SIZE);
-        content.AddChild(label);
-        // Centre the label on the popup.
-        label.ResetSize();
-        label.Position = -label.Size / 2.0f;
+        return label;
+    }
+
+    // Builds the icon, scaled to ICON_SIZE, over a black silhouette of itself pushed out in every
+    // direction to give it a bold outline like the text's.
+    private static Node2D CreateIcon(Texture2D texture)
+    {
+        Node2D icon = new Node2D();
+        float iconScale = ICON_SIZE / Mathf.Max(texture.GetWidth(), texture.GetHeight());
+
+        for (int i = 0; i < ICON_OUTLINE_STEPS; i++)
+        {
+            float angle = Mathf.Tau * i / ICON_OUTLINE_STEPS;
+            Sprite2D outline = new Sprite2D();
+            outline.Texture = texture;
+            outline.Scale = Vector2.One * iconScale;
+            outline.Position = Vector2.FromAngle(angle) * ICON_OUTLINE_SIZE;
+            // Multiplying by black leaves a flat black silhouette.
+            outline.SelfModulate = Colors.Black;
+            icon.AddChild(outline);
+        }
+
+        Sprite2D fill = new Sprite2D();
+        fill.Texture = texture;
+        fill.Scale = Vector2.One * iconScale;
+        icon.AddChild(fill);
+
+        return icon;
     }
 
     private void Play(float holdDuration, Action onImpact)
