@@ -7,8 +7,12 @@ public partial class CompanySwag : MiniGame, INameProvider
     [Export]
     private SwagCannon _swagCannon;
 
+    // A scientist can hold a shirt and a hat.
+    private const int MAX_SWAG_ITEMS = 2;
+
     private PackedScene _swagHatScene = GD.Load<PackedScene>("res://entities/swag_hat.tscn");
     private PackedScene _swagShirtScene = GD.Load<PackedScene>("res://entities/swag_shirt.tscn");
+    private PackedScene _presentExplosionScene = GD.Load<PackedScene>("res://entities/present_explosion.tscn");
     private Scientist _cannonEmployee = null;
     private Scientist[] _runningEmployees = new Scientist[3];
 
@@ -124,12 +128,23 @@ public partial class CompanySwag : MiniGame, INameProvider
         {
             HeldItem swagShirt = _swagShirtScene.Instantiate<HeldItem>();
             scientist.AddChild(swagShirt);
+            SpawnPresentExplosion(scientist);
         }
         else if (numSwagItems == 1)
         {
             HeldItem swagHat = _swagHatScene.Instantiate<HeldItem>();
             scientist.AddChild(swagHat);
+            SpawnPresentExplosion(scientist);
         }
+    }
+
+    // Confetti burst on a scientist who just received a swag item. Removes itself once the confetti has settled.
+    private void SpawnPresentExplosion(Scientist scientist)
+    {
+        Node2D explosion = _presentExplosionScene.Instantiate<Node2D>();
+        AddChild(explosion);
+        explosion.GlobalPosition = scientist.Sprite.GlobalPosition;
+        explosion.GetNode<CpuParticles2D>("Confetti").Finished += explosion.QueueFree;
     }
 
     public override void _Ready()
@@ -141,6 +156,8 @@ public partial class CompanySwag : MiniGame, INameProvider
         _swagCannon.SwagBoxFired += (SwagBox swagBox) =>
         {
             swagBox.EmployeeHit += OnSwagBoxEmployeeHit;
+            // Boxes pass through scientists who already have every swag item.
+            swagBox.CanHitScientist = (Scientist scientist) => GetNumSwagItems(scientist) < MAX_SWAG_ITEMS;
         };
     }
 }
