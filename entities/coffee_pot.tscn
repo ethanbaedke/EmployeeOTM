@@ -13,11 +13,45 @@ colors = PackedColorArray(0.1, 0.1, 0.1, 1, 1, 1, 1, 1)
 gradient = SubResource("Gradient_fojb1")
 width = 1
 
-[node name="CoffeePot" type="Area2D" unique_id=1259655962 node_paths=PackedStringArray("_coffeeSprite", "_collisionShape")]
+[sub_resource type="Gradient" id="Gradient_steam_circle"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.97)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_steam_circle"]
+gradient = SubResource("Gradient_steam_circle")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Curve" id="Curve_steam"]
+_data = [Vector2(0, 0.5), 0.0, 0.5, 0, 1, Vector2(1, 1), 0.5, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_steam"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_warm_light"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_warm_light"]
+gradient = SubResource("Gradient_warm_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="CoffeePot" type="Area2D" unique_id=1259655962 node_paths=PackedStringArray("_coffeeSprite", "_collisionShape", "_steam", "_warmLight")]
 collision_mask = 49
 script = ExtResource("1_nme50")
 _coffeeSprite = NodePath("Sprite2D/Coffee")
 _collisionShape = NodePath("CollisionShape2D")
+_steam = NodePath("Steam")
+_warmLight = NodePath("WarmLight")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=120138324]
 position = Vector2(0, 32)
@@ -33,3 +67,28 @@ texture = ExtResource("3_d51nw")
 position = Vector2(37.500027, 156.25)
 scale = Vector2(650.00006, 262.5)
 texture = SubResource("GradientTexture1D_jsssl")
+
+[node name="Steam" type="CPUParticles2D" parent="." unique_id=1694370215]
+z_index = 1
+position = Vector2(0, -32)
+emitting = false
+texture = SubResource("GradientTexture2D_steam_circle")
+amount = 24
+lifetime = 1.6
+emission_shape = 3
+emission_rect_extents = Vector2(6, 1)
+direction = Vector2(0, -1)
+spread = 15.0
+gravity = Vector2(0, -20)
+initial_velocity_min = 20.0
+initial_velocity_max = 35.0
+scale_amount_min = 0.35
+scale_amount_max = 0.5
+scale_amount_curve = SubResource("Curve_steam")
+color = Color(0.3, 0.3, 0.32, 0.75)
+color_ramp = SubResource("Gradient_steam")
+
+[node name="WarmLight" type="PointLight2D" parent="." unique_id=1531964022]
+color = Color(1, 0.6, 0.25, 1)
+energy = 0.0
+texture = SubResource("GradientTexture2D_warm_light")

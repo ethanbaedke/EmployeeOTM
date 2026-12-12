@@ -7,6 +7,12 @@ public partial class CoffeePot : Area2D
     private Sprite2D _coffeeSprite;
     [Export]
     private CollisionShape2D _collisionShape;
+    // Rises from the pot while its coffee is ready to pick up.
+    [Export]
+    private CpuParticles2D _steam;
+    // Warm glow around the pot. Brightens from 0 to 1 as the coffee fills.
+    [Export]
+    private PointLight2D _warmLight;
 
     private const float COFFEE_FILL_RATE = 0.25f;
 
@@ -23,7 +29,9 @@ public partial class CoffeePot : Area2D
     private void GiveCoffeeToScientist(Scientist scientist)
     {
         _coffeeReady = false;
+        _steam.Emitting = false;
         _fillPercentage = 0.0f;
+        SetCoffeeFillPercentage(_fillPercentage);
         HeldItem coffeeCup = _coffeeCupScene.Instantiate<HeldItem>();
         scientist.AddChild(coffeeCup);
     }
@@ -31,12 +39,14 @@ public partial class CoffeePot : Area2D
     private void SetCoffeeReady()
     {
         _coffeeReady = true;
+        _steam.Emitting = true;
     }
 
     private void SetCoffeeFillPercentage(float percent)
     {
         _coffeeSprite.Scale = new Vector2(650.0f, (float)Mathf.Lerp(0.0f, 487.5f, percent));
         _coffeeSprite.Position = new Vector2(37.5f, (float)Mathf.Lerp(287.5f, 43.75f, percent));
+        _warmLight.Energy = percent;
     }
 
     private void OnBodyEntered(Node2D body)

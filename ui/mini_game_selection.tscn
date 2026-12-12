@@ -4,10 +4,6 @@
 [ext_resource type="Theme" uid="uid://b7dmkta068ob5" path="res://ui/shift_schedule.tres" id="1_tbeyl"]
 [ext_resource type="Script" uid="uid://bu4pxp0psagn5" path="res://ui/MiniGameSelection.cs" id="2_kg6bc"]
 [ext_resource type="PackedScene" uid="uid://c602q0q8qjsfn" path="res://minigames/coffee_run/coffee_run_1.tscn" id="3_ibsyw"]
-[ext_resource type="PackedScene" uid="uid://nom1d8ddeyar" path="res://minigames/coffee_run/coffee_run_2.tscn" id="3_kg6bc"]
-[ext_resource type="PackedScene" uid="uid://bvqw7lc1tcsrt" path="res://minigames/friday_layoffs/friday_layoffs_1.tscn" id="5_54hqs"]
-[ext_resource type="PackedScene" uid="uid://b7bvesmd6fsng" path="res://minigames/company_swag/company_swag.tscn" id="5_gxlan"]
-[ext_resource type="PackedScene" uid="uid://cj0lie1pv8ut2" path="res://minigames/friday_layoffs/friday_layoffs_2.tscn" id="6_7skip"]
 
 [sub_resource type="Curve" id="Curve_kg6bc"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.8, 0.3), 1.1577299, 1.1577299, 0, 0, Vector2(1, 1), 6.3275824, 0.0, 0, 0]
@@ -24,8 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_tbeyl")
 script = ExtResource("2_kg6bc")
-_ffaMiniGameScenes = Array[Array]([[ExtResource("3_ibsyw"), ExtResource("3_kg6bc")], [ExtResource("5_54hqs"), ExtResource("6_7skip")]])
-_3v1MiniGameScenes = Array[Array]([[ExtResource("5_gxlan")]])
+_ffaMiniGameScenes = Array[Array]([[ExtResource("3_ibsyw")]])
 _miniGameContainer = NodePath("MiniGames")
 _selectionHoldTime = SubResource("Curve_kg6bc")
 

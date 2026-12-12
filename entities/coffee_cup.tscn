@@ -3,11 +3,51 @@
 [ext_resource type="Script" uid="uid://bq7s2ivv46nwv" path="res://entities/HeldItem.cs" id="1_beac7"]
 [ext_resource type="Texture2D" uid="uid://dj2uq23pfihul" path="res://entities/coffee_cup.png" id="2_q0u7h"]
 
+[sub_resource type="Curve" id="Curve_steam"]
+_data = [Vector2(0, 0.5), 0.0, 0.5, 0, 1, Vector2(1, 1), 0.5, 0.0, 1, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_steam"]
+offsets = PackedFloat32Array(0, 0.2, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_steam_circle"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.97)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_steam_circle"]
+gradient = SubResource("Gradient_steam_circle")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
 [node name="CoffeeCup" type="Node2D" unique_id=27744426 node_paths=PackedStringArray("_spriteParent")]
 script = ExtResource("1_beac7")
 _spriteParent = NodePath("Sprite2D")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=649320182]
-position = Vector2(0, -120)
-scale = Vector2(0.025, 0.025)
+position = Vector2(-20.999998, -37.00001)
+scale = Vector2(0.04, 0.04)
 texture = ExtResource("2_q0u7h")
+
+[node name="Steam" type="CPUParticles2D" parent="." unique_id=1694370216]
+z_index = 1
+position = Vector2(-31, -64)
+texture = SubResource("GradientTexture2D_steam_circle")
+amount = 10
+lifetime = 1.4
+emission_shape = 3
+emission_rect_extents = Vector2(1, 1)
+direction = Vector2(0, -1)
+spread = 15.0
+gravity = Vector2(0, -20)
+initial_velocity_min = 25.0
+initial_velocity_max = 45.0
+scale_amount_min = 0.15
+scale_amount_max = 0.25
+scale_amount_curve = SubResource("Curve_steam")
+color = Color(1, 1, 1, 0.5)
+color_ramp = SubResource("Gradient_steam")
