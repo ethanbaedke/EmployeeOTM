@@ -4,6 +4,9 @@ using System.Reflection.Metadata;
 
 public partial class ImprovementPlan : MiniGame, INameProvider
 {
+    // Where swear words fly from, relative to the scientist's feet (just above their head).
+    private const float SWEAR_EFFECT_OFFSET_Y = -110.0f;
+
     private PackedScene _pipCageScene = GD.Load<PackedScene>("res://entities/pip_cage.tscn");
     private Scientist _bossEmployee;
     private Scientist[] _nonBossEmployees = new Scientist[3];
@@ -65,11 +68,24 @@ public partial class ImprovementPlan : MiniGame, INameProvider
         HeldItem pipCage = _pipCageScene.Instantiate<HeldItem>();
         scientist.AddChild(pipCage);
         scientist.SetIgnoreInput(true);
+
+        // The caged scientist swears until they're freed.
+        SwearEffect swearEffect = new SwearEffect();
+        swearEffect.Position = new Vector2(0.0f, SWEAR_EFFECT_OFFSET_Y);
+        scientist.AddChild(swearEffect);
         return true;
     }
 
     private bool TryUnpipEmployee(Scientist scientist)
     {
+        foreach (Node child in scientist.GetChildren())
+        {
+            if (child is SwearEffect swearEffect)
+            {
+                swearEffect.Stop();
+            }
+        }
+
         foreach (Node child in scientist.GetChildren())
         {
             if (child is HeldItem heldItem)
