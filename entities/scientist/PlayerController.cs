@@ -32,10 +32,10 @@ public partial class PlayerController : ScientistController
 			scientist.SetMovementDirection(moveDir);
 		}
 
-        if (actionStates.ContainsKey(Settings.InputAction.JUMP) && actionStates[Settings.InputAction.JUMP])
-        {
-            scientist.Jump(false, delta);
-        }
+		if (actionStates.ContainsKey(Settings.InputAction.JUMP) && actionStates[Settings.InputAction.JUMP])
+		{
+			scientist.Jump(false, delta);
+		}
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -68,18 +68,18 @@ public partial class PlayerController : ScientistController
 			action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);
 			if (action == Settings.InputAction.MOVE_AXIS)
 			{
-                if (Mathf.Abs(motionEvent.AxisValue) < 0.1f)
-                {
-                    scientist.SetMovementDirection(0.0f);
-                    GetViewport().SetInputAsHandled();
-                    return;
-                }
-                else
-                {
-                    scientist.SetMovementDirection(motionEvent.AxisValue);
-                    GetViewport().SetInputAsHandled();
-                    return;
-                }
+				if (Mathf.Abs(motionEvent.AxisValue) < 0.1f)
+				{
+					scientist.SetMovementDirection(0.0f);
+					GetViewport().SetInputAsHandled();
+					return;
+				}
+				else
+				{
+					scientist.SetMovementDirection(motionEvent.AxisValue);
+					GetViewport().SetInputAsHandled();
+					return;
+				}
 			}
 		}
 

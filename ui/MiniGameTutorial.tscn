@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cl7gjp33rmyj6" path="res://ui/MiniGameTutorial.cs" id="1_rpkuw"]
 [ext_resource type="Shader" uid="uid://m8dcmu1l1row" path="res://effects/blur.gdshader" id="2_cdpvo"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_0t0gy"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_cdpvo"]
 shader = ExtResource("2_cdpvo")
@@ -65,6 +66,7 @@ size_flags_horizontal = 3
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("3_0t0gy")
 theme_override_font_sizes/font_size = 48
 text = "Mini-Game Title"
 horizontal_alignment = 1
@@ -74,6 +76,7 @@ vertical_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("3_0t0gy")
 theme_override_font_sizes/font_size = 32
 text = "Mini-Game Description"
 horizontal_alignment = 1

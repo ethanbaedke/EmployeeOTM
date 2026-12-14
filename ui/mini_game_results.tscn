@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bkx3lngsb5b6v" path="res://ui/mini_game_results.svg" id="3_buuwg"]
 [ext_resource type="Shader" uid="uid://bfxw6w7c7s14p" path="res://effects/sprite_painter.gdshader" id="4_b6o73"]
 [ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="5_74qvt"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="6_csmvm"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vr0p4"]
 shader = ExtResource("4_b6o73")
@@ -128,6 +129,7 @@ expand_mode = 5
 layout_mode = 0
 offset_right = 1920.0
 offset_bottom = 154.0
+theme_override_fonts/font = ExtResource("6_csmvm")
 text = "PERFORMANCE REPORT"
 horizontal_alignment = 1
 vertical_alignment = 1

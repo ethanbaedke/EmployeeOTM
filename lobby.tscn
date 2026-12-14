@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://d3am4nm60aoe2" path="res://Lobby.cs" id="1_2wvic"]
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="1_ll2xe"]
 [ext_resource type="PackedScene" uid="uid://crtjetvxkwxpi" path="res://ui/color_selector.tscn" id="2_2wvic"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="2_8ldoj"]
 [ext_resource type="PackedScene" uid="uid://j3xevbmsvxst" path="res://ui/sprite_selector.tscn" id="3_tftiq"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_tftiq"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="6_x4164"]
@@ -560,6 +561,7 @@ offset_left = -98.0
 offset_top = -192.0
 offset_right = 98.0
 offset_bottom = -128.0
+theme_override_fonts/font = ExtResource("2_8ldoj")
 theme_override_font_sizes/font_size = 32
 text = "COLORS"
 horizontal_alignment = 1
@@ -607,6 +609,7 @@ offset_left = -98.0
 offset_top = -192.0
 offset_right = 98.0
 offset_bottom = -128.0
+theme_override_fonts/font = ExtResource("2_8ldoj")
 theme_override_font_sizes/font_size = 32
 text = "SKINS"
 horizontal_alignment = 1

@@ -141,15 +141,13 @@ _data = {
 &"unstun": SubResource("Animation_s0k4c")
 }
 
-[node name="Scientist" type="CharacterBody2D" unique_id=1174776970 node_paths=PackedStringArray("Sprite", "_animPlayer", "_collisionShape", "_runDust", "_burstDust")]
+[node name="Scientist" type="CharacterBody2D" unique_id=1174776970 node_paths=PackedStringArray("Sprite", "_animPlayer", "_collisionShape")]
 collision_layer = 20
 collision_mask = 25
 script = ExtResource("1_uawpl")
 Sprite = NodePath("Sprite2D")
 _animPlayer = NodePath("AnimationPlayer")
 _collisionShape = NodePath("CollisionShape2D")
-_runDust = NodePath("RunDust")
-_burstDust = NodePath("BurstDust")
 
 [node name="RunDust" type="GPUParticles2D" parent="." unique_id=1311850427]
 z_index = -1

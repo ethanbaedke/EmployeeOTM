@@ -8,6 +8,7 @@
 [ext_resource type="Resource" uid="uid://n2ajsaqbn4pk" path="res://modifiers/health_benefits.tres" id="6_cfenc"]
 [ext_resource type="Shader" uid="uid://bfxw6w7c7s14p" path="res://effects/sprite_painter.gdshader" id="7_cfenc"]
 [ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="8_cfenc"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="9_kfrgx"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jsssl"]
 bg_color = Color(0.2, 0.2, 0.2, 1)
@@ -415,6 +416,7 @@ offset_top = 88.75
 offset_right = 553.0
 offset_bottom = 242.74948
 grow_horizontal = 2
+theme_override_fonts/font = ExtResource("9_kfrgx")
 theme_override_font_sizes/font_size = 64
 text = "Company Initiative"
 horizontal_alignment = 1
@@ -438,6 +440,7 @@ theme_override_constants/margin_bottom = 16
 [node name="Label" type="Label" parent="PanelContainer/Control/LeftOption/MarginContainer" unique_id=762057428]
 layout_mode = 2
 size_flags_vertical = 1
+theme_override_fonts/font = ExtResource("9_kfrgx")
 theme_override_font_sizes/font_size = 32
 text = "Left Option"
 horizontal_alignment = 1
@@ -462,6 +465,7 @@ theme_override_constants/margin_bottom = 16
 [node name="Label" type="Label" parent="PanelContainer/Control/RightOption/MarginContainer" unique_id=820314511]
 layout_mode = 2
 size_flags_vertical = 1
+theme_override_fonts/font = ExtResource("9_kfrgx")
 theme_override_font_sizes/font_size = 32
 text = "Right Option"
 horizontal_alignment = 1
@@ -474,6 +478,7 @@ layout_mode = 0
 offset_top = 259.75
 offset_right = 1420.0
 offset_bottom = 587.7512
+theme_override_fonts/font = ExtResource("9_kfrgx")
 theme_override_font_sizes/font_size = 32
 text = "Description"
 horizontal_alignment = 1

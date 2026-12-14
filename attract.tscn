@@ -1,8 +1,9 @@
 [gd_scene format=3 uid="uid://c7snkvdnrpo7"]
 
 [ext_resource type="Script" uid="uid://c4oolxygyfuq6" path="res://Attract.cs" id="1_v57uq"]
-[ext_resource type="Script" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
+[ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
 [ext_resource type="Shader" uid="uid://m8dcmu1l1row" path="res://effects/blur.gdshader" id="3_blur"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_r2ccm"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("3_blur")
@@ -17,14 +18,14 @@ _footageView = NodePath("FootageLayer/FootageView")
 _footageFade = NodePath("FootageLayer/FootageFade")
 _footageViewport = NodePath("FootageViewport")
 
-[node name="FootageViewport" type="SubViewport" parent="."]
+[node name="FootageViewport" type="SubViewport" parent="." unique_id=1546655778]
 size = Vector2i(1920, 1080)
 render_target_update_mode = 4
 
-[node name="FootageLayer" type="CanvasLayer" parent="."]
+[node name="FootageLayer" type="CanvasLayer" parent="." unique_id=755736813]
 layer = -3
 
-[node name="FootageView" type="TextureRect" parent="FootageLayer"]
+[node name="FootageView" type="TextureRect" parent="FootageLayer" unique_id=1273896882]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -33,7 +34,7 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 
-[node name="FootageFade" type="ColorRect" parent="FootageLayer"]
+[node name="FootageFade" type="ColorRect" parent="FootageLayer" unique_id=433406701]
 modulate = Color(1, 1, 1, 0)
 anchors_preset = 15
 anchor_right = 1.0
@@ -43,7 +44,7 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="FootageBlur" type="ColorRect" parent="FootageLayer"]
+[node name="FootageBlur" type="ColorRect" parent="FootageLayer" unique_id=797082708]
 material = SubResource("ShaderMaterial_blur")
 anchors_preset = 15
 anchor_right = 1.0
@@ -52,10 +53,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="MenuLayer" type="CanvasLayer" parent="."]
+[node name="MenuLayer" type="CanvasLayer" parent="." unique_id=518363045]
 layer = -1
 
-[node name="Menu" type="Control" parent="MenuLayer"]
+[node name="Menu" type="Control" parent="MenuLayer" unique_id=410824991]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -64,7 +65,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Options" type="HBoxContainer" parent="MenuLayer/Menu"]
+[node name="Options" type="HBoxContainer" parent="MenuLayer/Menu" unique_id=946209509]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -78,44 +79,48 @@ mouse_filter = 2
 theme_override_constants/separation = 140
 alignment = 1
 
-[node name="SingleGame" type="Label" parent="MenuLayer/Menu/Options"]
+[node name="SingleGame" type="Label" parent="MenuLayer/Menu/Options" unique_id=1930571779]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Single Game"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Tournament" type="Label" parent="MenuLayer/Menu/Options"]
+[node name="Tournament" type="Label" parent="MenuLayer/Menu/Options" unique_id=2051930181]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Tournament"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Settings" type="Label" parent="MenuLayer/Menu/Options"]
+[node name="Settings" type="Label" parent="MenuLayer/Menu/Options" unique_id=1856033996]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Settings"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Quit" type="Label" parent="MenuLayer/Menu/Options"]
+[node name="Quit" type="Label" parent="MenuLayer/Menu/Options" unique_id=1927931640]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Quit"
 horizontal_alignment = 1
