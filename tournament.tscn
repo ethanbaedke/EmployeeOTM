@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://cn5lbp0wdvv1"]
+
+[ext_resource type="Script" uid="uid://cnlryimjmdds" path="res://Tournament.cs" id="1_tournament"]
+[ext_resource type="PackedScene" uid="uid://biey44a5xdnd" path="res://ui/winners_bracket.tscn" id="2_winners"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="3_background"]
+[ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="4_menuopt"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="5_font"]
+
+[node name="Tournament" type="Node2D" node_paths=PackedStringArray("_winnersBracket", "_startMatchLabel")]
+script = ExtResource("1_tournament")
+_winnersBracket = NodePath("WinnersBracket")
+_startMatchLabel = NodePath("StartMatch")
+
+[node name="MiniGameBackground" parent="." instance=ExtResource("3_background")]
+
+[node name="WinnersBracket" parent="." instance=ExtResource("2_winners")]
+
+[node name="StartMatch" type="Label" parent="."]
+offset_left = 760.0
+offset_top = 890.0
+offset_right = 1160.0
+offset_bottom = 990.0
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 72
+text = "Start Match"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_menuopt")

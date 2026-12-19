@@ -145,6 +145,26 @@ public partial class OtmAudioManager : Node2D
         };
     }
 
+    // Lets the music continue from the lobby loop into the buildup used by matches.
+    public void LeaveLobbyMusic()
+    {
+        GameMusicInstance.setParameterByName("LobbyLoopEnabled", 0.0f);
+    }
+
+    // Keeps the music in the lobby loop after all, if it hasn't moved on yet.
+    public void StayInLobbyMusic()
+    {
+        GameMusicInstance.setParameterByName("LobbyLoopEnabled", 1.0f);
+    }
+
+    // Starts the music over from the lobby loop, as it was when the game launched.
+    public void RestartLobbyMusic()
+    {
+        GameMusicInstance.setParameterByName("LobbyLoopEnabled", 1.0f);
+        GameMusicInstance.setParameterByName("BuildupIndex", 0.0f);
+        GameMusicInstance.start();
+    }
+
     public float GetBeatTime()
     {
         return (120.0f / 130.0f) * 0.5f;

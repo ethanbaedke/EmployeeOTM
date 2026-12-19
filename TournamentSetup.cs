@@ -39,8 +39,9 @@ public partial class TournamentSetup : Node2D
     // Nodes can't be scaled to exactly zero without breaking their transform.
     private static readonly Vector2 HIDDEN_SCALE = new Vector2(0.00001f, 0.00001f);
 
+    // Started is false if the players chose to exit instead.
     [Signal]
-    public delegate void TournamentExitedEventHandler();
+    public delegate void SetupFinishedEventHandler(bool started);
 
     // Ordered to match SetupOption.
     [Export]
@@ -82,6 +83,12 @@ public partial class TournamentSetup : Node2D
     private Tween _lineupTween = null;
     private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
 
+    // Returns the data of everyone who has joined, in the order they joined.
+    public List<EmployeeData> GetPlayers()
+    {
+        return _players.ConvertAll(player => player.HeldEmployeeData);
+    }
+
     private void HighlightOption(SetupOption option)
     {
         _selectedOption = option;
@@ -111,7 +118,7 @@ public partial class TournamentSetup : Node2D
                 StartChoosingPlayer();
                 break;
             case SetupOption.StartTournament:
-                OTMLogger.Instance.Warn(this, "Start tournament is not implemented yet.");
+                StartTournament();
                 break;
             case SetupOption.ExitTournament:
                 ExitTournament();
@@ -119,15 +126,28 @@ public partial class TournamentSetup : Node2D
         }
     }
 
+    private void StartTournament()
+    {
+        OTMLogger.Instance.Info(this, $"Starting tournament with {_players.Count} players.");
+        _state = SetupState.Exiting;
+        EmitSignal(SignalName.SetupFinished, true);
+    }
+
     private void ExitTournament()
     {
         OTMLogger.Instance.Info(this, "Exiting tournament.");
         _state = SetupState.Exiting;
-        EmitSignal(SignalName.TournamentExited);
+        EmitSignal(SignalName.SetupFinished, false);
     }
 
     private void StartAddingPlayer()
     {
+        if (_players.Count >= TournamentData.PLAYER_COUNT)
+        {
+            OTMLogger.Instance.Info(this, "The tournament is full.");
+            return;
+        }
+
         OTMLogger.Instance.Info(this, "Adding player.");
 
         // Starts with a random sprite and color.

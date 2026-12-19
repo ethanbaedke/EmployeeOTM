@@ -7,6 +7,8 @@ public partial class EmployeeData : GodotObject
     public CompressedTexture2D EmployeeTexture;
     // Entered by the player when joining a tournament. Empty otherwise.
     public string PlayerName = "";
+    // What to call this employee in menus.
+    public string DisplayName => PlayerName.Length > 0 ? PlayerName : "AI";
     // The number of points this employee has accrued this match.
     public int TotalPoints = 0;
     // The number of points this employee should be awarded from the last mini-game.

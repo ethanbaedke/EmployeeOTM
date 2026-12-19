@@ -37,6 +37,8 @@ public partial class GameManager : Node2D
 	[Export] private Attract _attract;
 	[Export] private PackedScene _lobbyScene;
 	[Export] private PackedScene _tournamentSetupScene;
+	[Export] private PackedScene _tournamentScene;
+	[Export] private PackedScene _tournamentLobbyScene;
 
 	private async void GameLoop()
 	{
@@ -90,17 +92,87 @@ public partial class GameManager : Node2D
 		await _matchManager.BlackPanelInExternal();
 		_attract.HideAttract();
 
-		// Stay in setup until the players leave.
+		// Stay in setup until the players start the tournament or leave.
 		TournamentSetup tournamentSetup = _tournamentSetupScene.Instantiate<TournamentSetup>();
 		this.AddChild(tournamentSetup);
+		// Start listening before the black panel is gone, since input is already accepted while it's leaving.
+		SignalAwaiter setupFinished = ToSignal(tournamentSetup, TournamentSetup.SignalName.SetupFinished);
 		await _matchManager.BlackPanelOutExternal();
-		await ToSignal(tournamentSetup, TournamentSetup.SignalName.TournamentExited);
-
-		// Return to the attract screen.
+		Variant[] returnValues = await setupFinished;
+		bool started = returnValues[0].AsBool();
 		await _matchManager.BlackPanelInExternal();
 		tournamentSetup.QueueFree();
+
+		if (started)
+		{
+			// The tournament takes over the players' data from setup.
+			TournamentData tournamentData = new TournamentData(tournamentSetup.GetPlayers());
+			await PlayTournamentMatches(tournamentData);
+			tournamentData.FreePlayers();
+		}
+
+		// Return to the attract screen.
 		_attract.ShowAttract();
 		await _matchManager.BlackPanelOutExternal();
+	}
+
+	// Goes back and forth between the bracket and its matches until the players leave.
+	// The black panel must be covering the screen when this is called, and still is when it returns.
+	private async Task PlayTournamentMatches(TournamentData data)
+	{
+		bool matchPlayed = false;
+		while (true)
+		{
+			// Show the bracket.
+			Tournament tournament = _tournamentScene.Instantiate<Tournament>();
+			this.AddChild(tournament);
+			tournament.InitializeTournament(data, matchPlayed);
+			SignalAwaiter tournamentFinished = ToSignal(tournament, Tournament.SignalName.TournamentFinished);
+			await _matchManager.BlackPanelOutExternal();
+			tournament.StartShowingResults();
+			Variant[] returnValues = await tournamentFinished;
+			bool startMatch = returnValues[0].AsBool();
+			await _matchManager.BlackPanelInExternal();
+			tournament.QueueFree();
+			await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
+
+			if (startMatch == false)
+			{
+				break;
+			}
+
+			// Play the next match.
+			EmployeeData[] players = data.GetNextMatchPlayers();
+			await AssignInputDevices(players);
+			EmployeeData[] placement = await _matchManager.StartMatchLoop(players);
+			data.FinishNextMatch(placement);
+			matchPlayed = true;
+
+			// The next match starts from the lobby again.
+			OtmAudioManager.Instance.RestartLobbyMusic();
+		}
+	}
+
+	// Lets players choose who they are in a match. Everyone else is controlled by AI.
+	// There must be at least one real player in the match.
+	// The black panel must be covering the screen when this is called, and still is when it returns.
+	private async Task AssignInputDevices(EmployeeData[] players)
+	{
+		// Anyone could have controlled these employees in an earlier match.
+		foreach (EmployeeData player in players)
+		{
+			player.inputDevice = -2;
+		}
+
+		TournamentLobby lobby = _tournamentLobbyScene.Instantiate<TournamentLobby>();
+		this.AddChild(lobby);
+		lobby.InitializeLobby(players);
+		SignalAwaiter playersReady = ToSignal(lobby, TournamentLobby.SignalName.PlayersReady);
+		await _matchManager.BlackPanelOutExternal();
+		await playersReady;
+		await _matchManager.BlackPanelInExternal();
+		lobby.QueueFree();
+		await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
 	}
 
 	// Returns the given employees plus AI employees, up to 4 total, with unused textures and colors.

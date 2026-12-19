@@ -25,7 +25,7 @@ public partial class MatchPlacement : Node2D
         }
 
         // Sort employees by placement.
-        EmployeeData[] orderedData = new Array<EmployeeData>(matchData.Employees).OrderByDescending(p => p.TotalPoints).ToArray();
+        EmployeeData[] orderedData = matchData.GetPlacement();
 
         _placementNode = GetPlacementNode(orderedData);
         for (int i = 0; i < 4; i++)

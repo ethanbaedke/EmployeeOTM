@@ -1,0 +1,268 @@
+[gd_scene format=3 uid="uid://b4jet10ji84t"]
+
+[ext_resource type="Script" uid="uid://busp1ifac257" path="res://TournamentLobbyRoom.cs" id="1_room"]
+[ext_resource type="PackedScene" uid="uid://drbhi3xxd1e5" path="res://ui/employee_selector.tscn" id="2_selector"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="9_font"]
+
+[sub_resource type="Gradient" id="Gradient_2wvic"]
+colors = PackedColorArray(0.06666667, 0.09411765, 0.15294118, 1, 0.3, 0.3, 0.3, 1)
+
+[sub_resource type="Gradient" id="Gradient_tftiq"]
+colors = PackedColorArray(0.68235296, 0.7176471, 0.7764706, 1, 0.68235296, 0.7176471, 0.7764706, 1)
+
+[sub_resource type="Gradient" id="Gradient_1gg6n"]
+offsets = PackedFloat32Array(0, 0.6426426, 1)
+colors = PackedColorArray(0.29411766, 0.33333334, 0.3882353, 1, 0.29411766, 0.33333334, 0.3882353, 1, 0.29411766, 0.33333334, 0.3882353, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_4o8jc"]
+gradient = SubResource("Gradient_2wvic")
+width = 1
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_7ym4h"]
+gradient = SubResource("Gradient_tftiq")
+width = 1
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_1l4d5"]
+gradient = SubResource("Gradient_1gg6n")
+width = 1
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Doors/LeftDoor:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(-0.22448987, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Doors/LeftDoor:position:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.01953125, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Doors/RightDoor:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.22448963, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Doors/RightDoor:position:y")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0),
+"points": PackedFloat32Array(0.01953125, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0)
+}
+
+[sub_resource type="Animation" id="Animation_1l4d5"]
+resource_name = "close_doors"
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Doors/LeftDoor:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(-0.57142866, 0, 0, 0.2, 0.25, -0.22448987, -0.5, 0, 0, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Doors/LeftDoor:position:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.01953125, -0.16666667, 0, 0, 0, 0.01953125, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Doors/RightDoor:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.5714284, 0, 0, 0.2, -0.25, 0.22448963, -0.5, 0, 0, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Doors/RightDoor:position:y")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.01953125, -0.16666667, 0, 0, 0, 0.01953125, -0.25, 0, 0.25, 0),
+"times": PackedFloat32Array(0, 1)
+}
+
+[sub_resource type="Animation" id="Animation_75hbl"]
+resource_name = "open_doors"
+tracks/0/type = "bezier"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Doors/LeftDoor:position:x")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"handle_modes": PackedInt32Array(0, 2),
+"points": PackedFloat32Array(-0.22448987, 0, 0, 0.2, -0.25, -0.57142866, -0.5, 0, 0, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/1/type = "bezier"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Doors/LeftDoor:position:y")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"handle_modes": PackedInt32Array(0, 2),
+"points": PackedFloat32Array(0.01953125, -0.25, 0, 0.25, 0, 0.01953125, -0.16666667, 0, 0, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/2/type = "bezier"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Doors/RightDoor:position:x")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"handle_modes": PackedInt32Array(0, 2),
+"points": PackedFloat32Array(0.22448963, 0, 0, 0.2, 0.25, 0.5714284, -0.5, 0, 0, 0),
+"times": PackedFloat32Array(0, 1)
+}
+tracks/3/type = "bezier"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("Doors/RightDoor:position:y")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"handle_modes": PackedInt32Array(0, 2),
+"points": PackedFloat32Array(0.01953125, -0.25, 0, 0.25, 0, 0.01953125, -0.16666667, 0, 0, 0),
+"times": PackedFloat32Array(0, 1)
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_doors"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"close_doors": SubResource("Animation_1l4d5"),
+&"open_doors": SubResource("Animation_75hbl")
+}
+
+[node name="TournamentLobbyRoom" type="Node2D" node_paths=PackedStringArray("_stationInterior", "_stationPosition", "_doorsAnimPlayer", "_playerParent", "_employeeSelector", "_statusLabel")]
+script = ExtResource("1_room")
+_stationInterior = NodePath("ChangeStation/Interior")
+_stationPosition = NodePath("ChangeStation/PlayerPosition")
+_doorsAnimPlayer = NodePath("ChangeStation/AnimationPlayer")
+_playerParent = NodePath("ChangeStation/PlayerParent")
+_employeeSelector = NodePath("EmployeeSelector")
+_statusLabel = NodePath("Status")
+
+[node name="Status" type="Label" parent="."]
+offset_left = -170.0
+offset_top = -380.0
+offset_right = 430.0
+offset_bottom = -310.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 16
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 48
+text = "Press jump to join"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ChangeStation" type="Node2D" parent="."]
+position = Vector2(-290, -128)
+
+[node name="Label" type="Label" parent="ChangeStation"]
+offset_left = -128.0
+offset_top = -192.0
+offset_right = 128.0
+offset_bottom = -128.0
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 32
+text = "EMPLOYEES"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Interior" type="Sprite2D" parent="ChangeStation"]
+scale = Vector2(256, 256)
+texture = SubResource("GradientTexture1D_4o8jc")
+
+[node name="PlayerPosition" type="Node2D" parent="ChangeStation"]
+position = Vector2(0, 128)
+
+[node name="PlayerParent" type="Node2D" parent="ChangeStation"]
+
+[node name="Doors" type="Sprite2D" parent="ChangeStation"]
+clip_children = 1
+scale = Vector2(256, 256)
+texture = SubResource("GradientTexture1D_4o8jc")
+
+[node name="LeftDoor" type="Sprite2D" parent="ChangeStation/Doors"]
+position = Vector2(-0.22448987, 0.01953125)
+scale = Vector2(0.44897974, 0.96093744)
+texture = SubResource("GradientTexture1D_7ym4h")
+
+[node name="DoorBar" type="Sprite2D" parent="ChangeStation/Doors/LeftDoor"]
+position = Vector2(0.47159073, 0)
+scale = Vector2(0.056817513, 1.0000001)
+texture = SubResource("GradientTexture1D_1l4d5")
+
+[node name="RightDoor" type="Sprite2D" parent="ChangeStation/Doors"]
+position = Vector2(0.22448963, 0.01953125)
+scale = Vector2(0.44897974, 0.96093744)
+texture = SubResource("GradientTexture1D_7ym4h")
+
+[node name="DoorBar" type="Sprite2D" parent="ChangeStation/Doors/RightDoor"]
+position = Vector2(-0.47159058, 0)
+scale = Vector2(0.056817513, 1.0000001)
+texture = SubResource("GradientTexture1D_1l4d5")
+
+[node name="LeftBorder" type="Sprite2D" parent="ChangeStation/Doors"]
+position = Vector2(-0.47448984, 0.01953125)
+scale = Vector2(0.051020406, 0.9609375)
+texture = SubResource("GradientTexture1D_1l4d5")
+
+[node name="RightBorder" type="Sprite2D" parent="ChangeStation/Doors"]
+position = Vector2(0.47448978, 0.01953125)
+scale = Vector2(0.051020406, 0.9609375)
+texture = SubResource("GradientTexture1D_1l4d5")
+
+[node name="TopBorder" type="Sprite2D" parent="ChangeStation/Doors"]
+position = Vector2(1.946274e-08, -0.4804687)
+scale = Vector2(1, 0.0390625)
+texture = SubResource("GradientTexture1D_1l4d5")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="ChangeStation"]
+libraries/ = SubResource("AnimationLibrary_doors")
+
+[node name="EmployeeSelector" parent="." instance=ExtResource("2_selector")]
+position = Vector2(130, -115)
+scale = Vector2(1.4, 1.4)

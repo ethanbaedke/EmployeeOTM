@@ -8,6 +8,8 @@
 [ext_resource type="FmodBank" uid="uid://ch4vahxfcdn64" path="res://banks/Master.strings.bank" id="6_8jrwq"]
 [ext_resource type="PackedScene" uid="uid://c7snkvdnrpo7" path="res://attract.tscn" id="7_eakoi"]
 [ext_resource type="PackedScene" uid="uid://csy5jicjcum4g" path="res://tournament_setup.tscn" id="8_tsetup"]
+[ext_resource type="PackedScene" uid="uid://cn5lbp0wdvv1" path="res://tournament.tscn" id="9_tourn"]
+[ext_resource type="PackedScene" uid="uid://cbxht300h2dg" path="res://tournament_lobby.tscn" id="10_tlobby"]
 
 [node name="GameManager" type="Node2D" unique_id=2034387908 node_paths=PackedStringArray("_matchManager", "_attract")]
 script = ExtResource("1_70yv6")
@@ -15,6 +17,8 @@ _matchManager = NodePath("MatchManager")
 _attract = NodePath("Attract")
 _lobbyScene = ExtResource("3_o2178")
 _tournamentSetupScene = ExtResource("8_tsetup")
+_tournamentScene = ExtResource("9_tourn")
+_tournamentLobbyScene = ExtResource("10_tlobby")
 
 [node name="MatchManager" parent="." unique_id=1381656787 instance=ExtResource("2_smx3j")]
 

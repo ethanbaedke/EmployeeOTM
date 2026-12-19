@@ -1,0 +1,62 @@
+[gd_scene format=3 uid="uid://cbxht300h2dg"]
+
+[ext_resource type="Script" uid="uid://cuvh45oa1j43" path="res://TournamentLobby.cs" id="1_lobby"]
+[ext_resource type="PackedScene" uid="uid://b4jet10ji84t" path="res://tournament_lobby_room.tscn" id="2_room"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_dirt"]
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_outline"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
+
+[node name="TournamentLobby" type="Node2D" node_paths=PackedStringArray("_rooms")]
+script = ExtResource("1_lobby")
+_rooms = [NodePath("Room1"), NodePath("Room2"), NodePath("Room3"), NodePath("Room4")]
+
+[node name="MiniGameBackground" parent="." instance=ExtResource("5_background")]
+
+[node name="Room1" parent="." instance=ExtResource("2_room")]
+position = Vector2(480, 508)
+
+[node name="Room2" parent="." instance=ExtResource("2_room")]
+position = Vector2(1440, 508)
+
+[node name="Room3" parent="." instance=ExtResource("2_room")]
+position = Vector2(480, 1048)
+
+[node name="Room4" parent="." instance=ExtResource("2_room")]
+position = Vector2(1440, 1048)
+
+[node name="MiddleWall" type="Node2D" parent="."]
+z_index = 1
+position = Vector2(960, 0)
+
+[node name="DirtPlatform1" parent="MiddleWall" instance=ExtResource("3_dirt")]
+position = Vector2(0, 173)
+rotation = 1.5707964
+
+[node name="DirtPlatform2" parent="MiddleWall" instance=ExtResource("3_dirt")]
+position = Vector2(0, 540)
+rotation = 1.5707964
+
+[node name="DirtPlatform3" parent="MiddleWall" instance=ExtResource("3_dirt")]
+position = Vector2(0, 907)
+rotation = 1.5707964
+
+[node name="MiddleFloor" type="Node2D" parent="."]
+z_index = 2
+position = Vector2(0, 540)
+
+[node name="DirtPlatform1" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+position = Vector2(226, 0)
+
+[node name="DirtPlatform2" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+position = Vector2(593, 0)
+
+[node name="DirtPlatform3" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+position = Vector2(960, 0)
+
+[node name="DirtPlatform4" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+position = Vector2(1327, 0)
+
+[node name="DirtPlatform5" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+position = Vector2(1694, 0)
+
+[node name="MapOutline" parent="." instance=ExtResource("4_outline")]

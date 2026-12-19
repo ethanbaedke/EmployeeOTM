@@ -1,0 +1,140 @@
+[gd_scene format=3 uid="uid://biey44a5xdnd"]
+
+[ext_resource type="Script" uid="uid://bkmpyagv2byr" path="res://ui/WinnersBracket.cs" id="1_bracket"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="2_font"]
+[ext_resource type="PackedScene" uid="uid://d261vd11tss3" path="res://ui/bracket_match.tscn" id="3_match"]
+
+[node name="WinnersBracket" type="Control" node_paths=PackedStringArray("_matches")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("1_bracket")
+_matches = [NodePath("Round1Match1"), NodePath("Round1Match2"), NodePath("Round1Match3"), NodePath("Round1Match4"), NodePath("Round1Match5"), NodePath("Round1Match6"), NodePath("Round1Match7"), NodePath("Round1Match8"), NodePath("Round2Match1"), NodePath("Round2Match2"), NodePath("Round2Match3"), NodePath("Round2Match4"), NodePath("Round3Match1"), NodePath("Round3Match2"), NodePath("Round4Match1"), NodePath("Winners")]
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_top = 44.0
+offset_right = 1920.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 64
+text = "Winners Bracket"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Round1Match1" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 151.0
+offset_right = 264.0
+offset_bottom = 341.0
+
+[node name="Round1Match2" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 381.0
+offset_right = 264.0
+offset_bottom = 571.0
+
+[node name="Round1Match3" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 611.0
+offset_right = 264.0
+offset_bottom = 801.0
+
+[node name="Round1Match4" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 40.0
+offset_top = 841.0
+offset_right = 264.0
+offset_bottom = 1031.0
+
+[node name="Round1Match5" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1656.0
+offset_top = 151.0
+offset_right = 1880.0
+offset_bottom = 341.0
+
+[node name="Round1Match6" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1656.0
+offset_top = 381.0
+offset_right = 1880.0
+offset_bottom = 571.0
+
+[node name="Round1Match7" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1656.0
+offset_top = 611.0
+offset_right = 1880.0
+offset_bottom = 801.0
+
+[node name="Round1Match8" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1656.0
+offset_top = 841.0
+offset_right = 1880.0
+offset_bottom = 1031.0
+
+[node name="Round2Match1" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 266.0
+offset_right = 533.0
+offset_bottom = 456.0
+
+[node name="Round2Match2" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 309.0
+offset_top = 726.0
+offset_right = 533.0
+offset_bottom = 916.0
+
+[node name="Round2Match3" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1387.0
+offset_top = 266.0
+offset_right = 1611.0
+offset_bottom = 456.0
+
+[node name="Round2Match4" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1387.0
+offset_top = 726.0
+offset_right = 1611.0
+offset_bottom = 916.0
+
+[node name="Round3Match1" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 579.0
+offset_top = 496.0
+offset_right = 803.0
+offset_bottom = 686.0
+
+[node name="Round3Match2" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 1117.0
+offset_top = 496.0
+offset_right = 1341.0
+offset_bottom = 686.0
+
+[node name="Round4Match1" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 848.0
+offset_top = 496.0
+offset_right = 1072.0
+offset_bottom = 686.0
+
+[node name="Winners" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 848.0
+offset_top = 306.0
+offset_right = 1072.0
+offset_bottom = 406.0

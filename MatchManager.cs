@@ -32,11 +32,20 @@ public partial class MatchManager : Node2D
     private MatchData _matchData;
     private PackedScene _suddenDeathScene = GD.Load<PackedScene>("res://minigames/sudden_death/sudden_death.tscn");
 
-    public async Task StartMatchLoop(EmployeeData[] employeeData)
+    // Returns everyone from first to last place once the match is over, with the black panel covering the screen.
+    public async Task<EmployeeData[]> StartMatchLoop(EmployeeData[] employeeData)
     {
         OTMLogger.Instance.Info(this, "Starting match loop.");
         _matchData = new MatchData();
         _matchData.Employees = employeeData;
+
+        // Employees can play more than one match in a tournament, so clear points from their last one.
+        foreach (EmployeeData data in _matchData.Employees)
+        {
+            data.TotalPoints = 0;
+            data.PointsToAwardFromLastMiniGame = 0;
+            data.MiniGamePointTracker = 0;
+        }
 
         _starSheet.InitializeStarSheet(_matchData);
 
@@ -95,7 +104,7 @@ public partial class MatchManager : Node2D
             if (matchWinners.Count > 0)
             {
                 await HandleMatchOver(matchWinners);
-                return;
+                return _matchData.GetPlacement();
             }
             // Match continuing.
             else
@@ -189,7 +198,7 @@ public partial class MatchManager : Node2D
         _matchPlacement.Visible = false;
 
         // Show single winner.
-        _singleWinnerDisplay.SetWinner(_matchData.Employees.OrderByDescending(p => p.TotalPoints).ToArray<EmployeeData>()[0]);
+        _singleWinnerDisplay.SetWinner(_matchData.GetPlacement()[0]);
         _singleWinnerDisplay.Visible = true;
         _matchFlowAnimPlayer.Play("black_panel_out");
         await ToSignal(GetTree().CreateTimer(4.0f), SceneTreeTimer.SignalName.Timeout);
