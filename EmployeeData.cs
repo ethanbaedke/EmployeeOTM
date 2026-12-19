@@ -5,6 +5,8 @@ public partial class EmployeeData : GodotObject
 {
     public EmployeeColor EmpColor;
     public CompressedTexture2D EmployeeTexture;
+    // Entered by the player when joining a tournament. Empty otherwise.
+    public string PlayerName = "";
     // The number of points this employee has accrued this match.
     public int TotalPoints = 0;
     // The number of points this employee should be awarded from the last mini-game.

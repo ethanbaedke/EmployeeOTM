@@ -14,6 +14,9 @@ public partial class Settings : GodotObject
         UP_INPUT,
         DOWN_INPUT,
         VERTICAL_AXIS,
+        BACK,
+        // Selects menu options. Menus accept this as well as JUMP, but it does nothing during gameplay.
+        CONFIRM,
     }
 
     private Dictionary<Key, InputAction> keyMappings = null;
@@ -41,6 +44,9 @@ public partial class Settings : GodotObject
             { Key.Up, InputAction.UP_INPUT },
             { Key.S, InputAction.DOWN_INPUT },
             { Key.Down, InputAction.DOWN_INPUT },
+            { Key.Escape, InputAction.BACK },
+            { Key.Enter, InputAction.CONFIRM },
+            { Key.KpEnter, InputAction.CONFIRM },
         };
     }
 
@@ -61,6 +67,7 @@ public partial class Settings : GodotObject
         buttonMappings = new Dictionary<JoyButton, InputAction>
         {
             { JoyButton.A, InputAction.JUMP },
+            { JoyButton.B, InputAction.BACK },
             { JoyButton.DpadUp, InputAction.UP_INPUT },
             { JoyButton.DpadDown, InputAction.DOWN_INPUT },
             { JoyButton.DpadLeft, InputAction.MOVE_LEFT },

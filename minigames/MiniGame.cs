@@ -179,6 +179,7 @@ public abstract partial class MiniGame : Node2D
         PointAwardEffect effect = _pointAwardEffectScene.Instantiate<PointAwardEffect>();
         effect.SetNumPoints(numPoints);
         effect.SetColor(scientist.HeldEmployeeData.EmpColor.PrimaryColor);
+        effect.SetRaise(scientist.NameHeight);
         scientist.AddChild(effect);
     }
 

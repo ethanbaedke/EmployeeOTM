@@ -20,6 +20,12 @@ public partial class Scientist : CharacterBody2D
     // Extra dust kicked up all at once on landing.
     [Export]
     private GpuParticles2D _burstDust;
+    // Shows the player's name above the scientist. Hidden for scientists without a name.
+    [Export]
+    private Label _nameLabel;
+    // Moves the name from its usual spot, for scientists placed where it wouldn't be seen (such as at the top of the screen).
+    [Export]
+    private Vector2 _nameOffset = Vector2.Zero;
 
     // Minimum downward speed when touching the ground for the landing dust to play, so stepping off small ledges stays quiet.
     private const float LAND_DUST_MIN_FALL_SPEED = 400.0f;
@@ -36,12 +42,20 @@ public partial class Scientist : CharacterBody2D
     // Restarting an emitter removes all its particles, so this must cover every burst that can happen within one burst lifetime.
     private const int BURST_DUST_EMITTER_COUNT = 4;
 
+    // Match the highlight of MenuOptionLabel, but larger since scientists are small.
+    private static readonly Color HIGHLIGHT_COLOR = new Color(1.0f, 0.82f, 0.25f);
+    private const float HIGHLIGHT_SCALE = 1.4f;
+    private const float HIGHLIGHT_TWEEN_DURATION = 0.12f;
+
     private ParticleProcessMaterial _runDustMaterial;
     // Where the dust emitters sit relative to the scientist, taken from the scene.
     private Vector2 _dustOffset;
     // _burstDust plus copies of it, used in turn.
     private GpuParticles2D[] _burstDustEmitters;
     private int _nextBurstDustEmitter = 0;
+    // The name's font size from the scene, before any shrinking.
+    private int? _nameLabelFontSize = null;
+    private Tween _highlightTween = null;
 
 	public const double MAX_GROUND_SPEED = 750.0f;
 	public const double MAX_GROUND_ACCELERATION = 10000.0f;
@@ -79,6 +93,9 @@ public partial class Scientist : CharacterBody2D
         shaderMat.SetShaderParameter("secondary", HeldEmployeeData.EmpColor.SecondaryColor);
         shaderMat.SetShaderParameter("tertiary", HeldEmployeeData.EmpColor.TertiaryColor);
 
+        // Set name.
+        UpdateName(HeldEmployeeData.PlayerName);
+
 		// Create controller.
 		if (employeeData.inputDevice == -2)
 		{
@@ -92,6 +109,23 @@ public partial class Scientist : CharacterBody2D
 			this.AddChild(controller);
 		}
 	}
+
+    // The space the name takes up above the scientist, or zero if there's no name there.
+    public float NameHeight => _nameLabel.Visible && _nameOffset == Vector2.Zero ? _nameLabel.Size.Y : 0.0f;
+
+    // Shrinks the name if it's wider than this, so it doesn't run into a neighbor's.
+    public void SetNameMaxWidth(float maxWidth)
+    {
+        // Measure at the normal size, not one left over from an earlier call.
+        _nameLabelFontSize ??= _nameLabel.GetThemeFontSize("font_size");
+        int fontSize = _nameLabelFontSize.Value;
+        float width = _nameLabel.GetThemeFont("font").GetStringSize(_nameLabel.Text, fontSize: fontSize).X;
+        if (width > maxWidth)
+        {
+            fontSize = Mathf.Max(1, Mathf.FloorToInt(fontSize * maxWidth / width));
+        }
+        _nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
+    }
 
     public async void Stun()
     {
@@ -171,6 +205,39 @@ public partial class Scientist : CharacterBody2D
         Sprite.Texture = HeldEmployeeData.EmployeeTexture;
     }
 
+    public void UpdateName(string playerName)
+    {
+        HeldEmployeeData.PlayerName = playerName;
+
+        _nameLabel.Text = playerName;
+        _nameLabel.Visible = playerName.Length > 0;
+    }
+
+    /// <summary>
+    /// Grows the scientist and colors its name, to show it's selected in a menu. Only for frozen scientists,
+    /// since this scales the physics body.
+    /// </summary>
+    public void SetHighlighted(bool highlighted)
+    {
+        if (highlighted)
+        {
+            _nameLabel.AddThemeColorOverride("font_color", HIGHLIGHT_COLOR);
+        }
+        else
+        {
+            _nameLabel.RemoveThemeColorOverride("font_color");
+        }
+        // Draw over neighbors while enlarged.
+        ZIndex = highlighted ? 1 : 0;
+
+        _highlightTween?.Kill();
+        // Not bound to this scientist, since a frozen node's own tweens don't run.
+        _highlightTween = GetTree().CreateTween();
+        _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? HIGHLIGHT_SCALE : 1.0f), HIGHLIGHT_TWEEN_DURATION)
+            .SetTrans(Tween.TransitionType.Back)
+            .SetEase(Tween.EaseType.Out);
+    }
+
 	public float MovementDirection => _movement_direction;
 
 	// Expects a direciton between (-1.0, 1.0).
@@ -229,6 +296,12 @@ public partial class Scientist : CharacterBody2D
 	public override void _Ready()
 	{
 		base._Ready();
+
+		// Move the offsets rather than the position, which would stop the label from resizing to fit its text.
+		_nameLabel.OffsetLeft += _nameOffset.X;
+		_nameLabel.OffsetRight += _nameOffset.X;
+		_nameLabel.OffsetTop += _nameOffset.Y;
+		_nameLabel.OffsetBottom += _nameOffset.Y;
 
 		// Running dust looks the same as the burst dust, but kicks out behind instead of straight up.
 		_runDustMaterial = (ParticleProcessMaterial)_burstDust.ProcessMaterial.Duplicate();

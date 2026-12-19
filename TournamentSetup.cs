@@ -1,0 +1,631 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+
+// Lets players join a tournament one at a time by entering a name, then choosing a sprite and a color.
+// Players who have joined can be edited or removed.
+public partial class TournamentSetup : Node2D
+{
+    public enum SetupOption
+    {
+        AddPlayer,
+        EditPlayer,
+        RemovePlayer,
+        StartTournament,
+        ExitTournament,
+    }
+
+    private enum SetupState
+    {
+        // Waiting for a button to be pressed.
+        Idle,
+        // Choosing who to edit or remove, depending on the selected option.
+        ChoosingPlayer,
+        EnteringName,
+        SelectingSprite,
+        SelectingColor,
+        // Leaving the scene, so no more input is accepted.
+        Exiting,
+    }
+
+    // Matches the thresholds used in Lobby.
+    private const float AXIS_PRESS_THRESHOLD = 0.8f;
+    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
+
+    private const float SELECTOR_TWEEN_DURATION = 0.25f;
+    private const float LINEUP_TWEEN_DURATION = 0.25f;
+    // Space kept between the names of neighboring players.
+    private const float LINEUP_NAME_GAP = 16.0f;
+    // Nodes can't be scaled to exactly zero without breaking their transform.
+    private static readonly Vector2 HIDDEN_SCALE = new Vector2(0.00001f, 0.00001f);
+
+    [Signal]
+    public delegate void TournamentExitedEventHandler();
+
+    // Ordered to match SetupOption.
+    [Export]
+    private MenuOptionLabel[] _optionLabels = new MenuOptionLabel[5];
+    // Holds the name prompt, text box and error message.
+    [Export]
+    private Control _nameEntry;
+    [Export]
+    private LineEdit _nameEdit;
+    // Says why a name was refused. Always takes up space, so the text box doesn't move when it's filled in.
+    [Export]
+    private Label _nameError;
+    [Export]
+    private SpriteSelector _spriteSelector;
+    [Export]
+    private ColorSelector _colorSelector;
+    // Where the first player stands.
+    [Export]
+    private Node2D _lineupStart;
+    // The furthest right a player can stand.
+    [Export]
+    private Node2D _lineupEnd;
+    // Distance between players. They stand closer together once they no longer fit.
+    [Export]
+    private float _lineupSpacing = 200.0f;
+
+    private PackedScene _scientistScene = GD.Load<PackedScene>("res://entities/scientist/scientist.tscn");
+    // In the order they joined.
+    private List<Scientist> _players = new List<Scientist>();
+    private SetupState _state = SetupState.Idle;
+    private SetupOption _selectedOption = SetupOption.AddPlayer;
+    // The player highlighted to be edited or removed. Null when adding a new player.
+    private Scientist _chosenPlayer = null;
+    // Choices made so far for the player being added or edited. Only applied once they're all confirmed.
+    private EmployeeData _draftEmployee = null;
+    private Vector2 _selectorScale;
+    private Tween _spriteSelectorTween = null;
+    private Tween _colorSelectorTween = null;
+    private Tween _lineupTween = null;
+    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+
+    private void HighlightOption(SetupOption option)
+    {
+        _selectedOption = option;
+        for (int i = 0; i < _optionLabels.Length; i++)
+        {
+            _optionLabels[i].SetHighlighted(i == (int)option);
+        }
+    }
+
+    private void ClearHighlight()
+    {
+        foreach (MenuOptionLabel label in _optionLabels)
+        {
+            label.SetHighlighted(false);
+        }
+    }
+
+    private void ConfirmOption()
+    {
+        switch (_selectedOption)
+        {
+            case SetupOption.AddPlayer:
+                StartAddingPlayer();
+                break;
+            case SetupOption.EditPlayer:
+            case SetupOption.RemovePlayer:
+                StartChoosingPlayer();
+                break;
+            case SetupOption.StartTournament:
+                OTMLogger.Instance.Warn(this, "Start tournament is not implemented yet.");
+                break;
+            case SetupOption.ExitTournament:
+                ExitTournament();
+                break;
+        }
+    }
+
+    private void ExitTournament()
+    {
+        OTMLogger.Instance.Info(this, "Exiting tournament.");
+        _state = SetupState.Exiting;
+        EmitSignal(SignalName.TournamentExited);
+    }
+
+    private void StartAddingPlayer()
+    {
+        OTMLogger.Instance.Info(this, "Adding player.");
+
+        // Starts with a random sprite and color.
+        StartCustomizing(new EmployeeData());
+    }
+
+    private void StartChoosingPlayer()
+    {
+        if (_players.Count == 0)
+        {
+            OTMLogger.Instance.Info(this, "There are no players to choose from.");
+            return;
+        }
+
+        ClearHighlight();
+        _state = SetupState.ChoosingPlayer;
+        // Start in the middle of the line.
+        ChoosePlayer(_players[(_players.Count - 1) / 2]);
+    }
+
+    // Moves the highlight to the given player, or removes it if null.
+    private void ChoosePlayer(Scientist player)
+    {
+        if (player == _chosenPlayer)
+        {
+            return;
+        }
+
+        _chosenPlayer?.SetHighlighted(false);
+        _chosenPlayer = player;
+        _chosenPlayer?.SetHighlighted(true);
+    }
+
+    private void ConfirmPlayer()
+    {
+        if (_selectedOption == SetupOption.RemovePlayer)
+        {
+            RemoveChosenPlayer();
+        }
+        else
+        {
+            StartEditingChosenPlayer();
+        }
+    }
+
+    private void StartEditingChosenPlayer()
+    {
+        OTMLogger.Instance.Info(this, $"Editing player {_chosenPlayer.HeldEmployeeData.PlayerName}.");
+
+        // Work on a copy, so backing out leaves the player as they were.
+        EmployeeData draft = new EmployeeData();
+        draft.PlayerName = _chosenPlayer.HeldEmployeeData.PlayerName;
+        draft.EmployeeTexture = _chosenPlayer.HeldEmployeeData.EmployeeTexture;
+        draft.EmpColor = _chosenPlayer.HeldEmployeeData.EmpColor;
+        StartCustomizing(draft);
+    }
+
+    private void RemoveChosenPlayer()
+    {
+        Scientist player = _chosenPlayer;
+        OTMLogger.Instance.Info(this, $"Removing player {player.HeldEmployeeData.PlayerName}.");
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+
+        ReturnToOptions();
+
+        _players.Remove(player);
+        // Employee data isn't in the tree, so it must be freed by hand.
+        player.HeldEmployeeData.Free();
+        player.QueueFree();
+        ArrangeLineup();
+    }
+
+    // Gives control back to the buttons, with the last one used still highlighted.
+    private void ReturnToOptions()
+    {
+        ChoosePlayer(null);
+        _state = SetupState.Idle;
+        HighlightOption(_selectedOption);
+    }
+
+    // Goes through choosing a name, sprite and color, starting from the given data.
+    private void StartCustomizing(EmployeeData draft)
+    {
+        // The buttons can't be used until this is finished or backed out of.
+        ClearHighlight();
+
+        _draftEmployee = draft;
+        _spriteSelector.SetColor(_draftEmployee.EmpColor);
+        _spriteSelector.SetTexture(_draftEmployee.EmployeeTexture);
+
+        _nameEdit.Text = _draftEmployee.PlayerName;
+        ShowNameEntry();
+    }
+
+    private void ShowNameEntry()
+    {
+        _state = SetupState.EnteringName;
+        _nameError.Text = "";
+        _nameEntry.Visible = true;
+        _nameEdit.GrabFocus();
+        // Focus alone doesn't always start text editing.
+        _nameEdit.Edit();
+        _nameEdit.CaretColumn = _nameEdit.Text.Length;
+    }
+
+    private void HideNameEntry()
+    {
+        _nameEdit.ReleaseFocus();
+        _nameEntry.Visible = false;
+    }
+
+    // Returns an empty string if the name can be used. Expects surrounding whitespace to already be removed.
+    private string GetNameError(string playerName)
+    {
+        if (playerName.Length == 0)
+        {
+            return "Name can't be empty";
+        }
+
+        // A player being edited can keep their own name.
+        // Names that only differ by capitalization are too easy to mix up.
+        if (_players.Exists(player => player != _chosenPlayer && player.HeldEmployeeData.PlayerName.Equals(playerName, StringComparison.OrdinalIgnoreCase)))
+        {
+            return "Name is already taken";
+        }
+
+        return "";
+    }
+
+    private void OnNameTextChanged(string newText)
+    {
+        _nameError.Text = "";
+    }
+
+    private void OnNameSubmitted(string text)
+    {
+        if (_state != SetupState.EnteringName)
+        {
+            return;
+        }
+
+        string playerName = text.Trim();
+        string error = GetNameError(playerName);
+        if (error.Length > 0)
+        {
+            // Keep waiting for a valid name.
+            _nameError.Text = error;
+            return;
+        }
+
+        _draftEmployee.PlayerName = playerName;
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+
+        HideNameEntry();
+        TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, _selectorScale);
+
+        _state = SetupState.SelectingSprite;
+    }
+
+    private void ConfirmSprite()
+    {
+        _spriteSelector.CancelQueuedScroll();
+        _draftEmployee.EmployeeTexture = _spriteSelector.GetSelectedTexture();
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+
+        _colorSelector.SetSprite(_draftEmployee.EmployeeTexture);
+        _colorSelector.SetColor(_draftEmployee.EmpColor);
+        // The color selector takes the sprite selector's place.
+        TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, HIDDEN_SCALE);
+        TweenSelectorScale(_colorSelector, ref _colorSelectorTween, _selectorScale);
+
+        _state = SetupState.SelectingColor;
+    }
+
+    private void ConfirmColor()
+    {
+        _colorSelector.CancelQueuedScroll();
+        _draftEmployee.EmpColor = _colorSelector.GetSelectedColor();
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+
+        TweenSelectorScale(_colorSelector, ref _colorSelectorTween, HIDDEN_SCALE);
+
+        if (_chosenPlayer == null)
+        {
+            // The new player keeps the draft as their data.
+            AddPlayerToLineup(_draftEmployee);
+        }
+        else
+        {
+            _chosenPlayer.UpdateName(_draftEmployee.PlayerName);
+            _chosenPlayer.UpdateSprite(_draftEmployee.EmployeeTexture);
+            _chosenPlayer.UpdateColor(_draftEmployee.EmpColor);
+            _draftEmployee.Free();
+            // The new name may need a different size to fit.
+            ArrangeLineup();
+        }
+        _draftEmployee = null;
+
+        ReturnToOptions();
+    }
+
+    // Returns to the buttons when adding a player, or to choosing a player when editing one. Nothing is saved.
+    private void CancelName()
+    {
+        OTMLogger.Instance.Info(this, "Cancelled customizing player.");
+
+        HideNameEntry();
+
+        // Employee data isn't in the tree, so it must be freed by hand.
+        _draftEmployee.Free();
+        _draftEmployee = null;
+
+        if (_chosenPlayer == null)
+        {
+            ReturnToOptions();
+        }
+        else
+        {
+            _state = SetupState.ChoosingPlayer;
+        }
+    }
+
+    // Returns to entering a name, which still has the one that was entered.
+    private void CancelSprite()
+    {
+        _spriteSelector.CancelQueuedScroll();
+        TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, HIDDEN_SCALE);
+
+        ShowNameEntry();
+    }
+
+    // Returns to choosing a sprite, which is still showing the one that was chosen.
+    private void CancelColor()
+    {
+        _colorSelector.CancelQueuedScroll();
+        TweenSelectorScale(_colorSelector, ref _colorSelectorTween, HIDDEN_SCALE);
+        TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, _selectorScale);
+
+        _state = SetupState.SelectingSprite;
+    }
+
+    private void AddPlayerToLineup(EmployeeData data)
+    {
+        Scientist player = _scientistScene.Instantiate<Scientist>();
+        player.InitializeScientist(data, new Godot.Collections.Dictionary<MatchData.MatchModifier, int>());
+        // These characters are only for show, so nothing should control them.
+        player.TryGetController()?.Free();
+        AddChild(player);
+        player.Freeze();
+        _players.Add(player);
+
+        // New players appear in place. Existing ones only move if the line had to tighten to fit the new one.
+        player.Position = GetLineupPosition(_players.Count - 1);
+        ArrangeLineup();
+
+        OTMLogger.Instance.Info(this, $"Player {_players.Count} joined.");
+    }
+
+    // Moves everyone to their place in line and fits their names to the space between them.
+    private void ArrangeLineup()
+    {
+        _lineupTween?.Kill();
+        _lineupTween = null;
+        if (_players.Count == 0)
+        {
+            return;
+        }
+
+        _lineupTween = CreateTween().SetParallel(true);
+        for (int i = 0; i < _players.Count; i++)
+        {
+            _lineupTween.TweenProperty(_players[i], "position", GetLineupPosition(i), LINEUP_TWEEN_DURATION);
+            _players[i].SetNameMaxWidth(GetLineupSpacing() - LINEUP_NAME_GAP);
+        }
+    }
+
+    private float GetLineupSpacing()
+    {
+        float spacing = _lineupSpacing;
+        if (_players.Count > 1)
+        {
+            float availableWidth = _lineupEnd.Position.X - _lineupStart.Position.X;
+            spacing = Mathf.Min(spacing, availableWidth / (_players.Count - 1));
+        }
+        return spacing;
+    }
+
+    private Vector2 GetLineupPosition(int index)
+    {
+        return _lineupStart.Position + new Vector2(GetLineupSpacing() * index, 0.0f);
+    }
+
+    private void TweenSelectorScale(Node2D selector, ref Tween tween, Vector2 targetScale)
+    {
+        // A quick player can reopen a selector before it has finished closing.
+        tween?.Kill();
+        tween = CreateTween();
+        tween.TweenProperty(selector, "scale", targetScale, SELECTOR_TWEEN_DURATION);
+    }
+
+    // Expects -1 for left and 1 for right.
+    private void Scroll(int direction)
+    {
+        if (_state == SetupState.Idle)
+        {
+            int index = Mathf.Clamp((int)_selectedOption + direction, 0, _optionLabels.Length - 1);
+            HighlightOption((SetupOption)index);
+        }
+        else if (_state == SetupState.ChoosingPlayer)
+        {
+            int index = Mathf.Clamp(_players.IndexOf(_chosenPlayer) + direction, 0, _players.Count - 1);
+            ChoosePlayer(_players[index]);
+        }
+        // In the selectors, choosing the option on the right scrolls everything to the left, and vice versa.
+        else if (_state == SetupState.SelectingSprite)
+        {
+            if (direction > 0)
+            {
+                _spriteSelector.ScrollLeft();
+            }
+            else
+            {
+                _spriteSelector.ScrollRight();
+            }
+        }
+        else if (_state == SetupState.SelectingColor)
+        {
+            if (direction > 0)
+            {
+                _colorSelector.ScrollLeft();
+            }
+            else
+            {
+                _colorSelector.ScrollRight();
+            }
+        }
+    }
+
+    private void Confirm()
+    {
+        switch (_state)
+        {
+            case SetupState.Idle:
+                ConfirmOption();
+                break;
+            case SetupState.ChoosingPlayer:
+                ConfirmPlayer();
+                break;
+            case SetupState.SelectingSprite:
+                ConfirmSprite();
+                break;
+            case SetupState.SelectingColor:
+                ConfirmColor();
+                break;
+        }
+    }
+
+    private void Back()
+    {
+        switch (_state)
+        {
+            case SetupState.ChoosingPlayer:
+                ReturnToOptions();
+                break;
+            case SetupState.EnteringName:
+                CancelName();
+                break;
+            case SetupState.SelectingSprite:
+                CancelSprite();
+                break;
+            case SetupState.SelectingColor:
+                CancelColor();
+                break;
+        }
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        // The selectors are placed at full size in the scene, and stay hidden until needed.
+        _selectorScale = _spriteSelector.Scale;
+        _spriteSelector.Scale = HIDDEN_SCALE;
+        _colorSelector.Scale = HIDDEN_SCALE;
+        _nameEntry.Visible = false;
+        _nameEdit.TextSubmitted += OnNameSubmitted;
+        _nameEdit.TextChanged += OnNameTextChanged;
+
+        for (int i = 0; i < _optionLabels.Length; i++)
+        {
+            SetupOption option = (SetupOption)i;
+            MenuOptionLabel label = _optionLabels[i];
+            label.MouseEntered += () => OnOptionMouseEntered(option);
+            label.GuiInput += (InputEvent @event) => OnOptionGuiInput(label, option, @event);
+        }
+        HighlightOption(SetupOption.AddPlayer);
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        base._Input(@event);
+
+        // Mouse input is handled by each button.
+        if (@event is InputEventMouse)
+        {
+            return;
+        }
+
+        // Get the action pressed. Any device can be used, since players join one at a time.
+        Settings.InputAction action = Settings.InputAction.NONE;
+        if (@event is InputEventKey keyEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromKey(keyEvent.Keycode);
+        }
+        else if (@event is InputEventJoypadButton buttonEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromButton(buttonEvent.ButtonIndex);
+        }
+        else if (@event is InputEventJoypadMotion motionEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);
+        }
+
+        // Axis motion is handled before the press check, so releasing the stick resets it.
+        if (action == Settings.InputAction.MOVE_AXIS)
+        {
+            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            return;
+        }
+
+        // Only accept initial presses (no releases or holds).
+        if (@event.IsPressed() == false || @event.IsEcho())
+        {
+            return;
+        }
+
+        // While typing a name, every other input belongs to the text box.
+        if (_state == SetupState.EnteringName && action != Settings.InputAction.BACK)
+        {
+            return;
+        }
+
+        if (action == Settings.InputAction.MOVE_LEFT)
+        {
+            Scroll(-1);
+        }
+        else if (action == Settings.InputAction.MOVE_RIGHT)
+        {
+            Scroll(1);
+        }
+        else if (action == Settings.InputAction.JUMP || action == Settings.InputAction.CONFIRM)
+        {
+            // Eat the press so it isn't also typed into the name text box if this opens it.
+            GetViewport().SetInputAsHandled();
+            Confirm();
+        }
+        else if (action == Settings.InputAction.BACK)
+        {
+            // Eat the press so the name text box doesn't also react to it.
+            GetViewport().SetInputAsHandled();
+            Back();
+        }
+    }
+
+    private void HandleMoveAxis(int device, float axisValue)
+    {
+        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
+        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        {
+            Scroll(Mathf.Sign(axisValue));
+            _deviceJoypadAxisActive[device] = true;
+        }
+        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
+        {
+            _deviceJoypadAxisActive[device] = false;
+        }
+    }
+
+    private void OnOptionMouseEntered(SetupOption option)
+    {
+        if (_state == SetupState.Idle)
+        {
+            HighlightOption(option);
+        }
+    }
+
+    private void OnOptionGuiInput(MenuOptionLabel label, SetupOption option, InputEvent @event)
+    {
+        if (_state != SetupState.Idle)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            label.AcceptEvent();
+            HighlightOption(option);
+            ConfirmOption();
+        }
+    }
+}

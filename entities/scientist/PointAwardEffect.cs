@@ -16,6 +16,12 @@ public partial class PointAwardEffect : Node2D
         _pointLabel.Text = $"+{numPoints}";
     }
 
+    // Moves the effect up by this much, to clear anything shown above the scientist.
+    public void SetRaise(float raise)
+    {
+        _pointLabel.Position += Vector2.Up * raise;
+    }
+
     public void SetColor(Color color)
     {
         _pointLabel.AddThemeColorOverride("font_color", color);

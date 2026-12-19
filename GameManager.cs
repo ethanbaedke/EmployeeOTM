@@ -36,6 +36,7 @@ public partial class GameManager : Node2D
 	[Export] private MatchManager _matchManager;
 	[Export] private Attract _attract;
 	[Export] private PackedScene _lobbyScene;
+	[Export] private PackedScene _tournamentSetupScene;
 
 	private async void GameLoop()
 	{
@@ -50,7 +51,7 @@ public partial class GameManager : Node2D
 					await PlaySingleGame();
 					break;
 				case Attract.MenuOption.Tournament:
-					OTMLogger.Instance.Warn(this, "Tournament is not implemented yet.");
+					await PlayTournament();
 					break;
 				case Attract.MenuOption.Settings:
 					OTMLogger.Instance.Warn(this, "Settings is not implemented yet.");
@@ -81,6 +82,25 @@ public partial class GameManager : Node2D
 
 		// Play match.
 		await _matchManager.StartMatchLoop(FillWithAIEmployees(employeeData));
+	}
+
+	private async Task PlayTournament()
+	{
+		// Leave the attract screen.
+		await _matchManager.BlackPanelInExternal();
+		_attract.HideAttract();
+
+		// Stay in setup until the players leave.
+		TournamentSetup tournamentSetup = _tournamentSetupScene.Instantiate<TournamentSetup>();
+		this.AddChild(tournamentSetup);
+		await _matchManager.BlackPanelOutExternal();
+		await ToSignal(tournamentSetup, TournamentSetup.SignalName.TournamentExited);
+
+		// Return to the attract screen.
+		await _matchManager.BlackPanelInExternal();
+		tournamentSetup.QueueFree();
+		_attract.ShowAttract();
+		await _matchManager.BlackPanelOutExternal();
 	}
 
 	// Returns the given employees plus AI employees, up to 4 total, with unused textures and colors.

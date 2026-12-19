@@ -61,6 +61,12 @@ public partial class SpriteSelector : Node2D
 		}
 	}
 
+	// Drops a scroll that's waiting for the current one to finish, so the selection can't change after it's confirmed.
+	public void CancelQueuedScroll()
+	{
+		_queuedScrollDir = 0;
+	}
+
 	public async void ScrollLeft()
 	{
 		if (_isShifting)

@@ -366,7 +366,7 @@ public partial class Attract : Node2D
         {
             MoveSelection(1);
         }
-        else if (action == Settings.InputAction.JUMP)
+        else if (action == Settings.InputAction.JUMP || action == Settings.InputAction.CONFIRM)
         {
             // Eat the press so it doesn't also join a player in the lobby.
             GetViewport().SetInputAsHandled();
