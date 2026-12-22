@@ -16,11 +16,9 @@ public partial class EmployeeSelector : Node2D
     private Sprite2D _backRight;
     [Export]
     private Sprite2D _right;
+    // Each has a child NameLabel above it, which names whoever it's showing.
     [Export]
     private Sprite2D _center;
-    // Names the employee in the center.
-    [Export]
-    private Label _nameLabel;
 
     private List<EmployeeData> _employees = new List<EmployeeData>();
     private int _employeeIndex = 0;
@@ -107,14 +105,14 @@ public partial class EmployeeSelector : Node2D
         }
 
         _queuedScrollDir = 0;
-        if (_employees.Count <= 1)
+        // With one employee left, scrolling still plays, and lands back on them.
+        if (_employees.Count == 0)
         {
             return;
         }
 
         _isShifting = true;
         _employeeIndex = Mathf.PosMod(_employeeIndex - direction, _employees.Count);
-        _nameLabel.Text = _employees[_employeeIndex].DisplayName;
 
         _animPlayer.Play(direction < 0 ? "scroll_left" : "scroll_right");
         OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
@@ -134,14 +132,12 @@ public partial class EmployeeSelector : Node2D
         UpdateEmployee(_center, 0);
         UpdateEmployee(_right, 1);
         UpdateEmployee(_backRight, 2);
-
-        _nameLabel.Text = _employees.Count > 0 ? _employees[_employeeIndex].DisplayName : "";
     }
 
     private void UpdateEmployee(Sprite2D sprite, int indexOffset)
     {
-        // Don't show the last employee left beside themselves.
-        sprite.Visible = _employees.Count > 1 || (_employees.Count == 1 && indexOffset == 0);
+        // Like the other selectors, the choices wrap around, so the last employee left is shown beside themselves.
+        sprite.Visible = _employees.Count > 0;
         if (sprite.Visible == false)
         {
             return;
@@ -149,6 +145,7 @@ public partial class EmployeeSelector : Node2D
 
         EmployeeData employee = _employees[Mathf.PosMod(_employeeIndex + indexOffset, _employees.Count)];
         sprite.Texture = employee.EmployeeTexture;
+        sprite.GetNode<Label>("NameLabel").Text = employee.DisplayName;
         ShaderMaterial mat = sprite.Material as ShaderMaterial;
         mat.SetShaderParameter("primary", employee.EmpColor.PrimaryColor);
         mat.SetShaderParameter("secondary", employee.EmpColor.SecondaryColor);

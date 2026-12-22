@@ -26,6 +26,14 @@ public partial class SpriteSelector : Node2D
 		return _textures[_textureIndex];
 	}
 
+	// Limits the choices to the given sprites, in the order given. There must be at least one.
+	public void SetTextures(CompressedTexture2D[] textures)
+	{
+		_textures = textures;
+		_textureIndex = 0;
+		UpdateTextures();
+	}
+
 	public void SetColor(EmployeeColor employeeColor)
 	{
 		ShaderMaterial mat = _center.Material as ShaderMaterial;

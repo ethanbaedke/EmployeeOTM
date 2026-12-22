@@ -1,17 +1,18 @@
 [gd_scene format=3 uid="uid://biey44a5xdnd"]
 
-[ext_resource type="Script" uid="uid://bkmpyagv2byr" path="res://ui/WinnersBracket.cs" id="1_bracket"]
+[ext_resource type="Script" uid="uid://bkmpyagv2byr" path="res://ui/TournamentBracket.cs" id="1_bracket"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="2_font"]
 [ext_resource type="PackedScene" uid="uid://d261vd11tss3" path="res://ui/bracket_match.tscn" id="3_match"]
 
-[node name="WinnersBracket" type="Control" node_paths=PackedStringArray("_matches")]
+[node name="WinnersBracket" type="Control" node_paths=PackedStringArray("_matches", "_winnersBox")]
 layout_mode = 3
 anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 script = ExtResource("1_bracket")
-_matches = [NodePath("Round1Match1"), NodePath("Round1Match2"), NodePath("Round1Match3"), NodePath("Round1Match4"), NodePath("Round1Match5"), NodePath("Round1Match6"), NodePath("Round1Match7"), NodePath("Round1Match8"), NodePath("Round2Match1"), NodePath("Round2Match2"), NodePath("Round2Match3"), NodePath("Round2Match4"), NodePath("Round3Match1"), NodePath("Round3Match2"), NodePath("Round4Match1"), NodePath("Winners")]
+_matches = [NodePath("Round1Match1"), NodePath("Round1Match2"), NodePath("Round1Match3"), NodePath("Round1Match4"), NodePath("Round1Match5"), NodePath("Round1Match6"), NodePath("Round1Match7"), NodePath("Round1Match8"), NodePath("Round2Match1"), NodePath("Round2Match2"), NodePath("Round2Match3"), NodePath("Round2Match4"), NodePath("Round3Match1"), NodePath("Round3Match2"), NodePath("Round4Match1")]
+_winnersBox = NodePath("Winners")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0

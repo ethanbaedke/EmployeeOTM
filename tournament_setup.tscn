@@ -7,8 +7,17 @@
 [ext_resource type="PackedScene" uid="uid://crtjetvxkwxpi" path="res://ui/color_selector.tscn" id="5_color"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="6_outline"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="7_background"]
+[ext_resource type="Shader" uid="uid://bfxw6w7c7s14p" path="res://effects/sprite_painter.gdshader" id="8_painter"]
+[ext_resource type="Texture2D" uid="uid://chey6hp3g6q6a" path="res://entities/scientist/scientist.svg" id="9_scientist"]
 
-[node name="TournamentSetup" type="Node2D" node_paths=PackedStringArray("_optionLabels", "_nameEntry", "_nameEdit", "_nameError", "_spriteSelector", "_colorSelector", "_lineupStart", "_lineupEnd")]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_preview"]
+shader = ExtResource("8_painter")
+shader_parameter/primary = Vector3(1, 0, 0)
+shader_parameter/secondary = Vector3(0, 1, 0)
+shader_parameter/tertiary = Vector3(0, 0, 1)
+shader_parameter/modulation = Vector4(1, 1, 1, 1)
+
+[node name="TournamentSetup" type="Node2D" unique_id=1468253943 node_paths=PackedStringArray("_optionLabels", "_nameEntry", "_nameEdit", "_nameError", "_spriteSelector", "_colorSelector", "_confirmation", "_previewSprite", "_previewName", "_confirmLabels", "_lineupStart", "_lineupEnd")]
 script = ExtResource("1_setup")
 _optionLabels = [NodePath("Options/Player/Buttons/Add"), NodePath("Options/Player/Buttons/Edit"), NodePath("Options/Player/Buttons/Remove"), NodePath("Options/Tournament/Buttons/Start"), NodePath("Options/Tournament/Buttons/Exit")]
 _nameEntry = NodePath("NameEntry")
@@ -16,27 +25,31 @@ _nameEdit = NodePath("NameEntry/NameEdit")
 _nameError = NodePath("NameEntry/NameError")
 _spriteSelector = NodePath("SpriteSelector")
 _colorSelector = NodePath("ColorSelector")
+_confirmation = NodePath("Confirmation")
+_previewSprite = NodePath("Confirmation/PreviewSprite")
+_previewName = NodePath("Confirmation/PreviewName")
+_confirmLabels = [NodePath("Confirmation/Choice/Buttons/Yes"), NodePath("Confirmation/Choice/Buttons/No")]
 _lineupStart = NodePath("LineupStart")
 _lineupEnd = NodePath("LineupEnd")
 
-[node name="MiniGameBackground" parent="." instance=ExtResource("7_background")]
+[node name="MiniGameBackground" parent="." unique_id=756535012 instance=ExtResource("7_background")]
 
-[node name="MapOutline" parent="." instance=ExtResource("6_outline")]
+[node name="MapOutline" parent="." unique_id=1280188975 instance=ExtResource("6_outline")]
 
-[node name="Options" type="HBoxContainer" parent="."]
-offset_top = 56.0
+[node name="Options" type="HBoxContainer" parent="." unique_id=1197476798]
+offset_top = 75.0
 offset_right = 1920.0
-offset_bottom = 230.0
+offset_bottom = 249.0
 mouse_filter = 2
 theme_override_constants/separation = 260
 alignment = 1
 
-[node name="Player" type="VBoxContainer" parent="Options"]
+[node name="Player" type="VBoxContainer" parent="Options" unique_id=1000966364]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 32
 
-[node name="Header" type="Label" parent="Options/Player"]
+[node name="Header" type="Label" parent="Options/Player" unique_id=809987954]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -46,13 +59,13 @@ theme_override_font_sizes/font_size = 52
 text = "Player"
 horizontal_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="Options/Player"]
+[node name="Buttons" type="HBoxContainer" parent="Options/Player" unique_id=1448898684]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 90
 alignment = 1
 
-[node name="Add" type="Label" parent="Options/Player/Buttons"]
+[node name="Add" type="Label" parent="Options/Player/Buttons" unique_id=536310129]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -64,7 +77,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Edit" type="Label" parent="Options/Player/Buttons"]
+[node name="Edit" type="Label" parent="Options/Player/Buttons" unique_id=1473292079]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -76,7 +89,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Remove" type="Label" parent="Options/Player/Buttons"]
+[node name="Remove" type="Label" parent="Options/Player/Buttons" unique_id=339145579]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -88,12 +101,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Tournament" type="VBoxContainer" parent="Options"]
+[node name="Tournament" type="VBoxContainer" parent="Options" unique_id=1263655182]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 22
+theme_override_constants/separation = 32
 
-[node name="Header" type="Label" parent="Options/Tournament"]
+[node name="Header" type="Label" parent="Options/Tournament" unique_id=1374592937]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -103,13 +116,13 @@ theme_override_font_sizes/font_size = 52
 text = "Tournament"
 horizontal_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="Options/Tournament"]
+[node name="Buttons" type="HBoxContainer" parent="Options/Tournament" unique_id=509437550]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 90
 alignment = 1
 
-[node name="Start" type="Label" parent="Options/Tournament/Buttons"]
+[node name="Start" type="Label" parent="Options/Tournament/Buttons" unique_id=1028016825]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -121,7 +134,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="Exit" type="Label" parent="Options/Tournament/Buttons"]
+[node name="Exit" type="Label" parent="Options/Tournament/Buttons" unique_id=1404739688]
 layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -133,16 +146,16 @@ horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
 
-[node name="NameEntry" type="VBoxContainer" parent="."]
+[node name="NameEntry" type="VBoxContainer" parent="." unique_id=1105342567]
 offset_left = 610.0
-offset_top = 420.0
+offset_top = 412.0
 offset_right = 1310.0
-offset_bottom = 660.0
+offset_bottom = 652.0
 mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="Prompt" type="Label" parent="NameEntry"]
+[node name="Prompt" type="Label" parent="NameEntry" unique_id=944580233]
 layout_mode = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
@@ -151,7 +164,7 @@ theme_override_font_sizes/font_size = 72
 text = "Enter your name"
 horizontal_alignment = 1
 
-[node name="NameEdit" type="LineEdit" parent="NameEntry"]
+[node name="NameEdit" type="LineEdit" parent="NameEntry" unique_id=1710408473]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 64
@@ -161,7 +174,7 @@ keep_editing_on_text_submit = true
 context_menu_enabled = false
 caret_blink = true
 
-[node name="NameError" type="Label" parent="NameEntry"]
+[node name="NameError" type="Label" parent="NameEntry" unique_id=1943695194]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -170,16 +183,115 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
-[node name="SpriteSelector" parent="." instance=ExtResource("4_sprite")]
-position = Vector2(960, 540)
+[node name="SpriteSelector" parent="." unique_id=473711178 instance=ExtResource("4_sprite")]
+position = Vector2(960, 604)
 scale = Vector2(3, 3)
 
-[node name="ColorSelector" parent="." instance=ExtResource("5_color")]
-position = Vector2(960, 540)
+[node name="Prompt" type="Label" parent="SpriteSelector" unique_id=90657450]
+offset_left = -133.33333
+offset_top = -103.33333
+offset_right = 666.6667
+offset_bottom = -23.333328
+scale = Vector2(0.33333334, 0.33333334)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 64
+text = "Select Sprite"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ColorSelector" parent="." unique_id=627704659 instance=ExtResource("5_color")]
+position = Vector2(960, 604)
 scale = Vector2(3, 3)
 
-[node name="LineupStart" type="Node2D" parent="."]
+[node name="Prompt" type="Label" parent="ColorSelector" unique_id=1740340037]
+offset_left = -133.33333
+offset_top = -103.33333
+offset_right = 666.6667
+offset_bottom = -23.333328
+scale = Vector2(0.33333334, 0.33333334)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 64
+text = "Select Color"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/_edit_use_anchors_ = true
+
+[node name="Confirmation" type="Node2D" parent="." unique_id=1702515750]
+position = Vector2(960, 548)
+
+[node name="PreviewSprite" type="Sprite2D" parent="Confirmation" unique_id=1674146640]
+material = SubResource("ShaderMaterial_preview")
+position = Vector2(-250, 60)
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("9_scientist")
+
+[node name="PreviewName" type="Label" parent="Confirmation" unique_id=963993211]
+offset_left = -650.0
+offset_top = -280.0
+offset_right = 150.0
+offset_bottom = -190.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Choice" type="VBoxContainer" parent="Confirmation" unique_id=1113590260]
+offset_left = -50.0
+offset_top = -120.0
+offset_right = 550.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_constants/separation = 30
+alignment = 1
+
+[node name="Prompt" type="Label" parent="Confirmation/Choice" unique_id=1528625465]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Confirm?"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Confirmation/Choice" unique_id=1491545470]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 120
+alignment = 1
+
+[node name="Yes" type="Label" parent="Confirmation/Choice/Buttons" unique_id=489324968]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Yes"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="No" type="Label" parent="Confirmation/Choice/Buttons" unique_id=827505922]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "No"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="LineupStart" type="Node2D" parent="." unique_id=709892811]
 position = Vector2(140, 1048)
 
-[node name="LineupEnd" type="Node2D" parent="."]
+[node name="LineupEnd" type="Node2D" parent="." unique_id=990640665]
 position = Vector2(1780, 1048)

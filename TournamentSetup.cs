@@ -24,6 +24,8 @@ public partial class TournamentSetup : Node2D
         EnteringName,
         SelectingSprite,
         SelectingColor,
+        // Choosing whether to keep the finished character.
+        Confirming,
         // Leaving the scene, so no more input is accepted.
         Exiting,
     }
@@ -38,6 +40,7 @@ public partial class TournamentSetup : Node2D
     private const float LINEUP_NAME_GAP = 16.0f;
     // Nodes can't be scaled to exactly zero without breaking their transform.
     private static readonly Vector2 HIDDEN_SCALE = new Vector2(0.00001f, 0.00001f);
+    private static readonly Color DISABLED_MODULATE = new Color(1.0f, 1.0f, 1.0f, 0.35f);
 
     // Started is false if the players chose to exit instead.
     [Signal]
@@ -58,6 +61,16 @@ public partial class TournamentSetup : Node2D
     private SpriteSelector _spriteSelector;
     [Export]
     private ColorSelector _colorSelector;
+    // Shows the finished character next to yes and no buttons. Shown and hidden the same way as the selectors.
+    [Export]
+    private Node2D _confirmation;
+    [Export]
+    private Sprite2D _previewSprite;
+    [Export]
+    private Label _previewName;
+    // Yes, then no.
+    [Export]
+    private MenuOptionLabel[] _confirmLabels = new MenuOptionLabel[2];
     // Where the first player stands.
     [Export]
     private Node2D _lineupStart;
@@ -80,6 +93,9 @@ public partial class TournamentSetup : Node2D
     private Vector2 _selectorScale;
     private Tween _spriteSelectorTween = null;
     private Tween _colorSelectorTween = null;
+    private Tween _confirmationTween = null;
+    // Which confirmation button is highlighted.
+    private bool _confirmYesHighlighted = true;
     private Tween _lineupTween = null;
     private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
 
@@ -98,6 +114,35 @@ public partial class TournamentSetup : Node2D
         }
     }
 
+    // Editing, removing and starting all need at least one player.
+    private bool IsOptionEnabled(SetupOption option)
+    {
+        switch (option)
+        {
+            case SetupOption.EditPlayer:
+            case SetupOption.RemovePlayer:
+            case SetupOption.StartTournament:
+                return _players.Count > 0;
+            default:
+                return true;
+        }
+    }
+
+    // Fades out buttons that can't be used. Should be called whenever players join or leave.
+    private void UpdateOptionsEnabled()
+    {
+        for (int i = 0; i < _optionLabels.Length; i++)
+        {
+            _optionLabels[i].Modulate = IsOptionEnabled((SetupOption)i) ? Colors.White : DISABLED_MODULATE;
+        }
+
+        // The highlight can't stay on a button that was just disabled.
+        if (_state == SetupState.Idle && IsOptionEnabled(_selectedOption) == false)
+        {
+            HighlightOption(SetupOption.AddPlayer);
+        }
+    }
+
     private void ClearHighlight()
     {
         foreach (MenuOptionLabel label in _optionLabels)
@@ -108,6 +153,11 @@ public partial class TournamentSetup : Node2D
 
     private void ConfirmOption()
     {
+        if (IsOptionEnabled(_selectedOption) == false)
+        {
+            return;
+        }
+
         switch (_selectedOption)
         {
             case SetupOption.AddPlayer:
@@ -150,8 +200,13 @@ public partial class TournamentSetup : Node2D
 
         OTMLogger.Instance.Info(this, "Adding player.");
 
-        // Starts with a random sprite and color.
-        StartCustomizing(new EmployeeData());
+        // Starts with a random sprite and color that nobody else has.
+        EmployeeData draft = new EmployeeData();
+        CompressedTexture2D[] freeTextures = GetFreeTextures();
+        draft.EmployeeTexture = freeTextures[GD.RandRange(0, freeTextures.Length - 1)];
+        EmployeeColor[] freeColors = GetFreeColors(draft.EmployeeTexture);
+        draft.EmpColor = freeColors[GD.RandRange(0, freeColors.Length - 1)];
+        StartCustomizing(draft);
     }
 
     private void StartChoosingPlayer()
@@ -218,6 +273,7 @@ public partial class TournamentSetup : Node2D
         player.HeldEmployeeData.Free();
         player.QueueFree();
         ArrangeLineup();
+        UpdateOptionsEnabled();
     }
 
     // Gives control back to the buttons, with the last one used still highlighted.
@@ -225,7 +281,7 @@ public partial class TournamentSetup : Node2D
     {
         ChoosePlayer(null);
         _state = SetupState.Idle;
-        HighlightOption(_selectedOption);
+        HighlightOption(IsOptionEnabled(_selectedOption) ? _selectedOption : SetupOption.AddPlayer);
     }
 
     // Goes through choosing a name, sprite and color, starting from the given data.
@@ -235,6 +291,8 @@ public partial class TournamentSetup : Node2D
         ClearHighlight();
 
         _draftEmployee = draft;
+        // Sprites that are taken in every color can't be chosen.
+        _spriteSelector.SetTextures(GetFreeTextures());
         _spriteSelector.SetColor(_draftEmployee.EmpColor);
         _spriteSelector.SetTexture(_draftEmployee.EmployeeTexture);
 
@@ -257,6 +315,28 @@ public partial class TournamentSetup : Node2D
     {
         _nameEdit.ReleaseFocus();
         _nameEntry.Visible = false;
+    }
+
+    // Whether another player already has the given sprite and color together.
+    // The player being edited doesn't count, so they can keep their own.
+    private bool IsLookTaken(CompressedTexture2D texture, EmployeeColor color)
+    {
+        return _players.Exists(player => player != _chosenPlayer
+            && player.HeldEmployeeData.EmployeeTexture == texture
+            && player.HeldEmployeeData.EmpColor == color);
+    }
+
+    // The colors nobody else has with the given sprite.
+    private EmployeeColor[] GetFreeColors(CompressedTexture2D texture)
+    {
+        return Array.FindAll(GameManager.EmployeeColors, color => IsLookTaken(texture, color) == false);
+    }
+
+    // The sprites that still have a color nobody else has with them.
+    // There are more combinations than players, so there's always at least one.
+    private CompressedTexture2D[] GetFreeTextures()
+    {
+        return Array.FindAll(GameManager.EmployeeTextures, texture => GetFreeColors(texture).Length > 0);
     }
 
     // Returns an empty string if the name can be used. Expects surrounding whitespace to already be removed.
@@ -313,8 +393,12 @@ public partial class TournamentSetup : Node2D
         _draftEmployee.EmployeeTexture = _spriteSelector.GetSelectedTexture();
         OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
 
+        // Colors that someone else already has with this sprite can't be chosen.
+        // Start from the color chosen before if it's still free.
+        EmployeeColor[] freeColors = GetFreeColors(_draftEmployee.EmployeeTexture);
+        _colorSelector.SetColors(freeColors);
         _colorSelector.SetSprite(_draftEmployee.EmployeeTexture);
-        _colorSelector.SetColor(_draftEmployee.EmpColor);
+        _colorSelector.SetColor(Array.IndexOf(freeColors, _draftEmployee.EmpColor) != -1 ? _draftEmployee.EmpColor : freeColors[0]);
         // The color selector takes the sprite selector's place.
         TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, HIDDEN_SCALE);
         TweenSelectorScale(_colorSelector, ref _colorSelectorTween, _selectorScale);
@@ -329,6 +413,49 @@ public partial class TournamentSetup : Node2D
         OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
 
         TweenSelectorScale(_colorSelector, ref _colorSelectorTween, HIDDEN_SCALE);
+        ShowConfirmation();
+    }
+
+    // Shows the finished character, and asks whether to keep it.
+    private void ShowConfirmation()
+    {
+        _previewName.Text = _draftEmployee.PlayerName;
+        _previewSprite.Texture = _draftEmployee.EmployeeTexture;
+        ShaderMaterial material = _previewSprite.Material as ShaderMaterial;
+        material.SetShaderParameter("primary", _draftEmployee.EmpColor.PrimaryColor);
+        material.SetShaderParameter("secondary", _draftEmployee.EmpColor.SecondaryColor);
+        material.SetShaderParameter("tertiary", _draftEmployee.EmpColor.TertiaryColor);
+
+        HighlightConfirmChoice(true);
+        TweenSelectorScale(_confirmation, ref _confirmationTween, Vector2.One);
+
+        _state = SetupState.Confirming;
+    }
+
+    private void HighlightConfirmChoice(bool yes)
+    {
+        _confirmYesHighlighted = yes;
+        _confirmLabels[0].SetHighlighted(yes);
+        _confirmLabels[1].SetHighlighted(yes == false);
+    }
+
+    private void ConfirmChoice()
+    {
+        if (_confirmYesHighlighted)
+        {
+            FinishCustomizing();
+        }
+        else
+        {
+            CancelConfirmation();
+        }
+    }
+
+    // Adds the new player, or applies the changes to the one being edited.
+    private void FinishCustomizing()
+    {
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        TweenSelectorScale(_confirmation, ref _confirmationTween, HIDDEN_SCALE);
 
         if (_chosenPlayer == null)
         {
@@ -370,6 +497,15 @@ public partial class TournamentSetup : Node2D
         }
     }
 
+    // Returns to choosing a color, which is still showing the one that was chosen.
+    private void CancelConfirmation()
+    {
+        TweenSelectorScale(_confirmation, ref _confirmationTween, HIDDEN_SCALE);
+        TweenSelectorScale(_colorSelector, ref _colorSelectorTween, _selectorScale);
+
+        _state = SetupState.SelectingColor;
+    }
+
     // Returns to entering a name, which still has the one that was entered.
     private void CancelSprite()
     {
@@ -380,9 +516,12 @@ public partial class TournamentSetup : Node2D
     }
 
     // Returns to choosing a sprite, which is still showing the one that was chosen.
+    // The color they were looking at is kept, and shown on the sprites.
     private void CancelColor()
     {
         _colorSelector.CancelQueuedScroll();
+        _draftEmployee.EmpColor = _colorSelector.GetSelectedColor();
+        _spriteSelector.SetColor(_draftEmployee.EmpColor);
         TweenSelectorScale(_colorSelector, ref _colorSelectorTween, HIDDEN_SCALE);
         TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, _selectorScale);
 
@@ -398,6 +537,7 @@ public partial class TournamentSetup : Node2D
         AddChild(player);
         player.Freeze();
         _players.Add(player);
+        UpdateOptionsEnabled();
 
         // New players appear in place. Existing ones only move if the line had to tighten to fit the new one.
         player.Position = GetLineupPosition(_players.Count - 1);
@@ -453,8 +593,15 @@ public partial class TournamentSetup : Node2D
     {
         if (_state == SetupState.Idle)
         {
-            int index = Mathf.Clamp((int)_selectedOption + direction, 0, _optionLabels.Length - 1);
-            HighlightOption((SetupOption)index);
+            // Skip over disabled buttons. Stay put if there are no enabled ones that way.
+            for (int index = (int)_selectedOption + direction; index >= 0 && index < _optionLabels.Length; index += direction)
+            {
+                if (IsOptionEnabled((SetupOption)index))
+                {
+                    HighlightOption((SetupOption)index);
+                    break;
+                }
+            }
         }
         else if (_state == SetupState.ChoosingPlayer)
         {
@@ -484,6 +631,11 @@ public partial class TournamentSetup : Node2D
                 _colorSelector.ScrollRight();
             }
         }
+        // Yes is on the left, and no is on the right.
+        else if (_state == SetupState.Confirming)
+        {
+            HighlightConfirmChoice(direction < 0);
+        }
     }
 
     private void Confirm()
@@ -501,6 +653,9 @@ public partial class TournamentSetup : Node2D
                 break;
             case SetupState.SelectingColor:
                 ConfirmColor();
+                break;
+            case SetupState.Confirming:
+                ConfirmChoice();
                 break;
         }
     }
@@ -521,6 +676,9 @@ public partial class TournamentSetup : Node2D
             case SetupState.SelectingColor:
                 CancelColor();
                 break;
+            case SetupState.Confirming:
+                CancelConfirmation();
+                break;
         }
     }
 
@@ -532,6 +690,7 @@ public partial class TournamentSetup : Node2D
         _selectorScale = _spriteSelector.Scale;
         _spriteSelector.Scale = HIDDEN_SCALE;
         _colorSelector.Scale = HIDDEN_SCALE;
+        _confirmation.Scale = HIDDEN_SCALE;
         _nameEntry.Visible = false;
         _nameEdit.TextSubmitted += OnNameSubmitted;
         _nameEdit.TextChanged += OnNameTextChanged;
@@ -544,6 +703,15 @@ public partial class TournamentSetup : Node2D
             label.GuiInput += (InputEvent @event) => OnOptionGuiInput(label, option, @event);
         }
         HighlightOption(SetupOption.AddPlayer);
+        UpdateOptionsEnabled();
+
+        for (int i = 0; i < _confirmLabels.Length; i++)
+        {
+            bool yes = i == 0;
+            MenuOptionLabel label = _confirmLabels[i];
+            label.MouseEntered += () => OnConfirmMouseEntered(yes);
+            label.GuiInput += (InputEvent @event) => OnConfirmGuiInput(label, yes, @event);
+        }
     }
 
     public override void _Input(InputEvent @event)
@@ -628,7 +796,7 @@ public partial class TournamentSetup : Node2D
 
     private void OnOptionMouseEntered(SetupOption option)
     {
-        if (_state == SetupState.Idle)
+        if (_state == SetupState.Idle && IsOptionEnabled(option))
         {
             HighlightOption(option);
         }
@@ -636,7 +804,7 @@ public partial class TournamentSetup : Node2D
 
     private void OnOptionGuiInput(MenuOptionLabel label, SetupOption option, InputEvent @event)
     {
-        if (_state != SetupState.Idle)
+        if (_state != SetupState.Idle || IsOptionEnabled(option) == false)
         {
             return;
         }
@@ -646,6 +814,29 @@ public partial class TournamentSetup : Node2D
             label.AcceptEvent();
             HighlightOption(option);
             ConfirmOption();
+        }
+    }
+
+    private void OnConfirmMouseEntered(bool yes)
+    {
+        if (_state == SetupState.Confirming)
+        {
+            HighlightConfirmChoice(yes);
+        }
+    }
+
+    private void OnConfirmGuiInput(MenuOptionLabel label, bool yes, InputEvent @event)
+    {
+        if (_state != SetupState.Confirming)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            label.AcceptEvent();
+            HighlightConfirmChoice(yes);
+            ConfirmChoice();
         }
     }
 }

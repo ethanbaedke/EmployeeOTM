@@ -5,21 +5,36 @@
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="3_background"]
 [ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="4_menuopt"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="5_font"]
+[ext_resource type="PackedScene" uid="uid://aakk2tv6vhvn0" path="res://ui/losers_bracket.tscn" id="6_losers"]
+[ext_resource type="PackedScene" uid="uid://jhhtcs7u0h3xk" path="res://ui/final_match.tscn" id="7_final"]
 
-[node name="Tournament" type="Node2D" node_paths=PackedStringArray("_winnersBracket", "_startMatchLabel")]
+[node name="Tournament" type="Node2D" node_paths=PackedStringArray("_pages", "_winnersBracket", "_losersBracket", "_finalMatch", "_startMatchLabel")]
 script = ExtResource("1_tournament")
-_winnersBracket = NodePath("WinnersBracket")
+_pages = NodePath("Pages")
+_winnersBracket = NodePath("Pages/WinnersBracket")
+_losersBracket = NodePath("Pages/LosersBracket")
+_finalMatch = NodePath("Pages/FinalMatch")
 _startMatchLabel = NodePath("StartMatch")
 
 [node name="MiniGameBackground" parent="." instance=ExtResource("3_background")]
 
-[node name="WinnersBracket" parent="." instance=ExtResource("2_winners")]
+[node name="Pages" type="Node2D" parent="."]
+
+[node name="WinnersBracket" parent="Pages" instance=ExtResource("2_winners")]
+
+[node name="LosersBracket" parent="Pages" instance=ExtResource("6_losers")]
+offset_top = 1080.0
+offset_bottom = 2160.0
+
+[node name="FinalMatch" parent="Pages" instance=ExtResource("7_final")]
+offset_top = 2160.0
+offset_bottom = 3240.0
 
 [node name="StartMatch" type="Label" parent="."]
 offset_left = 760.0
-offset_top = 890.0
+offset_top = 946.0
 offset_right = 1160.0
-offset_bottom = 990.0
+offset_bottom = 1046.0
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24

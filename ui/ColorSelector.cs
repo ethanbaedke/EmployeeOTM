@@ -27,6 +27,14 @@ public partial class ColorSelector : Node2D
         return _colors[_colorIndex];
     }
 
+    // Limits the choices to the given colors, in the order given. There must be at least one.
+    public void SetColors(EmployeeColor[] colors)
+    {
+        _colors = colors;
+        _colorIndex = 0;
+        UpdateColors();
+    }
+
     public void SetSprite(Texture2D texture)
     {
         _backLeft.Texture = texture;

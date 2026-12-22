@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bqn25pedu3df1"]
+
+[ext_resource type="Script" uid="uid://bkmpyagv2byr" path="res://ui/TournamentBracket.cs" id="1_bracket"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="2_font"]
+[ext_resource type="PackedScene" uid="uid://d261vd11tss3" path="res://ui/bracket_match.tscn" id="3_match"]
+
+[sub_resource type="Theme" id="Theme_large"]
+Label/colors/font_outline_color = Color(0, 0, 0, 1)
+Label/constants/outline_size = 24
+Label/font_sizes/font_size = 96
+Label/fonts/font = ExtResource("2_font")
+
+[node name="FinalMatch" type="Control" node_paths=PackedStringArray("_matches")]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("1_bracket")
+_bracket = 2
+_matches = [NodePath("Final")]
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_top = 44.0
+offset_right = 1920.0
+offset_bottom = 124.0
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 64
+text = "Final Match"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Final" parent="." instance=ExtResource("3_match")]
+layout_mode = 0
+offset_left = 560.0
+offset_top = 200.0
+offset_right = 1360.0
+offset_bottom = 800.0
+theme = SubResource("Theme_large")

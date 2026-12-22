@@ -430,7 +430,7 @@ _data = {
 &"scroll_right": SubResource("Animation_3ijvl")
 }
 
-[node name="EmployeeSelector" type="Node2D" node_paths=PackedStringArray("_animPlayer", "_backLeft", "_left", "_backRight", "_right", "_center", "_nameLabel")]
+[node name="EmployeeSelector" type="Node2D" node_paths=PackedStringArray("_animPlayer", "_backLeft", "_left", "_backRight", "_right", "_center")]
 script = ExtResource("1_hj23f")
 _animPlayer = NodePath("AnimationPlayer")
 _backLeft = NodePath("BackLeftEmployee")
@@ -438,7 +438,6 @@ _left = NodePath("LeftEmployee")
 _backRight = NodePath("BackRightEmployee")
 _right = NodePath("RightEmployee")
 _center = NodePath("CenterEmployee")
-_nameLabel = NodePath("NameLabel")
 
 [node name="BackLeftEmployee" type="Sprite2D" parent="."]
 modulate = Color(0.5, 0.5, 0.5, 1)
@@ -481,10 +480,78 @@ region_rect = Rect2(0, 0, 64, 64)
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_m4c8g")
 
-[node name="NameLabel" type="Label" parent="."]
-offset_top = -122.0
-offset_bottom = -88.0
-grow_horizontal = 2
+[node name="NameLabel" type="Label" parent="BackLeftEmployee"]
+offset_left = -1333.3334
+z_index = 10
+z_as_relative = false
+offset_top = -653.3333
+offset_right = -933.3334
+offset_bottom = -619.3333
+scale = Vector2(6.6666665, 6.6666665)
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="LeftEmployee"]
+offset_left = -1333.3334
+z_index = 10
+z_as_relative = false
+offset_top = -653.3333
+offset_right = -933.3334
+offset_bottom = -619.3333
+scale = Vector2(6.6666665, 6.6666665)
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="BackRightEmployee"]
+offset_left = -1333.3334
+z_index = 10
+z_as_relative = false
+offset_top = -653.3333
+offset_right = -933.3334
+offset_bottom = -619.3333
+scale = Vector2(6.6666665, 6.6666665)
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="RightEmployee"]
+offset_left = -1333.3334
+z_index = 10
+z_as_relative = false
+offset_top = -653.3333
+offset_right = -933.3334
+offset_bottom = -619.3333
+scale = Vector2(6.6666665, 6.6666665)
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 10
+theme_override_fonts/font = ExtResource("9_font")
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="CenterEmployee"]
+offset_left = -1333.3334
+z_index = 10
+z_as_relative = false
+offset_top = -653.3333
+offset_right = -933.3334
+offset_bottom = -619.3333
+scale = Vector2(6.6666665, 6.6666665)
 mouse_filter = 2
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 10

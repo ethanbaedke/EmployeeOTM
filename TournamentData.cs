@@ -1,25 +1,62 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
-// Who is in a tournament, and where they are in the winners bracket.
+// Which part of a double elimination tournament a match is in.
+public enum BracketType
+{
+    Winners,
+    Losers,
+    Final,
+}
+
+// Who is in a double elimination tournament, and where they are in it.
+// Winners of a winners bracket match move on in the winners bracket, and its losers drop to the losers bracket.
+// Losers of a losers bracket match are out. The winners of both brackets meet in the final match.
 public class TournamentData
 {
     public const int PLAYER_COUNT = 32;
     public const int PLAYERS_PER_MATCH = 4;
     public const int ADVANCING_PER_MATCH = 2;
+    // Only first place wins the final match.
+    public const int FINAL_WINNER_COUNT = 1;
+    // Every match is split into a top and bottom half. Each half is filled by the players who moved on from (or dropped out of) one earlier match.
+    public const int HALF_SIZE = PLAYERS_PER_MATCH / 2;
     public const int FIRST_ROUND_MATCH_COUNT = PLAYER_COUNT / PLAYERS_PER_MATCH;
+
+    private class Match
+    {
+        public BracketType Bracket;
+        // Its order in the tournament, which is the order matches are played in. -1 until it's scheduled.
+        public int Index = -1;
+        public EmployeeData[] Players = new EmployeeData[PLAYERS_PER_MATCH];
+        // The match whose players fill each half. Null for halves filled at the start of the tournament.
+        public Match[] Feeders = new Match[2];
+        // The match and half that the winners go to next. Null for the final match.
+        public Match WinnersMatch;
+        public int WinnersHalf;
+        // The match and half that the losers go to next. Null if losing knocks them out.
+        public Match LosersMatch;
+        public int LosersHalf;
+        // Everyone in the match from first to last place. Null until it's finished.
+        public EmployeeData[] Placement;
+
+        public int WinnerCount => Bracket == BracketType.Final ? FINAL_WINNER_COUNT : ADVANCING_PER_MATCH;
+    }
 
     // Everyone in the tournament, including AI.
     public EmployeeData[] Players { get; private set; }
-    // The players in each round, from all 32 down to the 2 who win the bracket. Null for spots that aren't decided yet.
-    // Every 4 in a row play a match, and the 2 who move on from match N take spots N * 2 and N * 2 + 1 of the next round.
-    public EmployeeData[][] WinnersRounds { get; private set; }
 
-    // Counts through every match in the bracket in the order they're played, which is round by round.
-    // Equal to the number of matches once the bracket is finished.
+    // Every match in the order they're played.
+    private Match[] _matches;
+    // The matches of each bracket ordered by round, then by match, from top to bottom.
+    private Dictionary<BracketType, List<Match>> _bracketMatches = new Dictionary<BracketType, List<Match>>();
+
+    public int MatchCount => _matches.Length;
+    // Counts through every match in the order they're played. Equal to the number of matches once the tournament is finished.
     public int NextMatchIndex { get; private set; } = 0;
-    public bool IsWinnersBracketFinished => GetMatchRound(NextMatchIndex, out _) == WinnersRounds.Length - 1;
+    public bool IsFinished => NextMatchIndex >= _matches.Length;
 
     // Adds AI to the given players until the tournament is full, then places everyone randomly in the first round.
     public TournamentData(IEnumerable<EmployeeData> players)
@@ -28,59 +65,85 @@ public class TournamentData
         FillWithAI(filledPlayers);
         Players = filledPlayers.ToArray();
 
-        List<EmployeeData[]> rounds = new List<EmployeeData[]>();
-        for (int count = PLAYER_COUNT; count >= ADVANCING_PER_MATCH; count = count / PLAYERS_PER_MATCH * ADVANCING_PER_MATCH)
-        {
-            rounds.Add(new EmployeeData[count]);
-        }
-        WinnersRounds = rounds.ToArray();
+        BuildMatches();
 
-        Players.CopyTo(WinnersRounds[0], 0);
+        List<Match> firstRound = _bracketMatches[BracketType.Winners].GetRange(0, FIRST_ROUND_MATCH_COUNT);
+        EmployeeData[] seeding = (EmployeeData[])Players.Clone();
         // TODO: Temporarily disabled for testing, so the first matches have as many real players as possible.
-        // Random.Shared.Shuffle(WinnersRounds[0]);
+        // Random.Shared.Shuffle(seeding);
+        for (int i = 0; i < seeding.Length; i++)
+        {
+            firstRound[i / PLAYERS_PER_MATCH].Players[i % PLAYERS_PER_MATCH] = seeding[i];
+        }
     }
 
-    // Which match the winners of the given match play in next. Two matches in a row lead to the same one.
-    // For the final match, this is one past the last match, which stands for the spots of the bracket's winners.
-    public static int GetFollowingMatchIndex(int matchIndex)
+    // The bracket the given match is in.
+    public BracketType GetMatchBracket(int matchIndex)
     {
-        return FIRST_ROUND_MATCH_COUNT + matchIndex / 2;
+        return _matches[matchIndex].Bracket;
     }
 
-    // The players in the given match, with null for any that aren't decided yet.
-    // One past the last match gives the winners of the bracket.
-    public EmployeeData[] GetMatchPlayers(int matchIndex)
+    // The indices of the matches in the given bracket, ordered by round, then by match from top to bottom.
+    public int[] GetBracketMatches(BracketType bracket)
     {
-        int round = GetMatchRound(matchIndex, out int match);
-        int count = Mathf.Min(PLAYERS_PER_MATCH, WinnersRounds[round].Length);
-        return WinnersRounds[round].AsSpan(match * PLAYERS_PER_MATCH, count).ToArray();
+        return _bracketMatches[bracket].ConvertAll(match => match.Index).ToArray();
     }
 
-    // The players who moved on from the given match, which must be finished.
+    // The match the winners of the given match play in next, and which half of it they fill. -1 for the final match.
+    public int GetWinnersMatch(int matchIndex, out int half)
+    {
+        Match match = _matches[matchIndex];
+        half = match.WinnersHalf;
+        return match.WinnersMatch?.Index ?? -1;
+    }
+
+    // The players in the given match as of when only the given number of matches had been played.
+    // Spots that weren't decided yet are null.
+    public EmployeeData[] GetMatchPlayers(int matchIndex, int finishedMatchCount)
+    {
+        Match match = _matches[matchIndex];
+        EmployeeData[] players = (EmployeeData[])match.Players.Clone();
+        for (int half = 0; half < match.Feeders.Length; half++)
+        {
+            if (match.Feeders[half] != null && match.Feeders[half].Index >= finishedMatchCount)
+            {
+                Array.Clear(players, half * HALF_SIZE, HALF_SIZE);
+            }
+        }
+        return players;
+    }
+
+    // The players who won the given match, which must be finished.
     public EmployeeData[] GetMatchWinners(int matchIndex)
     {
-        int round = GetMatchRound(matchIndex, out int match);
-        return WinnersRounds[round + 1].AsSpan(match * ADVANCING_PER_MATCH, ADVANCING_PER_MATCH).ToArray();
+        Match match = _matches[matchIndex];
+        return match.Placement.AsSpan(0, match.WinnerCount).ToArray();
     }
 
-    // The players in the next match. The bracket must not be finished.
+    // The players in the next match. The tournament must not be finished.
     public EmployeeData[] GetNextMatchPlayers()
     {
-        return GetMatchPlayers(NextMatchIndex);
+        return GetMatchPlayers(NextMatchIndex, NextMatchIndex);
     }
 
-    // Moves the best players of the next match on to the following round. Expects players ordered from first to last place.
+    // Moves the winners of the next match on, and the losers down to the losers bracket if they aren't out yet.
+    // Expects players ordered from first to last place.
     public void FinishNextMatch(EmployeeData[] placement)
     {
-        int round = GetMatchRound(NextMatchIndex, out int match);
-        for (int i = 0; i < ADVANCING_PER_MATCH; i++)
+        Match match = _matches[NextMatchIndex];
+        match.Placement = (EmployeeData[])placement.Clone();
+        if (match.WinnersMatch != null)
         {
-            WinnersRounds[round + 1][match * ADVANCING_PER_MATCH + i] = placement[i];
+            Array.Copy(placement, 0, match.WinnersMatch.Players, match.WinnersHalf * HALF_SIZE, HALF_SIZE);
+        }
+        if (match.LosersMatch != null)
+        {
+            Array.Copy(placement, match.WinnerCount, match.LosersMatch.Players, match.LosersHalf * HALF_SIZE, HALF_SIZE);
         }
         NextMatchIndex++;
     }
 
-    // Whether the next match has no real players in it. The bracket must not be finished.
+    // Whether the next match has no real players in it. The tournament must not be finished.
     public bool IsNextMatchAllAI()
     {
         return Array.TrueForAll(GetNextMatchPlayers(), player => player.PlayerName.Length == 0);
@@ -94,20 +157,6 @@ public class TournamentData
         FinishNextMatch(placement);
     }
 
-    // Returns the round the given match is in, and which match of that round it is.
-    // One past the last match gives the last round, which only holds the winners.
-    private int GetMatchRound(int matchIndex, out int match)
-    {
-        int round = 0;
-        match = matchIndex;
-        while (round < WinnersRounds.Length - 1 && match >= WinnersRounds[round].Length / PLAYERS_PER_MATCH)
-        {
-            match -= WinnersRounds[round].Length / PLAYERS_PER_MATCH;
-            round++;
-        }
-        return round;
-    }
-
     // Employee data isn't in the tree, so it must be freed by hand once the tournament is over.
     public void FreePlayers()
     {
@@ -117,9 +166,161 @@ public class TournamentData
         }
     }
 
+    // Lays out both brackets and the final match, then decides the order they're played in.
+    private void BuildMatches()
+    {
+        // Winners bracket: 8, 4, 2, then 1 match. The winners of two matches in a row meet in the next round.
+        List<List<Match>> winnersRounds = new List<List<Match>>();
+        for (int count = FIRST_ROUND_MATCH_COUNT; count >= 1; count /= 2)
+        {
+            List<Match> round = CreateRound(BracketType.Winners, count);
+            if (winnersRounds.Count > 0)
+            {
+                List<Match> previous = winnersRounds[^1];
+                for (int i = 0; i < previous.Count; i++)
+                {
+                    Feed(previous[i], round[i / 2], i % 2, true);
+                }
+            }
+            winnersRounds.Add(round);
+        }
+
+        // Losers bracket: each round takes the winners of the last losers round, plus the losers of the winners round of the same number.
+        // With 32 players that's 4, 4, 3, 2, then 1 match.
+        List<List<Match>> losersRounds = new List<List<Match>>();
+        List<Match> moving = new List<Match>();
+        for (int roundNumber = 0; ; roundNumber++)
+        {
+            List<Match> dropping = roundNumber < winnersRounds.Count ? new List<Match>(winnersRounds[roundNumber]) : new List<Match>();
+            int groupCount = moving.Count + dropping.Count;
+            if (groupCount < 2)
+            {
+                break;
+            }
+
+            List<Match> round = CreateRound(BracketType.Losers, groupCount / 2);
+            // Players dropping in after the first round are fed in reverse, so they're less likely to face the same people again.
+            if (roundNumber > 0)
+            {
+                dropping.Reverse();
+            }
+
+            // Matches with only players from the losers bracket come first, then ones split between the brackets, then ones with only dropped players.
+            int mixedCount = Mathf.Min(moving.Count, dropping.Count);
+            int onlyMovingCount = (moving.Count - mixedCount) / 2;
+            int movingIndex = 0;
+            int droppingIndex = 0;
+            for (int i = 0; i < round.Count; i++)
+            {
+                for (int half = 0; half < 2; half++)
+                {
+                    bool fromMoving = i < onlyMovingCount || (i < onlyMovingCount + mixedCount && half == 0);
+                    if (fromMoving)
+                    {
+                        Feed(moving[movingIndex++], round[i], half, true);
+                    }
+                    else
+                    {
+                        Feed(dropping[droppingIndex++], round[i], half, false);
+                    }
+                }
+            }
+
+            losersRounds.Add(round);
+            moving = round;
+        }
+
+        // The final match: the winners of the winners bracket on top, and of the losers bracket on the bottom.
+        Match final = CreateRound(BracketType.Final, 1)[0];
+        Feed(winnersRounds[^1][0], final, 0, true);
+        Feed(losersRounds[^1][0], final, 1, true);
+
+        ScheduleMatches(winnersRounds, losersRounds, final);
+    }
+
+    // Adds a round of matches to the end of its bracket.
+    private List<Match> CreateRound(BracketType bracket, int count)
+    {
+        List<Match> round = new List<Match>();
+        for (int i = 0; i < count; i++)
+        {
+            round.Add(new Match { Bracket = bracket });
+        }
+
+        if (_bracketMatches.ContainsKey(bracket) == false)
+        {
+            _bracketMatches[bracket] = new List<Match>();
+        }
+        _bracketMatches[bracket].AddRange(round);
+        return round;
+    }
+
+    // Sends either the winners or the losers of a match to a half of another match.
+    private static void Feed(Match from, Match to, int half, bool winners)
+    {
+        if (winners)
+        {
+            from.WinnersMatch = to;
+            from.WinnersHalf = half;
+        }
+        else
+        {
+            from.LosersMatch = to;
+            from.LosersHalf = half;
+        }
+        to.Feeders[half] = from;
+    }
+
+    // Plays the winners bracket round by round, but switches to a losers bracket round as soon as all of its players are decided.
+    // The final match is last.
+    private void ScheduleMatches(List<List<Match>> winnersRounds, List<List<Match>> losersRounds, Match final)
+    {
+        List<Match> order = new List<Match>();
+        int nextWinnersRound = 0;
+        int nextLosersRound = 0;
+        while (nextWinnersRound < winnersRounds.Count || nextLosersRound < losersRounds.Count)
+        {
+            List<Match> round;
+            if (nextLosersRound < losersRounds.Count && IsRoundReady(losersRounds[nextLosersRound]))
+            {
+                round = losersRounds[nextLosersRound++];
+            }
+            else
+            {
+                round = winnersRounds[nextWinnersRound++];
+            }
+
+            foreach (Match match in round)
+            {
+                match.Index = order.Count;
+                order.Add(match);
+            }
+        }
+
+        final.Index = order.Count;
+        order.Add(final);
+        _matches = order.ToArray();
+    }
+
+    // Whether every match that fills the given round has been scheduled.
+    private static bool IsRoundReady(List<Match> round)
+    {
+        return round.TrueForAll(match => Array.TrueForAll(match.Feeders, feeder => feeder == null || feeder.Index >= 0));
+    }
+
     // Each AI gets a sprite and color combination that nobody else has, for as long as there are any left.
+    // Each also gets a random name that nobody else has.
     private static void FillWithAI(List<EmployeeData> players)
     {
+        HashSet<string> usedNames = new HashSet<string>();
+        foreach (EmployeeData player in players)
+        {
+            usedNames.Add(NormalizeName(player.PlayerName));
+        }
+        List<string> unusedNames = new List<string>(AINames.NAMES);
+        unusedNames.RemoveAll(name => usedNames.Contains(NormalizeName(name)));
+        Random.Shared.Shuffle(System.Runtime.InteropServices.CollectionsMarshal.AsSpan(unusedNames));
+
         List<(CompressedTexture2D Texture, EmployeeColor Color)> unusedLooks = GetAllLooks();
         foreach (EmployeeData player in players)
         {
@@ -139,8 +340,20 @@ public class TournamentData
             ai.EmployeeTexture = unusedLooks[lookIndex].Texture;
             ai.EmpColor = unusedLooks[lookIndex].Color;
             unusedLooks.RemoveAt(lookIndex);
+            // There are more names than AI, but fall back to the default name just in case.
+            if (unusedNames.Count > 0)
+            {
+                ai.AIName = unusedNames[^1];
+                unusedNames.RemoveAt(unusedNames.Count - 1);
+            }
             players.Add(ai);
         }
+    }
+
+    // Names are the same if they only differ by case or whitespace.
+    private static string NormalizeName(string name)
+    {
+        return string.Concat(name.Where(character => char.IsWhiteSpace(character) == false)).ToLowerInvariant();
     }
 
     private static List<(CompressedTexture2D Texture, EmployeeColor Color)> GetAllLooks()

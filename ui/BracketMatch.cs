@@ -14,7 +14,7 @@ public partial class BracketMatch : Panel
     // Drawn over the normal outline. Its alpha is animated to fade the highlight in and out.
     [Export]
     private Panel _highlight;
-    // Seconds for the highlight to fade in, and again to fade back out.
+    // Seconds for the highlight to fade in when the match is selected, and back out when it's done.
     [Export]
     private float _highlightFadeDuration = 0.6f;
     [Export]
@@ -25,40 +25,32 @@ public partial class BracketMatch : Panel
     private Color _loserNameColor = new Color(1.0f, 0.35f, 0.3f);
 
     private Tween _highlightTween = null;
+    private bool _highlighted = false;
     // Matches the order of _nameLabels.
     private EmployeeData[] _players = new EmployeeData[0];
 
-    // Makes the outline of the box stand out, fading in and out until it's stopped.
+    // Fades in an outline that makes the box stand out, which stays until it's stopped.
     public void StartHighlight()
     {
+        _highlighted = true;
         _highlightTween?.Kill();
-        SetHighlightAlpha(0.0f);
-
-        // Each loop starts and ends invisible.
-        _highlightTween = CreateTween().SetLoops().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        _highlightTween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
         _highlightTween.TweenProperty(_highlight, "modulate:a", 1.0f, _highlightFadeDuration);
-        _highlightTween.TweenProperty(_highlight, "modulate:a", 0.0f, _highlightFadeDuration);
     }
 
-    // Waits for the highlight to finish fading out before stopping it.
+    // Fades the outline back out, and waits for it to finish.
     public async Task StopHighlight()
     {
-        if (_highlightTween == null)
+        if (_highlighted == false)
         {
             return;
         }
 
-        await ToSignal(_highlightTween, Tween.SignalName.LoopFinished);
-        _highlightTween.Kill();
-        _highlightTween = null;
-        SetHighlightAlpha(0.0f);
-    }
-
-    private void SetHighlightAlpha(float alpha)
-    {
-        Color modulate = _highlight.Modulate;
-        modulate.A = alpha;
-        _highlight.Modulate = modulate;
+        _highlighted = false;
+        _highlightTween?.Kill();
+        _highlightTween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+        _highlightTween.TweenProperty(_highlight, "modulate:a", 0.0f, _highlightFadeDuration);
+        await ToSignal(_highlightTween, Tween.SignalName.Finished);
     }
 
     // Null players haven't been decided yet, so their spots are left blank. Labels without a spot are hidden.
