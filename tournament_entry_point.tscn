@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://TournamentEntryPoint.cs" id="1_entry"]
+[ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_outline"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
+
+[node name="TournamentEntryPoint" type="Node2D" node_paths=PackedStringArray("_optionLabels")]
+script = ExtResource("1_entry")
+_optionLabels = [NodePath("Options/New"), NodePath("Options/Load"), NodePath("Options/Back")]
+
+[node name="MiniGameBackground" parent="." instance=ExtResource("5_background")]
+
+[node name="MapOutline" parent="." instance=ExtResource("4_outline")]
+
+[node name="Header" type="Label" parent="."]
+offset_top = 180.0
+offset_right = 1920.0
+offset_bottom = 300.0
+theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 96
+text = "Tournament"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Options" type="VBoxContainer" parent="."]
+offset_top = 380.0
+offset_right = 1920.0
+offset_bottom = 880.0
+mouse_filter = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="New" type="Label" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "New Tournament"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Load" type="Label" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Load Tournament"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Back" type="Label" parent="Options"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Back"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")

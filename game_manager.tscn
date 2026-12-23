@@ -10,13 +10,17 @@
 [ext_resource type="PackedScene" uid="uid://csy5jicjcum4g" path="res://tournament_setup.tscn" id="8_tsetup"]
 [ext_resource type="PackedScene" uid="uid://cn5lbp0wdvv1" path="res://tournament.tscn" id="9_tourn"]
 [ext_resource type="PackedScene" uid="uid://cbxht300h2dg" path="res://tournament_lobby.tscn" id="10_tlobby"]
+[ext_resource type="PackedScene" path="res://tournament_entry_point.tscn" id="11_tentry"]
+[ext_resource type="PackedScene" path="res://tournament_load.tscn" id="12_tload"]
 
 [node name="GameManager" type="Node2D" unique_id=2034387908 node_paths=PackedStringArray("_matchManager", "_attract")]
 script = ExtResource("1_70yv6")
 _matchManager = NodePath("MatchManager")
 _attract = NodePath("Attract")
 _lobbyScene = ExtResource("3_o2178")
+_tournamentEntryPointScene = ExtResource("11_tentry")
 _tournamentSetupScene = ExtResource("8_tsetup")
+_tournamentLoadScene = ExtResource("12_tload")
 _tournamentScene = ExtResource("9_tourn")
 _tournamentLobbyScene = ExtResource("10_tlobby")
 

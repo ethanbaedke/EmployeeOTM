@@ -8,13 +8,14 @@
 [ext_resource type="PackedScene" uid="uid://aakk2tv6vhvn0" path="res://ui/losers_bracket.tscn" id="6_losers"]
 [ext_resource type="PackedScene" uid="uid://jhhtcs7u0h3xk" path="res://ui/final_match.tscn" id="7_final"]
 
-[node name="Tournament" type="Node2D" node_paths=PackedStringArray("_pages", "_winnersBracket", "_losersBracket", "_finalMatch", "_startMatchLabel")]
+[node name="Tournament" type="Node2D" node_paths=PackedStringArray("_pages", "_winnersBracket", "_losersBracket", "_finalMatch", "_startMatchLabel", "_backLabel")]
 script = ExtResource("1_tournament")
 _pages = NodePath("Pages")
 _winnersBracket = NodePath("Pages/WinnersBracket")
 _losersBracket = NodePath("Pages/LosersBracket")
 _finalMatch = NodePath("Pages/FinalMatch")
-_startMatchLabel = NodePath("StartMatch")
+_startMatchLabel = NodePath("Buttons/StartMatch")
+_backLabel = NodePath("Buttons/Back")
 
 [node name="MiniGameBackground" parent="." instance=ExtResource("3_background")]
 
@@ -30,17 +31,34 @@ offset_bottom = 2160.0
 offset_top = 2160.0
 offset_bottom = 3240.0
 
-[node name="StartMatch" type="Label" parent="."]
-offset_left = 760.0
+[node name="Buttons" type="HBoxContainer" parent="."]
 offset_top = 946.0
-offset_right = 1160.0
+offset_right = 1920.0
 offset_bottom = 1046.0
+mouse_filter = 2
+theme_override_constants/separation = 80
+alignment = 1
+
+[node name="StartMatch" type="Label" parent="Buttons"]
+layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
 theme_override_fonts/font = ExtResource("5_font")
 theme_override_font_sizes/font_size = 72
 text = "Start Match"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_menuopt")
+
+[node name="Back" type="Label" parent="Buttons"]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 72
+text = "Back"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("4_menuopt")

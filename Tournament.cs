@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 // Shows a tournament between matches. GameManager plays the matches, then shows this again with the results.
@@ -8,6 +9,15 @@ using System.Threading.Tasks;
 // and the view scrolls to whichever one has the next match.
 public partial class Tournament : Node2D
 {
+    private enum TournamentOption
+    {
+        StartMatch,
+        Back,
+    }
+
+    // Matches the thresholds used in Lobby.
+    private const float AXIS_PRESS_THRESHOLD = 0.8f;
+    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
     private static readonly Color DISABLED_MODULATE = new Color(1.0f, 1.0f, 1.0f, 0.35f);
 
     // StartMatch is false if the players chose to leave the tournament instead.
@@ -25,6 +35,9 @@ public partial class Tournament : Node2D
     private TournamentBracket _finalMatch;
     [Export]
     private MenuOptionLabel _startMatchLabel;
+    // To the right of start match. Leaves the tournament.
+    [Export]
+    private MenuOptionLabel _backLabel;
     // Seconds to wait after showing the results of a match, before moving on to the next one.
     [Export]
     private float _pauseAfterResults = 0.5f;
@@ -34,6 +47,9 @@ public partial class Tournament : Node2D
 
     private TournamentData _data;
     private bool _startMatchEnabled = false;
+    // Start match stays selected while it's disabled, but isn't highlighted until it can be used.
+    private TournamentOption _selectedOption = TournamentOption.StartMatch;
+    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
     private bool _hasNewResults = false;
     // Set once the players have chosen what to do, so no more input is accepted.
     private bool _finished = false;
@@ -68,6 +84,8 @@ public partial class Tournament : Node2D
         {
             OTMLogger.Instance.Info(this, $"Skipping match {_data.NextMatchIndex + 1}, since it's all AI.");
             _data.SkipNextMatch();
+            // Skipped matches count as played, so they aren't skipped differently after a load.
+            OTMSaveData.Instance.SaveTournament(_data);
             await ShowLastResults();
         }
 
@@ -79,6 +97,10 @@ public partial class Tournament : Node2D
 
         // There's nothing left to start once the tournament is finished.
         _startMatchLabel.Visible = _data.IsFinished == false;
+        if (_startMatchLabel.Visible == false)
+        {
+            _selectedOption = TournamentOption.Back;
+        }
         SetStartMatchEnabled(_startMatchLabel.Visible);
     }
 
@@ -141,8 +163,25 @@ public partial class Tournament : Node2D
     {
         _startMatchEnabled = enabled;
         _startMatchLabel.Modulate = enabled ? Colors.White : DISABLED_MODULATE;
-        // It's the only option, so it's always selected when it can be used.
-        _startMatchLabel.SetHighlighted(enabled);
+        UpdateHighlights();
+    }
+
+    private void UpdateHighlights()
+    {
+        _startMatchLabel.SetHighlighted(_selectedOption == TournamentOption.StartMatch && _startMatchEnabled);
+        _backLabel.SetHighlighted(_selectedOption == TournamentOption.Back);
+    }
+
+    // Start match can't be selected while it's disabled.
+    private void SelectOption(TournamentOption option)
+    {
+        if (_finished || (option == TournamentOption.StartMatch && _startMatchEnabled == false))
+        {
+            return;
+        }
+
+        _selectedOption = option;
+        UpdateHighlights();
     }
 
     private void Finish(bool startMatch)
@@ -155,6 +194,15 @@ public partial class Tournament : Node2D
         OTMLogger.Instance.Info(this, startMatch ? "Starting tournament match." : "Exiting tournament.");
         _finished = true;
         EmitSignal(SignalName.TournamentFinished, startMatch);
+    }
+
+    private void OnBackGuiInput(InputEvent @event)
+    {
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            _backLabel.AcceptEvent();
+            Finish(false);
+        }
     }
 
     private void OnStartMatchGuiInput(InputEvent @event)
@@ -171,14 +219,17 @@ public partial class Tournament : Node2D
         base._Ready();
 
         _startMatchLabel.GuiInput += OnStartMatchGuiInput;
+        _startMatchLabel.MouseEntered += () => SelectOption(TournamentOption.StartMatch);
+        _backLabel.GuiInput += OnBackGuiInput;
+        _backLabel.MouseEntered += () => SelectOption(TournamentOption.Back);
     }
 
     public override void _Input(InputEvent @event)
     {
         base._Input(@event);
 
-        // Only accept initial presses (no releases or holds).
-        if (@event.IsPressed() == false || @event.IsEcho())
+        // Mouse input is handled by each button.
+        if (@event is InputEventMouse)
         {
             return;
         }
@@ -192,14 +243,53 @@ public partial class Tournament : Node2D
         {
             action = OTMSaveData.Instance.Settings.GetActionFromButton(buttonEvent.ButtonIndex);
         }
-
-        if (action == Settings.InputAction.JUMP || action == Settings.InputAction.CONFIRM)
+        else if (@event is InputEventJoypadMotion motionEvent)
         {
-            Finish(true);
+            action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);
+        }
+
+        // Axis motion is handled before the press check, so releasing the stick resets it.
+        if (action == Settings.InputAction.MOVE_AXIS)
+        {
+            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            return;
+        }
+
+        // Only accept initial presses (no releases or holds).
+        if (@event.IsPressed() == false || @event.IsEcho())
+        {
+            return;
+        }
+
+        if (action == Settings.InputAction.MOVE_LEFT)
+        {
+            SelectOption(TournamentOption.StartMatch);
+        }
+        else if (action == Settings.InputAction.MOVE_RIGHT)
+        {
+            SelectOption(TournamentOption.Back);
+        }
+        else if (action == Settings.InputAction.JUMP || action == Settings.InputAction.CONFIRM)
+        {
+            Finish(_selectedOption == TournamentOption.StartMatch);
         }
         else if (action == Settings.InputAction.BACK)
         {
             Finish(false);
+        }
+    }
+
+    private void HandleMoveAxis(int device, float axisValue)
+    {
+        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
+        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        {
+            SelectOption(axisValue < 0.0f ? TournamentOption.StartMatch : TournamentOption.Back);
+            _deviceJoypadAxisActive[device] = true;
+        }
+        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
+        {
+            _deviceJoypadAxisActive[device] = false;
         }
     }
 }

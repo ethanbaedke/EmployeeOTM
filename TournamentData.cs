@@ -47,6 +47,9 @@ public class TournamentData
 
     // Everyone in the tournament, including AI.
     public EmployeeData[] Players { get; private set; }
+    // Names the tournament's save file.
+    public string SaveId { get; private set; }
+    public DateTime CreatedAt { get; private set; }
 
     // Every match in the order they're played.
     private Match[] _matches;
@@ -61,6 +64,10 @@ public class TournamentData
     // Adds AI to the given players until the tournament is full, then places everyone randomly in the first round.
     public TournamentData(IEnumerable<EmployeeData> players)
     {
+        CreatedAt = DateTime.Now;
+        // Includes milliseconds, so two tournaments can't end up with the same save.
+        SaveId = CreatedAt.ToString("yyyyMMdd-HHmmss-fff");
+
         List<EmployeeData> filledPlayers = new List<EmployeeData>(players);
         FillWithAI(filledPlayers);
         Players = filledPlayers.ToArray();
@@ -74,6 +81,145 @@ public class TournamentData
         for (int i = 0; i < seeding.Length; i++)
         {
             firstRound[i / PLAYERS_PER_MATCH].Players[i % PLAYERS_PER_MATCH] = seeding[i];
+        }
+    }
+
+    // Only builds the bracket. Everything else is filled in by FromSave.
+    private TournamentData()
+    {
+        BuildMatches();
+    }
+
+    // Everything needed to pick the tournament back up where it is now.
+    public TournamentSave ToSave()
+    {
+        TournamentSave save = new TournamentSave
+        {
+            Id = SaveId,
+            CreatedAt = CreatedAt,
+            SavedAt = DateTime.Now,
+            NextMatchIndex = NextMatchIndex,
+        };
+
+        foreach (EmployeeData player in Players)
+        {
+            save.Players.Add(new PlayerSave
+            {
+                PlayerName = player.PlayerName,
+                AIName = player.AIName,
+                Texture = player.EmployeeTexture.ResourcePath,
+                Color = player.EmpColor.ResourcePath,
+            });
+        }
+
+        foreach (Match match in _matches)
+        {
+            save.Matches.Add(new MatchSave
+            {
+                Bracket = match.Bracket.ToString(),
+                Players = Array.ConvertAll(match.Players, player => player == null ? -1 : Array.IndexOf(Players, player)),
+                Placement = match.Placement == null ? null : Array.ConvertAll(match.Placement, player => Array.IndexOf(Players, player)),
+            });
+        }
+
+        return save;
+    }
+
+    // Rebuilds a tournament from a save. Throws if the save doesn't fit the current bracket layout.
+    // The players are new objects, and must be freed with FreePlayers like any other tournament's.
+    public static TournamentData FromSave(TournamentSave save)
+    {
+        TournamentData data = new TournamentData();
+        if (save.Version != TournamentSave.CURRENT_VERSION)
+        {
+            throw new FormatException($"Unsupported save version {save.Version}.");
+        }
+        if (save.Players.Count != PLAYER_COUNT)
+        {
+            throw new FormatException($"Expected {PLAYER_COUNT} players, found {save.Players.Count}.");
+        }
+        if (save.Matches.Count != data._matches.Length)
+        {
+            throw new FormatException($"Expected {data._matches.Length} matches, found {save.Matches.Count}.");
+        }
+        if (save.NextMatchIndex < 0 || save.NextMatchIndex > save.Matches.Count)
+        {
+            throw new FormatException($"Next match {save.NextMatchIndex} is out of range.");
+        }
+
+        data.SaveId = save.Id;
+        data.CreatedAt = save.CreatedAt;
+        data.NextMatchIndex = save.NextMatchIndex;
+
+        for (int i = 0; i < data._matches.Length; i++)
+        {
+            Match match = data._matches[i];
+            MatchSave matchSave = save.Matches[i];
+            if (matchSave.Bracket != match.Bracket.ToString())
+            {
+                throw new FormatException($"Match {i} should be in the {match.Bracket} bracket, not {matchSave.Bracket}.");
+            }
+            if (matchSave.Players == null || matchSave.Players.Length != PLAYERS_PER_MATCH)
+            {
+                throw new FormatException($"Match {i} doesn't have {PLAYERS_PER_MATCH} spots.");
+            }
+            if (matchSave.Placement != null && matchSave.Placement.Length != PLAYERS_PER_MATCH)
+            {
+                throw new FormatException($"Match {i} doesn't have {PLAYERS_PER_MATCH} places.");
+            }
+            if ((matchSave.Placement != null) != (i < save.NextMatchIndex))
+            {
+                throw new FormatException($"Match {i} doesn't agree with the next match on whether it's finished.");
+            }
+            ValidatePlayerIndices(matchSave.Players, true, i);
+            if (matchSave.Placement != null)
+            {
+                ValidatePlayerIndices(matchSave.Placement, false, i);
+            }
+        }
+
+        // Only create players once nothing else can go wrong, so they never need to be freed here.
+        data.Players = new EmployeeData[save.Players.Count];
+        for (int i = 0; i < save.Players.Count; i++)
+        {
+            PlayerSave playerSave = save.Players[i];
+            EmployeeData player = new EmployeeData();
+            player.PlayerName = playerSave.PlayerName ?? "";
+            player.AIName = playerSave.AIName ?? "";
+            // Anything that no longer exists keeps the random look the constructor gave it.
+            CompressedTexture2D texture = Array.Find(GameManager.EmployeeTextures, candidate => candidate.ResourcePath == playerSave.Texture);
+            if (texture != null)
+            {
+                player.EmployeeTexture = texture;
+            }
+            EmployeeColor color = Array.Find(GameManager.EmployeeColors, candidate => candidate.ResourcePath == playerSave.Color);
+            if (color != null)
+            {
+                player.EmpColor = color;
+            }
+            data.Players[i] = player;
+        }
+
+        for (int i = 0; i < data._matches.Length; i++)
+        {
+            Match match = data._matches[i];
+            MatchSave matchSave = save.Matches[i];
+            match.Players = Array.ConvertAll(matchSave.Players, index => index < 0 ? null : data.Players[index]);
+            match.Placement = matchSave.Placement == null ? null : Array.ConvertAll(matchSave.Placement, index => data.Players[index]);
+        }
+
+        return data;
+    }
+
+    // Spots must point at a player, unless they're allowed to be undecided (-1).
+    private static void ValidatePlayerIndices(int[] indices, bool allowUndecided, int matchIndex)
+    {
+        foreach (int index in indices)
+        {
+            if (index >= PLAYER_COUNT || index < (allowUndecided ? -1 : 0))
+            {
+                throw new FormatException($"Match {matchIndex} has an invalid player {index}.");
+            }
         }
     }
 

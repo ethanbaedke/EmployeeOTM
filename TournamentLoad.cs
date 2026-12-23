@@ -1,0 +1,532 @@
+using Godot;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+// Lists every saved tournament, most recently played first.
+// Choosing one moves it aside and offers to load or delete it.
+public partial class TournamentLoad : Node2D
+{
+    private enum LoadState
+    {
+        ChoosingSave,
+        // Moving between choosing a save and choosing what to do with it. No input is accepted.
+        Animating,
+        ChoosingAction,
+        // Leaving the scene, so no more input is accepted.
+        Finished,
+    }
+
+    // Ordered to match _actionLabels.
+    private enum SaveAction
+    {
+        Load,
+        Delete,
+        // Returns to the list.
+        Back,
+    }
+
+    // Matches the thresholds used in Lobby.
+    private const float AXIS_PRESS_THRESHOLD = 0.8f;
+    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
+
+    // Loaded is false if the players went back instead, or deleted the last save. Otherwise, the save is in ChosenSave.
+    [Signal]
+    public delegate void LoadFinishedEventHandler(bool loaded);
+
+    // Scrolls the list when there are more saves than fit on screen.
+    [Export]
+    private ScrollContainer _scroll;
+    [Export]
+    private VBoxContainer _saveList;
+    // Copied once for each save. Never shown itself.
+    // Its minimum width is the most room a save gets, both in the list and beside the actions.
+    [Export]
+    private MenuOptionLabel _saveTemplate;
+    // Shown instead of the list when there's nothing to load.
+    [Export]
+    private Label _emptyLabel;
+    // Leaves the screen. Selected after the last save, and faded out with the list.
+    [Export]
+    private MenuOptionLabel _backLabel;
+    // Holds the action buttons, and is faded in and out with them.
+    [Export]
+    private Control _actions;
+    // Ordered to match SaveAction.
+    [Export]
+    private MenuOptionLabel[] _actionLabels = new MenuOptionLabel[3];
+    // Where the chosen save moves to while its actions are shown.
+    [Export]
+    private Vector2 _chosenSaveCenter = new Vector2(620.0f, 540.0f);
+    // Seconds for each step of moving between the list and the actions.
+    [Export]
+    private float _transitionDuration = 0.35f;
+
+    private List<TournamentSave> _saves = new List<TournamentSave>();
+    // Ordered to match _saves.
+    private List<MenuOptionLabel> _saveLabels = new List<MenuOptionLabel>();
+    // An index into _saves, or one past the last save for the back button.
+    private int _selectedIndex = 0;
+    private SaveAction _selectedAction = SaveAction.Load;
+    // Stands in for the chosen save while it's moved aside, since the list controls where its own labels go.
+    private MenuOptionLabel _chosenCopy = null;
+    private LoadState _state = LoadState.ChoosingSave;
+    // What the scroll area and its bar normally do with the mouse, restored when the list is unlocked.
+    private Control.MouseFilterEnum _scrollMouseFilter;
+    private Control.MouseFilterEnum _scrollBarMouseFilter;
+    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+
+    public TournamentSave ChosenSave { get; private set; } = null;
+
+    // What players see for a save: who's in it, then when it was last played and how far along it is.
+    private static string DescribeSave(TournamentSave save)
+    {
+        string names = string.Join(", ", save.GetPlayerNames());
+        string progress = save.IsFinished ? "Finished" : $"Match {save.NextMatchIndex + 1} of {save.Matches.Count}";
+        return $"{names}\n{save.SavedAt:MMM d, h:mm tt}  -  {progress}";
+    }
+
+    private static void SetAlpha(CanvasItem item, float alpha)
+    {
+        Color modulate = item.Modulate;
+        modulate.A = alpha;
+        item.Modulate = modulate;
+    }
+
+    // Where the label's top-left corner is before scaling, on screen. This is what position is set from.
+    // GlobalPosition can't be used, since reading it includes scaling around the pivot, but setting it doesn't.
+    private static Vector2 GetUnscaledScreenPosition(Control label)
+    {
+        return label.GlobalPosition + label.PivotOffset * (label.Scale - Vector2.One);
+    }
+
+    private bool IsBackSelected => _selectedIndex == _saveLabels.Count;
+
+    // Highlights a save, or the back button if the index is one past the last save.
+    private void HighlightSave(int index)
+    {
+        _selectedIndex = index;
+        for (int i = 0; i < _saveLabels.Count; i++)
+        {
+            _saveLabels[i].SetHighlighted(i == index);
+        }
+        _backLabel.SetHighlighted(IsBackSelected);
+        // The back button is outside the scroll area, so the list stays where it is.
+        if (IsBackSelected == false)
+        {
+            ScrollToSave(_saveLabels[index]);
+        }
+    }
+
+    // Scrolls just enough to show the save along with the list's top and bottom margins around it,
+    // so its highlight and outline aren't clipped. The first and last saves go all the way to each end.
+    private void ScrollToSave(MenuOptionLabel label)
+    {
+        // The list's position and size inside the scroll area, which includes its margins.
+        Control content = _saveList.GetParent<Control>();
+        float topMargin = _saveList.Position.Y;
+        float bottomMargin = content.Size.Y - _saveList.Position.Y - _saveList.Size.Y;
+        float top = _saveList.Position.Y + label.Position.Y - topMargin;
+        float bottom = _saveList.Position.Y + label.Position.Y + label.Size.Y + bottomMargin;
+
+        float scroll = _scroll.ScrollVertical;
+        if (top < scroll)
+        {
+            scroll = top;
+        }
+        else if (bottom > scroll + _scroll.Size.Y)
+        {
+            scroll = bottom - _scroll.Size.Y;
+        }
+        _scroll.ScrollVertical = Mathf.RoundToInt(scroll);
+    }
+
+    // Stops the mouse from scrolling the list, so a save moved aside can go back to the same place.
+    // Disabling the scroll mode can't be used for this, since it makes the scroll area grow to fit every save.
+    private void SetScrollLocked(bool locked)
+    {
+        _scroll.MouseFilter = locked ? Control.MouseFilterEnum.Ignore : _scrollMouseFilter;
+        _scroll.GetVScrollBar().MouseFilter = locked ? Control.MouseFilterEnum.Ignore : _scrollBarMouseFilter;
+    }
+
+    private void HighlightAction(SaveAction action)
+    {
+        _selectedAction = action;
+        for (int i = 0; i < _actionLabels.Length; i++)
+        {
+            _actionLabels[i].SetHighlighted(i == (int)action);
+        }
+    }
+
+    // Expects -1 for up (or left) and 1 for down (or right).
+    private void MoveSelection(int direction)
+    {
+        if (_state == LoadState.ChoosingSave)
+        {
+            // The saves and the back button below them wrap around both ways.
+            // Selecting the first or last save scrolls the list all the way to that end.
+            int optionCount = _saveLabels.Count + 1;
+            HighlightSave((_selectedIndex + direction + optionCount) % optionCount);
+        }
+        else if (_state == LoadState.ChoosingAction)
+        {
+            HighlightAction((SaveAction)Mathf.Clamp((int)_selectedAction + direction, 0, _actionLabels.Length - 1));
+        }
+    }
+
+    private void Confirm()
+    {
+        if (_state == LoadState.ChoosingSave)
+        {
+            if (IsBackSelected)
+            {
+                Back();
+            }
+            else
+            {
+                OpenSave(_selectedIndex);
+            }
+        }
+        else if (_state == LoadState.ChoosingAction)
+        {
+            ConfirmAction();
+        }
+    }
+
+    private void Back()
+    {
+        if (_state == LoadState.ChoosingSave)
+        {
+            OTMLogger.Instance.Info(this, "Leaving tournament loading.");
+            _state = LoadState.Finished;
+            EmitSignal(SignalName.LoadFinished, false);
+        }
+        else if (_state == LoadState.ChoosingAction)
+        {
+            CloseSave();
+        }
+    }
+
+    private void ConfirmAction()
+    {
+        if (_selectedAction == SaveAction.Back)
+        {
+            CloseSave();
+            return;
+        }
+
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        if (_selectedAction == SaveAction.Load)
+        {
+            ChosenSave = _saves[_selectedIndex];
+            OTMLogger.Instance.Info(this, $"Loading tournament {ChosenSave.Id}.");
+            _state = LoadState.Finished;
+            EmitSignal(SignalName.LoadFinished, true);
+        }
+        else
+        {
+            DeleteSave();
+        }
+    }
+
+    // Fades out every other save and moves the chosen one aside, then fades in what can be done with it.
+    private async void OpenSave(int index)
+    {
+        _state = LoadState.Animating;
+        _selectedIndex = index;
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        SetScrollLocked(true);
+
+        MenuOptionLabel original = _saveLabels[index];
+        _chosenCopy = (MenuOptionLabel)_saveTemplate.Duplicate();
+        _chosenCopy.Text = original.Text;
+        _chosenCopy.Visible = true;
+        _chosenCopy.MouseFilter = Control.MouseFilterEnum.Ignore;
+        AddChild(_chosenCopy);
+        _chosenCopy.Size = original.Size;
+        // This scene sits at the screen's origin, so the copy's position is a screen position.
+        _chosenCopy.Position = GetUnscaledScreenPosition(original);
+        _chosenCopy.SetHighlighted(true, true);
+        SetAlpha(original, 0.0f);
+
+        // Saves are already narrow enough to sit beside the actions, so only the position changes.
+        Tween moveTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        moveTween.TweenProperty(_chosenCopy, "position", _chosenSaveCenter - original.Size / 2.0f, _transitionDuration);
+        foreach (MenuOptionLabel label in _saveLabels)
+        {
+            if (label != original)
+            {
+                moveTween.TweenProperty(label, "modulate:a", 0.0f, _transitionDuration);
+            }
+        }
+        moveTween.TweenProperty(_backLabel, "modulate:a", 0.0f, _transitionDuration);
+        await ToSignal(moveTween, Tween.SignalName.Finished);
+
+        HighlightAction(SaveAction.Load);
+        await FadeActions(1.0f);
+        _state = LoadState.ChoosingAction;
+    }
+
+    // Undoes OpenSave, returning the chosen save to its place in the list.
+    private async void CloseSave()
+    {
+        _state = LoadState.Animating;
+        await FadeActions(0.0f);
+
+        MenuOptionLabel original = _saveLabels[_selectedIndex];
+        Tween moveTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        moveTween.TweenProperty(_chosenCopy, "position", GetUnscaledScreenPosition(original), _transitionDuration);
+        foreach (MenuOptionLabel label in _saveLabels)
+        {
+            if (label != original)
+            {
+                moveTween.TweenProperty(label, "modulate:a", 1.0f, _transitionDuration);
+            }
+        }
+        moveTween.TweenProperty(_backLabel, "modulate:a", 1.0f, _transitionDuration);
+        await ToSignal(moveTween, Tween.SignalName.Finished);
+
+        SetAlpha(original, 1.0f);
+        FreeChosenCopy();
+        SetScrollLocked(false);
+        _state = LoadState.ChoosingSave;
+    }
+
+    // Deletes the chosen save, then goes back to the list without it, or leaves if it was the last one.
+    private async void DeleteSave()
+    {
+        _state = LoadState.Animating;
+        TournamentSave save = _saves[_selectedIndex];
+        if (OTMSaveData.Instance.DeleteTournament(save) == false)
+        {
+            // It's still on disk, so it stays in the list.
+            CloseSave();
+            return;
+        }
+
+        Tween fadeTween = CreateTween().SetParallel(true);
+        fadeTween.TweenProperty(_actions, "modulate:a", 0.0f, _transitionDuration);
+        fadeTween.TweenProperty(_chosenCopy, "modulate:a", 0.0f, _transitionDuration);
+        await ToSignal(fadeTween, Tween.SignalName.Finished);
+        FreeChosenCopy();
+
+        MenuOptionLabel original = _saveLabels[_selectedIndex];
+        _saves.RemoveAt(_selectedIndex);
+        _saveLabels.RemoveAt(_selectedIndex);
+        _saveList.RemoveChild(original);
+        original.QueueFree();
+
+        if (_saves.Count == 0)
+        {
+            OTMLogger.Instance.Info(this, "The last saved tournament was deleted.");
+            _state = LoadState.Finished;
+            EmitSignal(SignalName.LoadFinished, false);
+            return;
+        }
+
+        SetScrollLocked(false);
+        // Let the list rearrange without the deleted save, so the highlight scrolls to the right place.
+        await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+        HighlightSave(Mathf.Min(_selectedIndex, _saveLabels.Count - 1));
+
+        Tween showTween = CreateTween().SetParallel(true);
+        foreach (MenuOptionLabel label in _saveLabels)
+        {
+            showTween.TweenProperty(label, "modulate:a", 1.0f, _transitionDuration);
+        }
+        showTween.TweenProperty(_backLabel, "modulate:a", 1.0f, _transitionDuration);
+        await ToSignal(showTween, Tween.SignalName.Finished);
+        _state = LoadState.ChoosingSave;
+    }
+
+    private async Task FadeActions(float alpha)
+    {
+        Tween tween = CreateTween();
+        tween.TweenProperty(_actions, "modulate:a", alpha, _transitionDuration);
+        await ToSignal(tween, Tween.SignalName.Finished);
+    }
+
+    private void FreeChosenCopy()
+    {
+        _chosenCopy?.QueueFree();
+        _chosenCopy = null;
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        _saveTemplate.Visible = false;
+        SetAlpha(_actions, 0.0f);
+        _scrollMouseFilter = _scroll.MouseFilter;
+        _scrollBarMouseFilter = _scroll.GetVScrollBar().MouseFilter;
+        _saves = OTMSaveData.Instance.GetTournamentSaves();
+        _emptyLabel.Visible = _saves.Count == 0;
+
+        foreach (TournamentSave save in _saves)
+        {
+            MenuOptionLabel label = (MenuOptionLabel)_saveTemplate.Duplicate();
+            label.Text = DescribeSave(save);
+            label.Visible = true;
+            _saveList.AddChild(label);
+            _saveLabels.Add(label);
+
+            // Looked up by label, since deleting saves shifts everything after them.
+            label.MouseEntered += () => OnSaveMouseEntered(label);
+            label.GuiInput += (InputEvent @event) => OnSaveGuiInput(label, @event);
+        }
+
+        // With no saves, this is the back button.
+        HighlightSave(0);
+        _backLabel.MouseEntered += OnBackMouseEntered;
+        _backLabel.GuiInput += OnBackGuiInput;
+
+        for (int i = 0; i < _actionLabels.Length; i++)
+        {
+            SaveAction action = (SaveAction)i;
+            MenuOptionLabel label = _actionLabels[i];
+            label.MouseEntered += () => OnActionMouseEntered(action);
+            label.GuiInput += (InputEvent @event) => OnActionGuiInput(label, action, @event);
+        }
+    }
+
+    public override void _Input(InputEvent @event)
+    {
+        base._Input(@event);
+
+        // Mouse input is handled by each label.
+        if (@event is InputEventMouse)
+        {
+            return;
+        }
+
+        Settings.InputAction action = Settings.InputAction.NONE;
+        if (@event is InputEventKey keyEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromKey(keyEvent.Keycode);
+        }
+        else if (@event is InputEventJoypadButton buttonEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromButton(buttonEvent.ButtonIndex);
+        }
+        else if (@event is InputEventJoypadMotion motionEvent)
+        {
+            action = OTMSaveData.Instance.Settings.GetActionFromAxis(motionEvent.Axis);
+        }
+
+        // Axis motion is handled before the press check, so releasing the stick resets it.
+        if (action == Settings.InputAction.MOVE_AXIS || action == Settings.InputAction.VERTICAL_AXIS)
+        {
+            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            return;
+        }
+
+        // Only accept initial presses (no releases or holds).
+        if (@event.IsPressed() == false || @event.IsEcho())
+        {
+            return;
+        }
+
+        // Everything is stacked, but left and right work too, like the other menus.
+        if (action == Settings.InputAction.MOVE_LEFT || action == Settings.InputAction.UP_INPUT)
+        {
+            MoveSelection(-1);
+        }
+        else if (action == Settings.InputAction.MOVE_RIGHT || action == Settings.InputAction.DOWN_INPUT)
+        {
+            MoveSelection(1);
+        }
+        else if (action == Settings.InputAction.JUMP || action == Settings.InputAction.CONFIRM)
+        {
+            // Eat the press so it doesn't also reach the next screen.
+            GetViewport().SetInputAsHandled();
+            Confirm();
+        }
+        else if (action == Settings.InputAction.BACK)
+        {
+            GetViewport().SetInputAsHandled();
+            Back();
+        }
+    }
+
+    private void HandleMoveAxis(int device, float axisValue)
+    {
+        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
+        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        {
+            MoveSelection((int)Mathf.Sign(axisValue));
+            _deviceJoypadAxisActive[device] = true;
+        }
+        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
+        {
+            _deviceJoypadAxisActive[device] = false;
+        }
+    }
+
+    private void OnSaveMouseEntered(MenuOptionLabel label)
+    {
+        if (_state == LoadState.ChoosingSave)
+        {
+            HighlightSave(_saveLabels.IndexOf(label));
+        }
+    }
+
+    private void OnSaveGuiInput(MenuOptionLabel label, InputEvent @event)
+    {
+        if (_state != LoadState.ChoosingSave)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            label.AcceptEvent();
+            OpenSave(_saveLabels.IndexOf(label));
+        }
+    }
+
+    private void OnBackMouseEntered()
+    {
+        if (_state == LoadState.ChoosingSave)
+        {
+            HighlightSave(_saveLabels.Count);
+        }
+    }
+
+    private void OnBackGuiInput(InputEvent @event)
+    {
+        if (_state != LoadState.ChoosingSave)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            _backLabel.AcceptEvent();
+            Back();
+        }
+    }
+
+    private void OnActionMouseEntered(SaveAction action)
+    {
+        if (_state == LoadState.ChoosingAction)
+        {
+            HighlightAction(action);
+        }
+    }
+
+    private void OnActionGuiInput(MenuOptionLabel label, SaveAction action, InputEvent @event)
+    {
+        if (_state != LoadState.ChoosingAction)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            label.AcceptEvent();
+            HighlightAction(action);
+            ConfirmAction();
+        }
+    }
+}

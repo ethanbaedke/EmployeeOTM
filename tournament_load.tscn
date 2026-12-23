@@ -1,0 +1,153 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://TournamentLoad.cs" id="1_load"]
+[ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
+[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_outline"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
+
+[node name="TournamentLoad" type="Node2D" node_paths=PackedStringArray("_scroll", "_saveList", "_saveTemplate", "_emptyLabel", "_backLabel", "_actions", "_actionLabels")]
+script = ExtResource("1_load")
+_actions = NodePath("Actions")
+_backLabel = NodePath("BackRow/Back")
+_actionLabels = [NodePath("Actions/Load"), NodePath("Actions/Delete"), NodePath("Actions/Back")]
+_scroll = NodePath("Scroll")
+_saveList = NodePath("Scroll/Margin/Saves")
+_saveTemplate = NodePath("SaveTemplate")
+_emptyLabel = NodePath("Empty")
+
+[node name="MiniGameBackground" parent="." instance=ExtResource("5_background")]
+
+[node name="MapOutline" parent="." instance=ExtResource("4_outline")]
+
+[node name="Header" type="Label" parent="."]
+offset_top = 90.0
+offset_right = 1920.0
+offset_bottom = 210.0
+theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 96
+text = "Load Tournament"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="."]
+offset_top = 250.0
+offset_right = 1920.0
+offset_bottom = 920.0
+horizontal_scroll_mode = 0
+
+[node name="Margin" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 200
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 200
+theme_override_constants/margin_bottom = 40
+
+[node name="Saves" type="VBoxContainer" parent="Scroll/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 48
+
+[node name="SaveTemplate" type="Label" parent="."]
+visible = false
+custom_minimum_size = Vector2(750, 0)
+offset_right = 750.0
+offset_bottom = 120.0
+size_flags_horizontal = 4
+mouse_filter = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 48
+text = "Player names
+Date - Progress"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+script = ExtResource("2_menuopt")
+
+[node name="Empty" type="Label" parent="."]
+visible = false
+offset_top = 480.0
+offset_right = 1920.0
+offset_bottom = 600.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "No saved tournaments"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="."]
+offset_left = 1080.0
+offset_top = 480.0
+offset_right = 1900.0
+offset_bottom = 600.0
+mouse_filter = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Load" type="Label" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Load"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Delete" type="Label" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Delete"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="Back" type="Label" parent="Actions"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Back"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="BackRow" type="HBoxContainer" parent="."]
+offset_top = 940.0
+offset_right = 1920.0
+offset_bottom = 1040.0
+mouse_filter = 2
+alignment = 1
+
+[node name="Back" type="Label" parent="BackRow"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Back"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")

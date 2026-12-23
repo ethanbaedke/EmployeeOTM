@@ -17,7 +17,8 @@ public partial class MenuOptionLabel : Label
 
     public bool Highlighted { get; private set; } = false;
 
-    public void SetHighlighted(bool highlighted)
+    // Instant skips the animation. Must be called after this is in the tree.
+    public void SetHighlighted(bool highlighted, bool instant = false)
     {
         if (highlighted == Highlighted)
         {
@@ -26,6 +27,13 @@ public partial class MenuOptionLabel : Label
         Highlighted = highlighted;
 
         _highlightTween?.Kill();
+        if (instant)
+        {
+            Scale = Vector2.One * (highlighted ? _highlightScale : 1.0f);
+            AddThemeColorOverride("font_color", highlighted ? _highlightColor : _normalColor);
+            return;
+        }
+
         // Ignore time scale so the camera's slow motion doesn't slow the menu.
         _highlightTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
         _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? _highlightScale : 1.0f), _tweenDuration)
