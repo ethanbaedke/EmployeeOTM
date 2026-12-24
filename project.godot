@@ -22,6 +22,7 @@ OtmSaveData="*uid://ckrrv0dmeiiel"
 OtmAudioManager="*uid://deisvmwa6obr6"
 OtmCrtDisplay="*res://utility/otm_crt_display.tscn"
 OtmScreenEffects="*res://utility/otm_screen_effects.tscn"
+OtmPauseMenu="*res://utility/otm_pause_menu.tscn"
 
 [display]
 

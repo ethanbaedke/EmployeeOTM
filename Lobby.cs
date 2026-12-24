@@ -68,9 +68,9 @@ public partial class Lobby : Node2D
         for (int i = 0; i < _playersReadyToStart.Count; i++)
         {
             AttachToParent(_playersReadyToStart[i], _elevatorPositions[i]);
-            await ToSignal(GetTree().CreateTimer(0.25f), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(0.25f);
         }
-        await ToSignal(GetTree().CreateTimer(0.75f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(0.75f);
 
         // Wait for music to kick in.
         if (_buildupMusicStarted == false)
@@ -145,9 +145,9 @@ public partial class Lobby : Node2D
         Tween modulateTween = CreateTween();
         modulateTween.TweenProperty(scientist.Sprite.Material, "shader_parameter/modulation", new Vector4(0.5f, 0.5f, 0.5f, 1.0f), 0.5f);
         
-        await ToSignal(GetTree().CreateTimer(0.25f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(0.25f);
         scientist.Reparent(parent);
-        await ToSignal(GetTree().CreateTimer(0.25f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(0.25f);
     }
 
     private async Task ReleaseFromParent(Scientist scientist)
@@ -181,7 +181,7 @@ public partial class Lobby : Node2D
         }
         while (playerHitCount > 0)
         {
-            await ToSignal(GetTree().CreateTimer(0.1f), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(0.1f);
 
             hits = GetWorld2D().DirectSpaceState.IntersectShape(query);
             playerHitCount = 0;
@@ -247,7 +247,7 @@ public partial class Lobby : Node2D
                 _colorChangingScientist = scientist;
 
                 AttachToParent(scientist, _colorChangeParent);
-                await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
+                await this.WaitSeconds(0.5f);
                 _colorSelector.SetSprite(scientist.HeldEmployeeData.EmployeeTexture);
                 _colorSelector.SetColor(scientist.HeldEmployeeData.EmpColor);
                 Tween colorSelectScaleTween = CreateTween();
@@ -271,7 +271,7 @@ public partial class Lobby : Node2D
                 _spriteChangingScientist = scientist;
 
                 AttachToParent(scientist, _spriteChangeParent);
-                await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
+                await this.WaitSeconds(0.5f);
                 _spriteSelector.SetColor(scientist.HeldEmployeeData.EmpColor);
                 _spriteSelector.SetTexture(scientist.HeldEmployeeData.EmployeeTexture);
                 Tween spriteSelectScaleTween = CreateTween();
@@ -312,6 +312,16 @@ public partial class Lobby : Node2D
         _spriteChangeArea.BodyEntered += OnSpriteChangeAreaBodyEntered;
 
         OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+        OtmPauseMenu.Instance.AllowPause(this);
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        // Without this, the music keeps calling into the lobby after it's freed.
+        OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+        OtmPauseMenu.Instance.DisallowPause(this);
     }
 
     private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();

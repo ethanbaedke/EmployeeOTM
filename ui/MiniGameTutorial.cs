@@ -51,7 +51,7 @@ public partial class MiniGameTutorial : Control
 
 		await ToSignal(opacityIn, Tween.SignalName.Finished);
 
-		await ToSignal(GetTree().CreateTimer(T_t - (2.0f * T_a)), SceneTreeTimer.SignalName.Timeout);
+		await this.WaitSeconds(T_t - (2.0f * T_a));
 
 		Tween opacityOut = CreateTween();
 		opacityOut.TweenProperty(_tutorialContainer, "modulate", Colors.Transparent, T_a);

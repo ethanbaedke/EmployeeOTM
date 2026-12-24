@@ -68,7 +68,7 @@ public abstract partial class MiniGame : Node2D
                 return 0.0f;
             }
 
-            float elapsed = (Time.GetTicksMsec() - _progressStartMsec) / 1000.0f;
+            float elapsed = (OtmPauseMenu.UnpausedTicksMsec - _progressStartMsec) / 1000.0f;
             return elapsed / Mathf.Max(_averageGameTime, 0.001f);
         }
     }
@@ -87,10 +87,11 @@ public abstract partial class MiniGame : Node2D
         // Let dust particles land on the ground.
         GroundOccluders.AddToScene(this, this);
 
-        // Attract mode doesn't follow the game music.
+        // Attract mode doesn't follow the game music, and can't be paused.
         if (_attractMode == false)
         {
             OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+            OtmPauseMenu.Instance.AllowPause(this);
         }
 
         if (matchData.Employees.Length != 4)
@@ -138,7 +139,7 @@ public abstract partial class MiniGame : Node2D
         }
         _tutorial.ShowTutorial(miniGameName, _miniGameDescription, _tutorialVideo, tutorialTime - OtmAudioManager.Instance.GetBeatTime());
 
-        await ToSignal(GetTree().CreateTimer(returnWaitTime), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(returnWaitTime);
     }
 
     // In attract mode this starts right away instead of waiting for the countdown.
@@ -150,7 +151,7 @@ public abstract partial class MiniGame : Node2D
             await ToSignal(this, SignalName.StartCountdownFinished);
             SetGameMusicParameter("MiniGameInProgress", 1.0f);
             _trackingProgress = true;
-            _progressStartMsec = Time.GetTicksMsec();
+            _progressStartMsec = OtmPauseMenu.UnpausedTicksMsec;
             OtmScreenEffects.Instance.MiniGameProgress = 0.0f;
         }
 
@@ -196,7 +197,7 @@ public abstract partial class MiniGame : Node2D
             int numBeatsToDisplayFor = _centerScreenTextNumBeatsQueue[0];
             _centerScreenTextNumBeatsQueue.RemoveAt(0);
             _countdownUI.ShowText(textToDisplay, numBeatsToDisplayFor * OtmAudioManager.Instance.GetBeatTime());
-            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * numBeatsToDisplayFor), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * numBeatsToDisplayFor);
         }
     }
 
@@ -226,6 +227,7 @@ public abstract partial class MiniGame : Node2D
     private void EndMiniGame()
     {
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+        OtmPauseMenu.Instance.DisallowPause(this);
         SetGameMusicParameter("MiniGameInProgress", 0.0f);
         StopTrackingProgress();
         SetGameMusicParameter("BuildupIndex", 1.0f);
@@ -338,6 +340,7 @@ public abstract partial class MiniGame : Node2D
         base._Process(delta);
 
         // Real time, so it keeps pace with the music-driven mini-game length through slow-motion zooms.
+        // Time spent paused is left out, since the music is paused too.
         if (_trackingProgress)
         {
             float progress = MiniGameProgress;
@@ -354,8 +357,10 @@ public abstract partial class MiniGame : Node2D
     {
         base._ExitTree();
 
-        // In case the mini-game is removed before it ends normally.
+        // In case the mini-game is removed before it ends normally, such as by leaving for the main menu.
         StopTrackingProgress();
+        OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+        OtmPauseMenu.Instance.DisallowPause(this);
     }
 
     private void StopTrackingProgress()

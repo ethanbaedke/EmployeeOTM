@@ -40,12 +40,12 @@ public partial class OtmScreenEffects : CanvasLayer
 	private ulong _pulseStartMsec = 0;
 
 	// Adds a boost of the given strength that fades to nothing over the duration, in real seconds
-	// (unaffected by slow motion).
+	// (unaffected by slow motion, and held while paused).
 	public void PulseRgbSplit(float amount, float durationSeconds)
 	{
 		_pulseAmount = amount;
 		_pulseDuration = Mathf.Max(durationSeconds, 0.001f);
-		_pulseStartMsec = Time.GetTicksMsec();
+		_pulseStartMsec = OtmPauseMenu.UnpausedTicksMsec;
 	}
 
 	public override void _Ready()
@@ -69,7 +69,7 @@ public partial class OtmScreenEffects : CanvasLayer
 		float pulse = 0.0f;
 		if (_pulseAmount > 0.0f)
 		{
-			float t = (Time.GetTicksMsec() - _pulseStartMsec) / 1000.0f / _pulseDuration;
+			float t = (OtmPauseMenu.UnpausedTicksMsec - _pulseStartMsec) / 1000.0f / _pulseDuration;
 			if (t >= 1.0f)
 			{
 				_pulseAmount = 0.0f;

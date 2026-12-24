@@ -36,6 +36,8 @@ public partial class MatchManager : Node2D
     public async Task<EmployeeData[]> StartMatchLoop(EmployeeData[] employeeData)
     {
         OTMLogger.Instance.Info(this, "Starting match loop.");
+        // The game can be paused at any point in the match, including between mini-games.
+        OtmPauseMenu.Instance.AllowPause(this);
         _matchData = new MatchData();
         _matchData.Employees = employeeData;
 
@@ -104,6 +106,7 @@ public partial class MatchManager : Node2D
             if (matchWinners.Count > 0)
             {
                 await HandleMatchOver(matchWinners);
+                OtmPauseMenu.Instance.DisallowPause(this);
                 return _matchData.GetPlacement();
             }
             // Match continuing.
@@ -144,6 +147,14 @@ public partial class MatchManager : Node2D
         }
     }
 
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        // In case the match is left partway through, such as by leaving for the main menu.
+        OtmPauseMenu.Instance.DisallowPause(this);
+    }
+
     // Used when the game manager needs a black panel for a loading screen while a match isn't going on.
     public async Task BlackPanelInExternal()
     {
@@ -180,7 +191,8 @@ public partial class MatchManager : Node2D
             this.AddChild(suddenDeath);
             suddenDeath.InitializeSuddenDeath(_matchData, matchWinners);
             _matchFlowAnimPlayer.Play("black_panel_out");
-            await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
+            // Owned by the sudden death, so it waits out a pause and is dropped if the players leave for the main menu.
+            await suddenDeath.WaitSeconds(1.0f);
             suddenDeath.StartSuddenDeath();
             await ToSignal(suddenDeath, SuddenDeath.SignalName.GameFinished);
             _matchFlowAnimPlayer.Play("black_panel_in");
@@ -192,7 +204,7 @@ public partial class MatchManager : Node2D
         _matchPlacement.Visible = true;
         _matchPlacement.ShowPlacement(_matchData);
         _matchFlowAnimPlayer.Play("black_panel_out");
-        await ToSignal(GetTree().CreateTimer(2.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(2.0f);
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _matchPlacement.Visible = false;
@@ -201,7 +213,7 @@ public partial class MatchManager : Node2D
         _singleWinnerDisplay.SetWinner(_matchData.GetPlacement()[0]);
         _singleWinnerDisplay.Visible = true;
         _matchFlowAnimPlayer.Play("black_panel_out");
-        await ToSignal(GetTree().CreateTimer(4.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(4.0f);
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _singleWinnerDisplay.Visible = false;

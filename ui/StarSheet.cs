@@ -43,7 +43,7 @@ public partial class StarSheet : Control
         bool starPlacedThisCycle = true;
         while (starPlacedThisCycle)
         {
-            await ToSignal(GetTree().CreateTimer(0.5f), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(0.5f);
 
             starNum++;
             starPlacedThisCycle = false;
@@ -72,7 +72,7 @@ public partial class StarSheet : Control
             }
         }
 
-        await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(1.0f);
 
         // TODO: Handle ties vs single winner.
         if (winners.Count > 0)

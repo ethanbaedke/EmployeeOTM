@@ -157,6 +157,18 @@ public partial class OtmAudioManager : Node2D
         GameMusicInstance.setParameterByName("LobbyLoopEnabled", 1.0f);
     }
 
+    // Puts every mini-game music parameter back to rest and starts the music over from the lobby loop.
+    // For leaving a match partway through, when the mini-game didn't get to clean up after itself.
+    public void ResetMusicToLobby()
+    {
+        GameMusicInstance.setPaused(false);
+        foreach (string parameter in new[] { "MiniGameInProgress", "SuddenDeathActive", "BallInPlay", "RecessOver", "FloodInProgress" })
+        {
+            GameMusicInstance.setParameterByName(parameter, 0.0f);
+        }
+        RestartLobbyMusic();
+    }
+
     // Starts the music over from the lobby loop, as it was when the game launched.
     public void RestartLobbyMusic()
     {
@@ -242,6 +254,8 @@ public partial class OtmAudioManager : Node2D
         GameMusicInstance.start();
 
         _soundEffectPlayer = new AudioStreamPlayer();
+        // Keeps playing while the game is paused, so the pause menu has sound.
+        _soundEffectPlayer.ProcessMode = ProcessModeEnum.Always;
         _soundEffectPlayer.Stream = new AudioStreamPolyphonic { Polyphony = MaxSimultaneousSoundEffects };
         AddChild(_soundEffectPlayer);
         _soundEffectPlayer.Play();

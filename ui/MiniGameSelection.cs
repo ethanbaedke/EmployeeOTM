@@ -72,7 +72,7 @@ public partial class MiniGameSelection : Control
 				OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.MinigameScroll);
 				float percentFinished = i / (float)NUM_SELECTION_HIGHLIGHTS;
 				float waitTime = _selectionHoldTime.Sample(percentFinished);
-				await ToSignal(GetTree().CreateTimer(waitTime), SceneTreeTimer.SignalName.Timeout);
+				await this.WaitSeconds(waitTime);
 			}
 		}
 
@@ -80,7 +80,7 @@ public partial class MiniGameSelection : Control
 		OTMLogger.Instance.Info(this, $"{GetMiniGameNameFromScene(miniGame[0])} selected.");
 		SelectedHighlightMiniGame(_miniGames.IndexOf(miniGame));
 		OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.MinigameSelect);
-		await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
+		await this.WaitSeconds(1.0f);
 		int miniGameVersion = GD.RandRange(0, miniGame.Count - 1);
 		return miniGame[miniGameVersion];
 	}

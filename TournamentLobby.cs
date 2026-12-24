@@ -124,6 +124,7 @@ public partial class TournamentLobby : Node2D
             room.SelectionChanged += OnSelectionChanged;
         }
         OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+        OtmPauseMenu.Instance.AllowPause(this);
     }
 
     public override void _ExitTree()
@@ -131,6 +132,7 @@ public partial class TournamentLobby : Node2D
         base._ExitTree();
 
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+        OtmPauseMenu.Instance.DisallowPause(this);
     }
 
     public override void _Input(InputEvent @event)

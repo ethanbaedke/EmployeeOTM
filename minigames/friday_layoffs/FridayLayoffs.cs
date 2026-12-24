@@ -57,11 +57,11 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         // Zoom in on employee getting fired. The camera also slows time.
         _camera.ZoomIn(_pinkSlipHolder, OtmAudioManager.Instance.GetBeatTime() * 2.0f);
 
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale: true);
 
         // Fire employee.
         FirePinkSlipHolder();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale: true);
 
         // Give points to remaining employees.
         AwardPoints();
@@ -70,11 +70,11 @@ public partial class FridayLayoffs : MiniGame, INameProvider
             // Zoom in on next holder.
             Scientist nextHolder = GetNextPinkSlipScientist();
             _camera.SwitchTarget(nextHolder, OtmAudioManager.Instance.GetBeatTime() * 2.0f);
-            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale: true);
 
             // Give new holder pink slip.
             GiveNewPinkSlipToScientist(nextHolder);
-            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 2.0f, ignoreTimeScale: true);
 
             _camera.ZoomOut(OtmAudioManager.Instance.GetBeatTime());
             _canHandoffPinkSlip = true;
@@ -82,7 +82,7 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         else
         {
             _camera.ZoomOut(OtmAudioManager.Instance.GetBeatTime());
-            await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 4.0f, ignoreTimeScale:true), SceneTreeTimer.SignalName.Timeout);
+            await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 4.0f, ignoreTimeScale: true);
         }
     }
 

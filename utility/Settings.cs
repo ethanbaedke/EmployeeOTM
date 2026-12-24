@@ -17,6 +17,8 @@ public partial class Settings : GodotObject
         BACK,
         // Selects menu options. Menus accept this as well as JUMP, but it does nothing during gameplay.
         CONFIRM,
+        // Opens and closes the pause menu. Keyboards use BACK (Escape) for this instead, since they have no start button.
+        PAUSE,
     }
 
     private Dictionary<Key, InputAction> keyMappings = null;
@@ -68,6 +70,7 @@ public partial class Settings : GodotObject
         {
             { JoyButton.A, InputAction.JUMP },
             { JoyButton.B, InputAction.BACK },
+            { JoyButton.Start, InputAction.PAUSE },
             { JoyButton.DpadUp, InputAction.UP_INPUT },
             { JoyButton.DpadDown, InputAction.DOWN_INPUT },
             { JoyButton.DpadLeft, InputAction.MOVE_LEFT },

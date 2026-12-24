@@ -48,7 +48,7 @@ public partial class MiniGameResults : Control
 
 	public async Task PlayResultsAnimation()
 	{
-		await ToSignal(GetTree().CreateTimer(1.0f), SceneTreeTimer.SignalName.Timeout);
+		await this.WaitSeconds(1.0f);
 
 		if (_employeeData == null || _employeeData.Count != 4)
 		{
@@ -67,11 +67,13 @@ public partial class MiniGameResults : Control
 		EmployeeData[] orderedEmployees = _employeeData.OrderByDescending(p => p.MiniGamePointTracker).ToArray();
 		for (int i = 3; i >= 0; i--)
 		{
-			_ = RaiseEmployee(_employeeData.IndexOf(orderedEmployees[i]), Mathf.InverseLerp(minPoints, maxPoints, orderedEmployees[i].MiniGamePointTracker));
-			await ToSignal(GetTree().CreateTimer(EMPLOYEE_RAISE_SEPERATION_TIME), SceneTreeTimer.SignalName.Timeout);
+			// When everyone ties, there's no range to place them in (InverseLerp would divide by zero), so they all get full height.
+			float percent = maxPoints == minPoints ? 1.0f : Mathf.InverseLerp(minPoints, maxPoints, orderedEmployees[i].MiniGamePointTracker);
+			_ = RaiseEmployee(_employeeData.IndexOf(orderedEmployees[i]), percent);
+			await this.WaitSeconds(EMPLOYEE_RAISE_SEPERATION_TIME);
 		}
 
-		await ToSignal(GetTree().CreateTimer(EMPLOYEE_RAISE_TIME + 2.0f), SceneTreeTimer.SignalName.Timeout);
+		await this.WaitSeconds(EMPLOYEE_RAISE_TIME + 2.0f);
 	}
 
 	// Place is 1-4 (1st-4th).

@@ -124,13 +124,8 @@ public partial class SwearEffect : Node2D
         _stopped = true;
 
         _trickleTimer.Stop();
-        GetTree().CreateTimer(PARTICLE_LIFETIME).Timeout += () =>
-        {
-            if (IsInstanceValid(this))
-            {
-                QueueFree();
-            }
-        };
+        // Owned by this, so it waits out a pause along with the particles.
+        this.CreateOwnedTimer(PARTICLE_LIFETIME).Timeout += QueueFree;
     }
 
     private GpuParticles2D CreateEmitter(Texture2D atlas, CanvasItemMaterial canvasMaterial, ParticleProcessMaterial processMaterial, int amount)

@@ -97,10 +97,10 @@ public partial class SuddenDeath : Node2D
         float beatTime = OtmAudioManager.Instance.GetBeatTime();
 
         _centerScreenCountdown.ShowText("Sudden", beatTime * 2.0f);
-        await ToSignal(GetTree().CreateTimer(beatTime * 2.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(beatTime * 2.0f);
 
         _centerScreenCountdown.ShowText("Death", beatTime * 2.0f);
-        await ToSignal(GetTree().CreateTimer(beatTime * 2.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(beatTime * 2.0f);
 
         // Enable all participants.
         foreach (Scientist participant in _participants)
@@ -124,6 +124,7 @@ public partial class SuddenDeath : Node2D
                 if (suddenDeathActive <= 0.5f)
                 {
                     OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+                    OtmPauseMenu.Instance.DisallowPause(this);
                     EmitSignal(SignalName.GameFinished);
                 }
             }
@@ -147,5 +148,15 @@ public partial class SuddenDeath : Node2D
 
         OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
         _deathArea.BodyEntered += OnDeathAreaBodyEntered;
+        OtmPauseMenu.Instance.AllowPause(this);
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        // In case this is removed before it ends normally, such as by leaving for the main menu.
+        OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
+        OtmPauseMenu.Instance.DisallowPause(this);
     }
 }

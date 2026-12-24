@@ -111,22 +111,22 @@ public partial class Recess : MiniGame, INameProvider
         _rightScoreLabel.Text = _rightScore.ToString();
         _scoreParent.Visible = true;
         TextAreaIn();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 3.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 3.0f);
 
         // Hide score.
         TextAreaOut();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 1.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 1.0f);
         _scoreParent.Visible = false;
 
         // Show ready message.
         _messageLabel.Text = "Get Ready";
         _messageLabel.Visible = true;
         TextAreaIn();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 2.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 2.0f);
 
         // Hide ready message.
         TextAreaOut();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 1.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 1.0f);
         _messageLabel.Visible = false;
 
         SpawnBall();
@@ -170,10 +170,10 @@ public partial class Recess : MiniGame, INameProvider
         _rightScoreLabel.Text = _rightScore.ToString();
         _scoreParent.Visible = true;
         TextAreaIn();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 3.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 3.0f);
 
         TextAreaOut();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 1.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 1.0f);
         _scoreParent.Visible = false;
 
         if (_leftScore > _rightScore)
@@ -188,10 +188,10 @@ public partial class Recess : MiniGame, INameProvider
         }
         _scoreParent.Visible = true;
         TextAreaIn();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 3.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 3.0f);
 
         TextAreaOut();
-        await ToSignal(GetTree().CreateTimer(OtmAudioManager.Instance.GetBeatTime() * 1.0f), SceneTreeTimer.SignalName.Timeout);
+        await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 1.0f);
         _scoreParent.Visible = false;
     }
 

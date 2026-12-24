@@ -38,6 +38,19 @@ public partial class PlayerController : ScientistController
 		}
 	}
 
+	public override void _Notification(int what)
+	{
+		base._Notification(what);
+
+		// Releases made while paused never reach this, so held inputs could stay stuck on. Start fresh instead;
+		// anything still held needs pressing again (or the stick moving) after resuming.
+		if (what == NotificationUnpaused)
+		{
+			actionStates.Clear();
+			TryGetScientist()?.SetMovementDirection(0.0f);
+		}
+	}
+
 	public override void _UnhandledInput(InputEvent @event)
 	{
 		base._UnhandledInput(@event);
