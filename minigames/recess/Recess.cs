@@ -66,10 +66,16 @@ public partial class Recess : MiniGame, INameProvider
         SetGameMusicParameter("BallInPlay", 1.0f);
 
         _ball.ProcessMode = ProcessModeEnum.Inherit;
-        int dir = GD.RandRange(0, 1);
-        if (dir == 0)
+        // Serve toward the losing team, who play on the left if they're the first two scientists.
+        // Random when they're tied.
+        int dir;
+        if (_leftScore != _rightScore)
         {
-            dir = -1;
+            dir = _leftScore < _rightScore ? -1 : 1;
+        }
+        else
+        {
+            dir = GD.RandRange(0, 1) == 0 ? -1 : 1;
         }
         _ball.LinearVelocity = new Vector2(dir * 200.0f, -200.0f);
         _ballState = BallState.IN_PLAY;
@@ -193,6 +199,18 @@ public partial class Recess : MiniGame, INameProvider
         TextAreaOut();
         await this.WaitSeconds(OtmAudioManager.Instance.GetBeatTime() * 1.0f);
         _scoreParent.Visible = false;
+    }
+
+    // The employees with the most and fewest stars are on a team together.
+    protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
+    {
+        return BalancedTeams(employees);
+    }
+
+    // The first two scientists play on the left, and the last two on the right.
+    protected override int[][] GetTeams()
+    {
+        return new int[][] { new[] { 0, 1 }, new[] { 2, 3 } };
     }
 
     public static string OTMGetName()

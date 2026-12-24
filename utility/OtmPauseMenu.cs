@@ -28,9 +28,6 @@ public partial class OtmPauseMenu : CanvasLayer
         Transitioning,
     }
 
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
     private static readonly Color DISABLED_MODULATE = new Color(1.0f, 1.0f, 1.0f, 0.35f);
 
     // Blurs the game behind the menu.
@@ -62,7 +59,7 @@ public partial class OtmPauseMenu : CanvasLayer
     // Real time spent paused, so clocks that use real time can leave it out.
     private ulong _pausedMsec = 0;
     private ulong _pauseStartMsec = 0;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     public bool IsPaused => _state != PauseState.Closed;
 
@@ -119,6 +116,16 @@ public partial class OtmPauseMenu : CanvasLayer
         }
     }
 
+    // Highlights an option the player moved to, with a sound if it's a different one.
+    private void HoverOption(PauseOption option)
+    {
+        if (option != _selectedOption)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightOption(option);
+    }
+
     // Skips over disabled options. Stays put if there are no enabled ones that way.
     private void MoveSelection(int direction)
     {
@@ -126,7 +133,7 @@ public partial class OtmPauseMenu : CanvasLayer
         {
             if (IsOptionEnabled((PauseOption)index))
             {
-                HighlightOption((PauseOption)index);
+                HoverOption((PauseOption)index);
                 break;
             }
         }
@@ -144,6 +151,8 @@ public partial class OtmPauseMenu : CanvasLayer
         _pauseStartMsec = Time.GetTicksMsec();
         GetTree().Paused = true;
         OtmAudioManager.Instance.GameMusicInstance.setPaused(true);
+        // FMOD only applies the pause on its next update, at the end of the frame. Update now so it stops straight away.
+        FmodGodot.FmodAudioServer.Studio.update();
 
         HighlightOption(PauseOption.Resume);
         Visible = true;
@@ -242,6 +251,7 @@ public partial class OtmPauseMenu : CanvasLayer
 
         // Keeps running while everything else is paused.
         ProcessMode = ProcessModeEnum.Always;
+        Input.JoyConnectionChanged += OnJoyConnectionChanged;
         Visible = false;
         _blurMaterial = (ShaderMaterial)_blurRect.Material;
         SetBlur(0.0f);
@@ -255,6 +265,35 @@ public partial class OtmPauseMenu : CanvasLayer
             label.Modulate = IsOptionEnabled(option) ? Colors.White : DISABLED_MODULATE;
             label.MouseEntered += () => OnOptionMouseEntered(option);
             label.GuiInput += (InputEvent @event) => OnOptionGuiInput(label, option, @event);
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        Input.JoyConnectionChanged -= OnJoyConnectionChanged;
+    }
+
+    // A player whose controller drops out can't play, so stop the game until it's back.
+    private void OnJoyConnectionChanged(long device, bool connected)
+    {
+        if (connected == false && CanOpen())
+        {
+            OTMLogger.Instance.Info(this, $"Device {device} disconnected.");
+            Open();
+        }
+    }
+
+    public override void _Notification(int what)
+    {
+        base._Notification(what);
+
+        // Leaving the window freezes the game but not the music, which then runs ahead of it.
+        // Pausing stops the music too, and the players come back to the menu.
+        if (what == NotificationApplicationFocusOut && CanOpen())
+        {
+            Open();
         }
     }
 
@@ -300,7 +339,7 @@ public partial class OtmPauseMenu : CanvasLayer
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS || action == Settings.InputAction.VERTICAL_AXIS)
         {
-            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(@event as InputEventJoypadMotion);
             return;
         }
 
@@ -329,17 +368,12 @@ public partial class OtmPauseMenu : CanvasLayer
         }
     }
 
-    private void HandleMoveAxis(int device, float axisValue)
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
     {
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            MoveSelection((int)Mathf.Sign(axisValue));
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            MoveSelection(direction);
         }
     }
 
@@ -347,7 +381,7 @@ public partial class OtmPauseMenu : CanvasLayer
     {
         if (_state == PauseState.Open && IsOptionEnabled(option))
         {
-            HighlightOption(option);
+            HoverOption(option);
         }
     }
 

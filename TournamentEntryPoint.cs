@@ -13,9 +13,6 @@ public partial class TournamentEntryPoint : Node2D
         Exit,
     }
 
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
     private static readonly Color DISABLED_MODULATE = new Color(1.0f, 1.0f, 1.0f, 0.35f);
 
     [Signal]
@@ -29,7 +26,7 @@ public partial class TournamentEntryPoint : Node2D
     private bool _hasSaves = false;
     // Set once an option is chosen, so no more input is accepted.
     private bool _finished = false;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     // Loading needs something to load.
     private bool IsOptionEnabled(EntryOption option)
@@ -46,6 +43,16 @@ public partial class TournamentEntryPoint : Node2D
         }
     }
 
+    // Highlights an option the player moved to, with a sound if it's a different one.
+    private void HoverOption(EntryOption option)
+    {
+        if (option != _selectedOption)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightOption(option);
+    }
+
     // Skips over disabled options. Stays put if there are no enabled ones that way.
     private void MoveSelection(int direction)
     {
@@ -53,7 +60,7 @@ public partial class TournamentEntryPoint : Node2D
         {
             if (IsOptionEnabled((EntryOption)index))
             {
-                HighlightOption((EntryOption)index);
+                HoverOption((EntryOption)index);
                 break;
             }
         }
@@ -68,10 +75,7 @@ public partial class TournamentEntryPoint : Node2D
 
         OTMLogger.Instance.Info(this, $"Tournament entry option {option} chosen.");
         _finished = true;
-        if (option != EntryOption.Exit)
-        {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
-        }
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
         EmitSignal(SignalName.EntryFinished, (int)option);
     }
 
@@ -119,7 +123,7 @@ public partial class TournamentEntryPoint : Node2D
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS || action == Settings.InputAction.VERTICAL_AXIS)
         {
-            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(@event as InputEventJoypadMotion);
             return;
         }
 
@@ -151,17 +155,12 @@ public partial class TournamentEntryPoint : Node2D
         }
     }
 
-    private void HandleMoveAxis(int device, float axisValue)
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
     {
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            MoveSelection((int)Mathf.Sign(axisValue));
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            MoveSelection(direction);
         }
     }
 
@@ -169,7 +168,7 @@ public partial class TournamentEntryPoint : Node2D
     {
         if (_finished == false && IsOptionEnabled(option))
         {
-            HighlightOption(option);
+            HoverOption(option);
         }
     }
 

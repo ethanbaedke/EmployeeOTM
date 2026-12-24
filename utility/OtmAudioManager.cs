@@ -20,6 +20,9 @@ public partial class OtmAudioManager : Node2D
         CustomizationScroll,
         MinigameScroll,
         MinigameSelect,
+        // Typing and deleting characters in a text box. Both use the mini-game select sound.
+        Typing,
+        TypingDelete,
     }
 
     public readonly record struct SoundEffectProperties(
@@ -73,9 +76,10 @@ public partial class OtmAudioManager : Node2D
     // While true, every sound effect is dropped. Used to silence the attract screen's background mini-games.
     public bool SoundEffectsMuted { get; set; } = false;
 
-    public void PlaySoundEffect(SoundEffect soundEffect)
+    // Menus pass ignoreMute, since they're used on the attract screen while its background mini-games are muted.
+    public void PlaySoundEffect(SoundEffect soundEffect, bool ignoreMute = false)
     {
-        if (SoundEffectsMuted)
+        if (SoundEffectsMuted && ignoreMute == false)
         {
             return;
         }
@@ -126,6 +130,8 @@ public partial class OtmAudioManager : Node2D
             SoundEffect.CustomizationScroll => CustomizationScroll,
             SoundEffect.MinigameScroll => MinigameSelect,
             SoundEffect.MinigameSelect => MinigameSelect,
+            SoundEffect.Typing => MinigameSelect,
+            SoundEffect.TypingDelete => MinigameSelect,
             _ => null,
         };
     }
@@ -141,6 +147,9 @@ public partial class OtmAudioManager : Node2D
             SoundEffect.CustomizationScroll => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
             SoundEffect.MinigameScroll => new SoundEffectProperties(PitchScale: 0.8f, Volume: 0.5f, UseRepeatThreshold: false),
             SoundEffect.MinigameSelect => new SoundEffectProperties(PitchScale: 1.2f, Volume: 0.5f),
+            // Every key gets a sound, however fast they're typed.
+            SoundEffect.Typing => new SoundEffectProperties(PitchScale: 1.2f, Volume: 0.5f, UseRepeatThreshold: false),
+            SoundEffect.TypingDelete => new SoundEffectProperties(PitchScale: 0.9f, Volume: 0.5f, UseRepeatThreshold: false),
             _ => new SoundEffectProperties(),
         };
     }

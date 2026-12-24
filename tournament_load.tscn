@@ -6,11 +6,13 @@
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_outline"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
 
-[node name="TournamentLoad" type="Node2D" node_paths=PackedStringArray("_scroll", "_saveList", "_saveTemplate", "_emptyLabel", "_backLabel", "_actions", "_actionLabels")]
+[node name="TournamentLoad" type="Node2D" node_paths=PackedStringArray("_scroll", "_saveList", "_saveTemplate", "_emptyLabel", "_backLabel", "_actions", "_actionLabels", "_deleteConfirm", "_deleteConfirmLabels")]
 script = ExtResource("1_load")
 _actions = NodePath("Actions")
 _backLabel = NodePath("BackRow/Back")
 _actionLabels = [NodePath("Actions/Load"), NodePath("Actions/Delete"), NodePath("Actions/Back")]
+_deleteConfirm = NodePath("DeleteConfirm")
+_deleteConfirmLabels = [NodePath("DeleteConfirm/Choices/Yes"), NodePath("DeleteConfirm/Choices/No")]
 _scroll = NodePath("Scroll")
 _saveList = NodePath("Scroll/Margin/Saves")
 _saveTemplate = NodePath("SaveTemplate")
@@ -128,6 +130,57 @@ theme_override_constants/outline_size = 24
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Back"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="DeleteConfirm" type="VBoxContainer" parent="."]
+offset_left = 1080.0
+offset_top = 390.0
+offset_right = 1900.0
+offset_bottom = 690.0
+mouse_filter = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Prompt" type="Label" parent="DeleteConfirm"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Are you sure?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Choices" type="HBoxContainer" parent="DeleteConfirm"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="Yes" type="Label" parent="DeleteConfirm/Choices"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "Yes"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("2_menuopt")
+
+[node name="No" type="Label" parent="DeleteConfirm/Choices"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 72
+text = "No"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")

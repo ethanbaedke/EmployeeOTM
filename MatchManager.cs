@@ -62,6 +62,7 @@ public partial class MatchManager : Node2D
         {
             // Select a mini-game.
             OtmAudioManager.Instance.GameMusicInstance.setParameterByName("BuildupIndex", 2.0f);
+            _miniGameSelection.ClearHighlight();
             _matchFlowAnimPlayer.Play("mini_game_selection_in");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             PackedScene miniGameScene = await _miniGameSelection.SelectMiniGame();

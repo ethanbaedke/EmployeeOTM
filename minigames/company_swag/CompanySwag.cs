@@ -75,6 +75,12 @@ public partial class CompanySwag : MiniGame, INameProvider
         }
     }
 
+    // The employee with the fewest stars plays alone against the other three.
+    protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
+    {
+        return FewestStarsFirst(employees);
+    }
+
     public static string OTMGetName()
     {
         return "Company Swag";

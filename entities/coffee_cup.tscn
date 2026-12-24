@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" uid="uid://bq7s2ivv46nwv" path="res://entities/HeldItem.cs" id="1_beac7"]
 [ext_resource type="Texture2D" uid="uid://dj2uq23pfihul" path="res://entities/coffee_cup.png" id="2_q0u7h"]
+[ext_resource type="Shader" path="res://effects/consume_fade.gdshader" id="3_consume"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_consume"]
+resource_local_to_scene = true
+shader = ExtResource("3_consume")
+shader_parameter/progress = 0.0
+shader_parameter/softness = 0.15
 
 [sub_resource type="Curve" id="Curve_steam"]
 _data = [Vector2(0, 0.5), 0.0, 0.5, 0, 1, Vector2(1, 1), 0.5, 0.0, 1, 0]
@@ -24,11 +31,14 @@ fill = 1
 fill_from = Vector2(0.5, 0.5)
 fill_to = Vector2(1, 0.5)
 
-[node name="CoffeeCup" type="Node2D" unique_id=27744426 node_paths=PackedStringArray("_spriteParent")]
+[node name="CoffeeCup" type="Node2D" unique_id=27744426 node_paths=PackedStringArray("_spriteParent", "_consumeSprite", "_removedWhenConsumed")]
 script = ExtResource("1_beac7")
 _spriteParent = NodePath("Sprite2D")
+_consumeSprite = NodePath("Sprite2D")
+_removedWhenConsumed = [NodePath("Steam")]
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=649320182]
+material = SubResource("ShaderMaterial_consume")
 position = Vector2(-20.999998, -37.00001)
 scale = Vector2(0.04, 0.04)
 texture = ExtResource("2_q0u7h")

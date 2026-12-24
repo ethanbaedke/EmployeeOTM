@@ -85,6 +85,16 @@ public partial class MiniGameSelection : Control
 		return miniGame[miniGameVersion];
 	}
 
+	// Removes the highlight from the last mini-game selected, so the board starts fresh.
+	public void ClearHighlight()
+	{
+		if (_highlightedLabel != null)
+		{
+			_highlightedLabel.RemoveThemeColorOverride("font_color");
+			_highlightedLabel = null;
+		}
+	}
+
 	private void SetMiniGameOrder()
 	{
 		OTMLogger.Instance.Info(this, "No mini-games in queue. Setting order.");

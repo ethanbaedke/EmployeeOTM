@@ -6,6 +6,8 @@ public partial class ImprovementPlan : MiniGame, INameProvider
 {
     // Where swear words fly from, relative to the scientist's feet (just above their head).
     private const float SWEAR_EFFECT_OFFSET_Y = -110.0f;
+    // Seconds between swear words while caged. More often than the default, since being caged is infuriating.
+    private const float CAGED_SWEAR_INTERVAL = 0.6f;
 
     private PackedScene _pipCageScene = GD.Load<PackedScene>("res://entities/pip_cage.tscn");
     private Scientist _bossEmployee;
@@ -68,9 +70,13 @@ public partial class ImprovementPlan : MiniGame, INameProvider
         HeldItem pipCage = _pipCageScene.Instantiate<HeldItem>();
         scientist.AddChild(pipCage);
         scientist.SetIgnoreInput(true);
+        // Caged scientists are out of play, so they can't stun or be stunned.
+        scientist.CanBeStunned = false;
+        scientist.CanStunOthers = false;
 
         // The caged scientist swears until they're freed.
         SwearEffect swearEffect = new SwearEffect();
+        swearEffect.TrickleInterval = CAGED_SWEAR_INTERVAL;
         swearEffect.Position = new Vector2(0.0f, SWEAR_EFFECT_OFFSET_Y);
         scientist.AddChild(swearEffect);
         return true;
@@ -92,10 +98,18 @@ public partial class ImprovementPlan : MiniGame, INameProvider
             {
                 heldItem.QueueFree();
                 scientist.SetIgnoreInput(false);
+                scientist.CanBeStunned = true;
+                scientist.CanStunOthers = true;
                 return true;
             }
         }
         return false;
+    }
+
+    // The employee with the fewest stars plays alone against the other three.
+    protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
+    {
+        return FewestStarsFirst(employees);
     }
 
     public static string OTMGetName()
@@ -147,6 +161,11 @@ public partial class ImprovementPlan : MiniGame, INameProvider
         SetGameMusicParameter("MiniGameIndex", 4.0f);
 
         _bossEmployee = _scientists[0];
+        // Single out the boss, since everyone else is running from them.
+        _bossEmployee.SetSingledOut(true);
+        // The boss cages people instead of stunning them.
+        _bossEmployee.CanBeStunned = false;
+        _bossEmployee.CanStunOthers = false;
         for (int i = 0; i < 3; i++)
         {
             _nonBossEmployees[i] = _scientists[i + 1];

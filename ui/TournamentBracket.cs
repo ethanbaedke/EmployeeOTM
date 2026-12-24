@@ -75,6 +75,13 @@ public partial class TournamentBracket : Control
         QueueRedraw();
     }
 
+    // The box showing the given match, or null if it isn't in this bracket.
+    public BracketMatch GetMatchBox(int matchIndex)
+    {
+        int box = Array.IndexOf(_matchIndices, matchIndex);
+        return box == -1 ? null : _matches[box];
+    }
+
     // Starts highlighting the given match, if it's in this bracket.
     public void StartHighlight(int matchIndex)
     {

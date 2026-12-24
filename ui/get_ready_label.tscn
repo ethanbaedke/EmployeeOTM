@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/GetReadyLabel.cs" id="1_getready"]
+[ext_resource type="Theme" uid="uid://f0ek2xr146qy" path="res://ui/center_text_theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
+
+[node name="GetReadyLabel" type="Label"]
+z_index = 10
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 192
+text = "Get Ready"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("1_getready")

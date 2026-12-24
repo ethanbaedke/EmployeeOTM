@@ -36,6 +36,12 @@ shader_parameter/modulation = Vector4(1, 1, 1, 1)
 script = ExtResource("1_fqogx")
 _1234 = NodePath("1234")
 
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.78431374, 0.7019608, 0.6039216, 1)
+
 [node name="1234" type="Node2D" parent="." unique_id=8304734]
 
 [node name="4" type="Sprite2D" parent="1234" unique_id=2028559942]

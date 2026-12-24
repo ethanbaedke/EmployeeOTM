@@ -1,11 +1,18 @@
 using Godot;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Godot.Collections;
 public partial class StarSheet : Control
 {
 	[Export] private VBoxContainer _nameContainer;
     [Export] private VBoxContainer _starRows;
+
+    // Reaching this many stars wins the match. Nobody gets more.
+    public const int STARS_TO_WIN = 10;
+    // How far left of its place a new star starts, and how many seconds it takes to arrive.
+    private const float STAR_SLIDE_DISTANCE = 120.0f;
+    private const float STAR_SLIDE_DURATION = 0.4f;
 
     public void InitializeStarSheet(MatchData matchData)
     {
@@ -22,71 +29,63 @@ public partial class StarSheet : Control
         for (int i = 0; i < 4; i++)
         {
             int numStars = matchData.Employees[i].TotalPoints;
-            HBoxContainer starRow = _starRows.GetChild<HBoxContainer>(i);
-            for (int f = 0; f < numStars; f++)
+            for (int s = 0; s < STARS_TO_WIN; s++)
             {
-                starRow.GetChild<TextureRect>(f).Modulate = Colors.White;
-            }
-            for (int h = numStars; h < 10; h++)
-            {
-                starRow.GetChild<TextureRect>(h).Modulate = Colors.Transparent;
+                GetStar(i, s).Modulate = s < numStars ? Colors.White : Colors.Transparent;
             }
         }
     }
 
+    // Gives out the stars everyone earned in the last mini-game, one round at a time: each round, everyone still owed
+    // a star gets one. Stops as soon as anyone reaches STARS_TO_WIN, even if others are still owed stars.
+    // Returns everyone at STARS_TO_WIN. More than one means they're tied, and need a tiebreak. Empty if nobody has won yet.
     public async Task<Array<EmployeeData>> PlaceNewStars(MatchData matchData)
     {
         OTMLogger.Instance.Info(this, "Awarding stars.");
 
-        // Add new stars by column.
-        int starNum = 0;
-        bool starPlacedThisCycle = true;
-        while (starPlacedThisCycle)
+        int round = 0;
+        bool starPlacedThisRound = true;
+        while (starPlacedThisRound && matchData.Employees.Any(data => data.TotalPoints >= STARS_TO_WIN) == false)
         {
             await this.WaitSeconds(0.5f);
 
-            starNum++;
-            starPlacedThisCycle = false;
+            round++;
+            starPlacedThisRound = false;
             for (int i = 0; i < 4; i++)
             {
-                if (matchData.Employees[i].PointsToAwardFromLastMiniGame >= starNum)
+                EmployeeData data = matchData.Employees[i];
+                if (data.PointsToAwardFromLastMiniGame >= round)
                 {
-                    int starInd = matchData.Employees[i].TotalPoints + (starNum - 1);
-                    if (starInd < 10)
-                    {
-                        PlaceStar(_starRows.GetChild<HBoxContainer>(i).GetChild<TextureRect>(starInd));
-                        starPlacedThisCycle = true;
-                    }
+                    PlaceStar(GetStar(i, data.TotalPoints));
+                    data.TotalPoints++;
+                    starPlacedThisRound = true;
                 }
             }
         }
 
-        // Increment everyones stars in data and check for winners.
-        Array<EmployeeData> winners = new Array<EmployeeData>();
-        foreach (EmployeeData data in matchData.Employees)
-        {
-            data.TotalPoints = Mathf.Min(10, data.TotalPoints + data.PointsToAwardFromLastMiniGame);
-            if (data.TotalPoints == 10)
-            {
-                winners.Add(data);
-            }
-        }
+        Array<EmployeeData> winners = new Array<EmployeeData>(matchData.Employees.Where(data => data.TotalPoints >= STARS_TO_WIN));
 
         await this.WaitSeconds(1.0f);
-
-        // TODO: Handle ties vs single winner.
-        if (winners.Count > 0)
-        {
-            return winners;
-        }
-        else
-        {
-            return new Array<EmployeeData>();
-        }
+        return winners;
     }
 
-    private async Task PlaceStar(TextureRect star)
+    private TextureRect GetStar(int row, int index)
     {
-        star.Modulate = Colors.White;
+        return _starRows.GetChild<HBoxContainer>(row).GetChild<TextureRect>(index);
+    }
+
+    // Slides the star in from the left, slowing down as it arrives, while it fades in.
+    private void PlaceStar(TextureRect star)
+    {
+        // The row has already laid the star out, and won't move it again unless the row changes.
+        Vector2 targetPosition = star.Position;
+        star.Position = targetPosition - new Vector2(STAR_SLIDE_DISTANCE, 0.0f);
+        star.Modulate = Colors.Transparent;
+
+        Tween tween = CreateTween().SetParallel(true);
+        tween.TweenProperty(star, "position", targetPosition, STAR_SLIDE_DURATION)
+            .SetTrans(Tween.TransitionType.Cubic)
+            .SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(star, "modulate", Colors.White, STAR_SLIDE_DURATION);
     }
 }

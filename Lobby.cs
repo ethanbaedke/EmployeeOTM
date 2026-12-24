@@ -39,6 +39,9 @@ public partial class Lobby : Node2D
     private Node2D _spriteChangeParent;
     [Export]
     private SpriteSelector _spriteSelector;
+    // Shown while everyone waits in the elevator for the music to start the match.
+    [Export]
+    private GetReadyLabel _getReadyLabel;
 
 	private PackedScene _scientistScene = GD.Load<PackedScene>("res://entities/scientist/scientist.tscn");
     private Array<int> _registeredDevices = new Array<int>();
@@ -73,12 +76,14 @@ public partial class Lobby : Node2D
         await this.WaitSeconds(0.75f);
 
         // Wait for music to kick in.
+        _getReadyLabel.SetShown(true);
         if (_buildupMusicStarted == false)
         {
             await ToSignal(this, SignalName.BuildupMusicStarted);
         }
 
         // Take up.
+        _getReadyLabel.SetShown(false);
         _elevatorAnimPlayer.Play("close_doors");
         await ToSignal(_elevatorAnimPlayer, "animation_finished");
         _elevatorAnimPlayer.Play("take_up");
@@ -324,10 +329,17 @@ public partial class Lobby : Node2D
         OtmPauseMenu.Instance.DisallowPause(this);
     }
 
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
     public override void _Input(InputEvent @event)
     {
         base._Input(@event);
+
+        // Stick motion is handled before the press check, so releasing the stick resets it.
+        if (@event is InputEventJoypadMotion stickEvent && OTMSaveData.Instance.Settings.GetActionFromAxis(stickEvent.Axis) == Settings.InputAction.MOVE_AXIS)
+        {
+            HandleMoveAxis(stickEvent);
+            return;
+        }
 
         // Only accept initial pressed inputs (no releases or holds).
         if (@event.IsPressed() == false || @event.IsEcho())
@@ -365,11 +377,6 @@ public partial class Lobby : Node2D
             {
                 _registeredDevices.Add(device);
                 DeliverNewPlayer(device);
-
-                if (device != -1)
-                {
-                    _deviceJoypadAxisActive[device] = false;
-                }
                 return;
             }
         }
@@ -384,28 +391,6 @@ public partial class Lobby : Node2D
             else if (action == Settings.InputAction.MOVE_RIGHT)
             {
                 _colorSelector.ScrollLeft();
-            }
-            else if (action == Settings.InputAction.MOVE_AXIS)
-            {
-                InputEventJoypadMotion motionEvent = @event as InputEventJoypadMotion;
-                OTMLogger.Instance.Info(this, motionEvent.AxisValue.ToString());
-                if (_deviceJoypadAxisActive[device] == false && Mathf.Abs(motionEvent.AxisValue) >= 0.8f)
-                {
-                    float dir = motionEvent.AxisValue;
-                    if (Mathf.Sign(dir) == -1)
-                    {
-                        _colorSelector.ScrollRight();
-                    }
-                    else
-                    {
-                        _colorSelector.ScrollLeft();
-                    }
-                    _deviceJoypadAxisActive[device] = true;
-                }
-                else if (Mathf.Abs(motionEvent.AxisValue) <= 0.7f)
-                {
-                    _deviceJoypadAxisActive[device] = false;
-                }
             }
             else if (action == Settings.InputAction.JUMP)
             {
@@ -429,28 +414,6 @@ public partial class Lobby : Node2D
             {
                 _spriteSelector.ScrollLeft();
             }
-            else if (action == Settings.InputAction.MOVE_AXIS)
-            {
-                InputEventJoypadMotion motionEvent = @event as InputEventJoypadMotion;
-                OTMLogger.Instance.Info(this, motionEvent.AxisValue.ToString());
-                if (_deviceJoypadAxisActive[device] == false && Mathf.Abs(motionEvent.AxisValue) >= 0.8f)
-                {
-                    float dir = motionEvent.AxisValue;
-                    if (Mathf.Sign(dir) == -1)
-                    {
-                        _spriteSelector.ScrollRight();
-                    }
-                    else
-                    {
-                        _spriteSelector.ScrollLeft();
-                    }
-                    _deviceJoypadAxisActive[device] = true;
-                }
-                else if (Mathf.Abs(motionEvent.AxisValue) <= 0.7f)
-                {
-                    _deviceJoypadAxisActive[device] = false;
-                }
-            }
             else if (action == Settings.InputAction.JUMP)
             {
                 _spriteChangeInputEnabled = false;
@@ -463,4 +426,39 @@ public partial class Lobby : Node2D
         }
     }
 
+    // Scrolls the selector the player is using, if any.
+    // Tracked even while walking, so holding the stick on the way into a change station doesn't also scroll.
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
+    {
+        int direction = _stickPresses.GetPress(motion);
+        if (direction == 0)
+        {
+            return;
+        }
+
+        // Choosing the option on the right scrolls everything to the left, and vice versa.
+        if (_colorChangeInputEnabled && _colorChangingScientist.HeldEmployeeData.inputDevice == motion.Device)
+        {
+            if (direction < 0)
+            {
+                _colorSelector.ScrollRight();
+            }
+            else
+            {
+                _colorSelector.ScrollLeft();
+            }
+        }
+
+        if (_spriteChangeInputEnabled && _spriteChangingScientist.HeldEmployeeData.inputDevice == motion.Device)
+        {
+            if (direction < 0)
+            {
+                _spriteSelector.ScrollRight();
+            }
+            else
+            {
+                _spriteSelector.ScrollLeft();
+            }
+        }
+    }
 }

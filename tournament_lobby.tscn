@@ -5,9 +5,11 @@
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_dirt"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_outline"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
+[ext_resource type="PackedScene" path="res://ui/get_ready_label.tscn" id="99_getready"]
 
-[node name="TournamentLobby" type="Node2D" node_paths=PackedStringArray("_rooms")]
+[node name="TournamentLobby" type="Node2D" node_paths=PackedStringArray("_rooms", "_getReadyLabel")]
 script = ExtResource("1_lobby")
+_getReadyLabel = NodePath("GetReadyLabel")
 _rooms = [NodePath("Room1"), NodePath("Room2"), NodePath("Room3"), NodePath("Room4")]
 
 [node name="MiniGameBackground" parent="." instance=ExtResource("5_background")]
@@ -60,3 +62,5 @@ position = Vector2(1327, 0)
 position = Vector2(1694, 0)
 
 [node name="MapOutline" parent="." instance=ExtResource("4_outline")]
+
+[node name="GetReadyLabel" parent="." instance=ExtResource("99_getready")]

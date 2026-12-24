@@ -88,8 +88,10 @@ public partial class FridayLayoffs : MiniGame, INameProvider
 
     private Scientist GetNextPinkSlipScientist()
     {
-        // TODO: Select the scientist in first place.
-        return _remainingScientists[0];
+        // The remaining scientist with the most stars. Ties are broken at random.
+        int mostStars = _remainingScientists.Max(scientist => scientist.HeldEmployeeData.TotalPoints);
+        Scientist[] mostStarred = _remainingScientists.Where(scientist => scientist.HeldEmployeeData.TotalPoints == mostStars).ToArray();
+        return new Array<Scientist>(mostStarred).PickRandom();
     }
 
     private void GiveNewPinkSlipToScientist(Scientist scientist)
@@ -106,8 +108,8 @@ public partial class FridayLayoffs : MiniGame, INameProvider
 
         OTMLogger.Instance.Info(this, "Giving pink slip to new scientist.");
 
-        
-        _pinkSlipHolder = GetNextPinkSlipScientist();;
+        // Use the scientist given, since a tie for the most stars is picked at random each time.
+        _pinkSlipHolder = scientist;
 
         // Create the pink slip.
         _pinkSlip = _pinkSlipScene.Instantiate<HeldItem>();

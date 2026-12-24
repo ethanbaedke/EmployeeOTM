@@ -30,6 +30,7 @@ public partial class ModifierSelection : Control
     private ModifierData _leftModifier = null;
     private ModifierData _rightModifier = null;
     private int _hoverDir = 0;
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     public void InitializeSelection(EmployeeData selectingEmployee)
     {
@@ -73,7 +74,9 @@ public partial class ModifierSelection : Control
         {
             return;
         }
-        else if (_hoverDir == 1)
+
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        if (_hoverDir == 1)
         {
             StyleBoxFlat rightBox = _rightContainer.GetThemeStylebox("panel") as StyleBoxFlat;
             Tween rightColorTween = CreateTween();
@@ -96,7 +99,9 @@ public partial class ModifierSelection : Control
         {
             return;
         }
-        else if (_hoverDir == -1)
+
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        if (_hoverDir == -1)
         {
             StyleBoxFlat leftBox = _leftContainer.GetThemeStylebox("panel") as StyleBoxFlat;
             Tween leftColorTween = CreateTween();
@@ -115,6 +120,11 @@ public partial class ModifierSelection : Control
 
     private async void SelectHoveredOption()
     {
+        if (_hoverDir != 0)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        }
+
         if (_hoverDir == -1)
         {
             // Remove modifiers from the pool that conflict with the selected modifier.
@@ -210,18 +220,20 @@ public partial class ModifierSelection : Control
             return;
         }
 
-        // Set action to "move_left" or "move_right" based on axis value.
+        // Turn the stick into left and right presses. Handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS)
         {
-            float axisValue = (@event as InputEventJoypadMotion).AxisValue;
-            if (axisValue <= 0.8f)
+            int direction = _stickPresses.GetPress(@event as InputEventJoypadMotion);
+            if (direction == 0)
             {
-                action = Settings.InputAction.MOVE_LEFT;
+                return;
             }
-            else if (axisValue >= 0.8f)
-            {
-                action = Settings.InputAction.MOVE_RIGHT;
-            }
+            action = direction < 0 ? Settings.InputAction.MOVE_LEFT : Settings.InputAction.MOVE_RIGHT;
+        }
+        // Only accept initial presses (no releases or holds).
+        else if (@event.IsPressed() == false || @event.IsEcho())
+        {
+            return;
         }
 
         if (action == Settings.InputAction.MOVE_LEFT)

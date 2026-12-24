@@ -86,6 +86,12 @@ public partial class GameManager : Node2D
 
 		// Play match.
 		await _matchManager.StartMatchLoop(FillWithAIEmployees(employeeData));
+
+		// Return to the attract screen. The match ends with the black panel covering the screen,
+		// and the music starts over from the lobby loop like it does between tournament matches.
+		OtmAudioManager.Instance.RestartLobbyMusic();
+		_attract.ShowAttract();
+		await _matchManager.BlackPanelOutExternal();
 	}
 
 	private async Task PlayTournament()

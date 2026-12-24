@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://j3xevbmsvxst" path="res://ui/sprite_selector.tscn" id="3_tftiq"]
 [ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_tftiq"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="6_x4164"]
+[ext_resource type="PackedScene" path="res://ui/get_ready_label.tscn" id="99_getready"]
 
 [sub_resource type="Gradient" id="Gradient_xrgmn"]
 colors = PackedColorArray(0.06666667, 0.09411765, 0.15294118, 1, 0.06666667, 0.09411765, 0.15294118, 1)
@@ -412,8 +413,9 @@ _data = {
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_tftiq"]
 size = Vector2(196, 256)
 
-[node name="Lobby" type="Node2D" unique_id=1361497438 node_paths=PackedStringArray("_joinDoorsAnimPlayer", "_joinParent", "_elevatorAnimPlayer", "_startArea", "_startAreaShape", "_elevatorPositions", "_colorChangeArea", "_colorChangeParent", "_colorSelector", "_spriteChangeArea", "_spriteChangeParent", "_spriteSelector")]
+[node name="Lobby" type="Node2D" unique_id=1361497438 node_paths=PackedStringArray("_joinDoorsAnimPlayer", "_joinParent", "_elevatorAnimPlayer", "_startArea", "_startAreaShape", "_elevatorPositions", "_colorChangeArea", "_colorChangeParent", "_colorSelector", "_spriteChangeArea", "_spriteChangeParent", "_spriteSelector", "_getReadyLabel")]
 script = ExtResource("1_2wvic")
+_getReadyLabel = NodePath("GetReadyLabel")
 _joinDoorsAnimPlayer = NodePath("JoinDoor/AnimationPlayer")
 _joinParent = NodePath("JoinDoor/Back/SpawnParent")
 _elevatorAnimPlayer = NodePath("Elevator/AnimationPlayer")
@@ -678,3 +680,5 @@ position = Vector2(1469, -39)
 rotation = 1.5707964
 
 [node name="MiniGameBackground" parent="." unique_id=1873520461 instance=ExtResource("6_x4164")]
+
+[node name="GetReadyLabel" parent="." instance=ExtResource("99_getready")]

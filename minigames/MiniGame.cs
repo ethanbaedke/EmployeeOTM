@@ -14,6 +14,11 @@ using System.Xml.Serialization;
 
 public abstract partial class MiniGame : Node2D
 {
+    // Stars for first place in a free-for-all mini-game. Each lower place gets one fewer.
+    private const int FFA_FIRST_PLACE_STARS = 3;
+    // Stars for each member of the winning side in a team mini-game. The losing side gets none.
+    private const int TEAM_WIN_STARS = 2;
+
     [Export]
     protected Scientist[] _scientists = new Scientist[4];
     [Export]
@@ -101,9 +106,10 @@ public abstract partial class MiniGame : Node2D
         }
 
         // Initialize employees.
+        EmployeeData[] slotEmployees = OrderEmployeesForSlots(matchData.Employees);
         for (int i = 0; i < 4; i++)
         {
-            _scientists[i].InitializeScientist(matchData.Employees[i], matchData.Modifiers);
+            _scientists[i].InitializeScientist(slotEmployees[i], matchData.Modifiers);
             _scientists[i].ProcessMode = ProcessModeEnum.Disabled;
         }
 
@@ -235,11 +241,85 @@ public abstract partial class MiniGame : Node2D
         EmitSignal("GameFinished");
     }
 
-    // Called once when the mini-game is ending to set the amount of points each employee should get.
+    /// <summary>
+    /// Chooses which employee plays as each scientist in the scene, in the order of _scientists.
+    /// Mini-games with roles or teams override this to choose who gets them. Keeps the match's order by default.
+    /// </summary>
+    protected virtual EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
+    {
+        return employees;
+    }
+
+    /// <summary>The employees from fewest stars to most. Employees with the same number of stars are in random order.</summary>
+    protected static EmployeeData[] SortByStars(EmployeeData[] employees)
+    {
+        EmployeeData[] shuffled = (EmployeeData[])employees.Clone();
+        Random.Shared.Shuffle(shuffled);
+        // OrderBy keeps the shuffled order for ties.
+        return shuffled.OrderBy(employee => employee.TotalPoints).ToArray();
+    }
+
+    /// <summary>For 3v1 mini-games: the employee with the fewest stars goes first, to play against the other three.</summary>
+    protected static EmployeeData[] FewestStarsFirst(EmployeeData[] employees)
+    {
+        return SortByStars(employees);
+    }
+
+    /// <summary>
+    /// For 2v2 mini-games, where the first two scientists are one team and the last two the other.
+    /// The employees with the most and fewest stars are teamed up, against the other two.
+    /// </summary>
+    protected static EmployeeData[] BalancedTeams(EmployeeData[] employees)
+    {
+        EmployeeData[] sorted = SortByStars(employees);
+        return new EmployeeData[] { sorted[3], sorted[0], sorted[1], sorted[2] };
+    }
+
+    /// <summary>
+    /// The sides in a team mini-game, as indices into _scientists. Teammates must share the same score.
+    /// Null for a free-for-all, where everyone is scored by their own place.
+    /// </summary>
+    protected virtual int[][] GetTeams()
+    {
+        return null;
+    }
+
+    // Called once when the mini-game is ending to set the amount of stars each employee should get.
     private void AwardMiniGamePoints()
     {
-        Scientist[] finishOrder = new Array<Scientist>(_scientists).OrderBy(p => p.HeldEmployeeData.MiniGamePointTracker).ToArray();
-        int toAward = 0;
+        int[][] teams = GetTeams();
+        if (teams == null)
+        {
+            AwardFreeForAllStars();
+        }
+        else
+        {
+            AwardTeamStars(teams);
+        }
+    }
+
+    // Every member of the side with the higher score gets TEAM_WIN_STARS, and the other side gets none.
+    // When the sides tie, everyone gets TEAM_WIN_STARS.
+    private void AwardTeamStars(int[][] teams)
+    {
+        // Teammates share a score, so any of them gives the team's.
+        int[] teamScores = teams.Select(team => team.Max(index => _scientists[index].HeldEmployeeData.MiniGamePointTracker)).ToArray();
+        int bestScore = teamScores.Max();
+        for (int t = 0; t < teams.Length; t++)
+        {
+            foreach (int index in teams[t])
+            {
+                _scientists[index].HeldEmployeeData.PointsToAwardFromLastMiniGame = teamScores[t] == bestScore ? TEAM_WIN_STARS : 0;
+            }
+        }
+    }
+
+    // First place gets FFA_FIRST_PLACE_STARS, and each lower place one fewer. Ties share a place, so if everyone
+    // ties, everyone gets the most.
+    private void AwardFreeForAllStars()
+    {
+        Scientist[] finishOrder = new Array<Scientist>(_scientists).OrderByDescending(p => p.HeldEmployeeData.MiniGamePointTracker).ToArray();
+        int toAward = FFA_FIRST_PLACE_STARS;
         int i = 0;
         while (i < 4)
         {
@@ -253,7 +333,7 @@ public abstract partial class MiniGame : Node2D
             }
 
             i++;
-            toAward++;
+            toAward--;
         }
     }
 

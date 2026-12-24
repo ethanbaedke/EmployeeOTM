@@ -13,6 +13,8 @@ public partial class TournamentLoad : Node2D
         // Moving between choosing a save and choosing what to do with it. No input is accepted.
         Animating,
         ChoosingAction,
+        // Asking whether to really delete the chosen save.
+        ConfirmingDelete,
         // Leaving the scene, so no more input is accepted.
         Finished,
     }
@@ -25,10 +27,6 @@ public partial class TournamentLoad : Node2D
         // Returns to the list.
         Back,
     }
-
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
 
     // Loaded is false if the players went back instead, or deleted the last save. Otherwise, the save is in ChosenSave.
     [Signal]
@@ -55,6 +53,12 @@ public partial class TournamentLoad : Node2D
     // Ordered to match SaveAction.
     [Export]
     private MenuOptionLabel[] _actionLabels = new MenuOptionLabel[3];
+    // Asks whether to delete the chosen save. Shown in place of the actions, and faded in and out the same way.
+    [Export]
+    private Control _deleteConfirm;
+    // Yes, then no.
+    [Export]
+    private MenuOptionLabel[] _deleteConfirmLabels = new MenuOptionLabel[2];
     // Where the chosen save moves to while its actions are shown.
     [Export]
     private Vector2 _chosenSaveCenter = new Vector2(620.0f, 540.0f);
@@ -68,13 +72,15 @@ public partial class TournamentLoad : Node2D
     // An index into _saves, or one past the last save for the back button.
     private int _selectedIndex = 0;
     private SaveAction _selectedAction = SaveAction.Load;
+    // Which delete confirmation button is highlighted.
+    private bool _deleteYesHighlighted = false;
     // Stands in for the chosen save while it's moved aside, since the list controls where its own labels go.
     private MenuOptionLabel _chosenCopy = null;
     private LoadState _state = LoadState.ChoosingSave;
     // What the scroll area and its bar normally do with the mouse, restored when the list is unlocked.
     private Control.MouseFilterEnum _scrollMouseFilter;
     private Control.MouseFilterEnum _scrollBarMouseFilter;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     public TournamentSave ChosenSave { get; private set; } = null;
 
@@ -158,6 +164,41 @@ public partial class TournamentLoad : Node2D
         }
     }
 
+    private void HighlightDeleteChoice(bool yes)
+    {
+        _deleteYesHighlighted = yes;
+        _deleteConfirmLabels[0].SetHighlighted(yes);
+        _deleteConfirmLabels[1].SetHighlighted(yes == false);
+    }
+
+    // These highlight what the player moved to, with a sound if it's different from what was highlighted.
+    private void HoverSave(int index)
+    {
+        if (index != _selectedIndex)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightSave(index);
+    }
+
+    private void HoverAction(SaveAction action)
+    {
+        if (action != _selectedAction)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightAction(action);
+    }
+
+    private void HoverDeleteChoice(bool yes)
+    {
+        if (yes != _deleteYesHighlighted)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightDeleteChoice(yes);
+    }
+
     // Expects -1 for up (or left) and 1 for down (or right).
     private void MoveSelection(int direction)
     {
@@ -166,11 +207,16 @@ public partial class TournamentLoad : Node2D
             // The saves and the back button below them wrap around both ways.
             // Selecting the first or last save scrolls the list all the way to that end.
             int optionCount = _saveLabels.Count + 1;
-            HighlightSave((_selectedIndex + direction + optionCount) % optionCount);
+            HoverSave((_selectedIndex + direction + optionCount) % optionCount);
         }
         else if (_state == LoadState.ChoosingAction)
         {
-            HighlightAction((SaveAction)Mathf.Clamp((int)_selectedAction + direction, 0, _actionLabels.Length - 1));
+            HoverAction((SaveAction)Mathf.Clamp((int)_selectedAction + direction, 0, _actionLabels.Length - 1));
+        }
+        // Yes is on the left, and no is on the right.
+        else if (_state == LoadState.ConfirmingDelete)
+        {
+            HoverDeleteChoice(direction < 0);
         }
     }
 
@@ -191,31 +237,41 @@ public partial class TournamentLoad : Node2D
         {
             ConfirmAction();
         }
+        else if (_state == LoadState.ConfirmingDelete)
+        {
+            ConfirmDelete(_deleteYesHighlighted);
+        }
     }
 
     private void Back()
     {
         if (_state == LoadState.ChoosingSave)
         {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
             OTMLogger.Instance.Info(this, "Leaving tournament loading.");
             _state = LoadState.Finished;
             EmitSignal(SignalName.LoadFinished, false);
         }
         else if (_state == LoadState.ChoosingAction)
         {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
             CloseSave();
+        }
+        else if (_state == LoadState.ConfirmingDelete)
+        {
+            ConfirmDelete(false);
         }
     }
 
     private void ConfirmAction()
     {
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
         if (_selectedAction == SaveAction.Back)
         {
             CloseSave();
             return;
         }
 
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
         if (_selectedAction == SaveAction.Load)
         {
             ChosenSave = _saves[_selectedIndex];
@@ -225,8 +281,37 @@ public partial class TournamentLoad : Node2D
         }
         else
         {
-            DeleteSave();
+            OpenDeleteConfirm();
         }
+    }
+
+    // Swaps the actions for the delete confirmation. No is highlighted first, so a quick double press doesn't delete.
+    private async void OpenDeleteConfirm()
+    {
+        _state = LoadState.Animating;
+        await FadeActions(0.0f);
+
+        HighlightDeleteChoice(false);
+        _deleteConfirm.Visible = true;
+        await FadeDeleteConfirm(1.0f);
+        _state = LoadState.ConfirmingDelete;
+    }
+
+    private async void ConfirmDelete(bool yes)
+    {
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        if (yes)
+        {
+            DeleteSave();
+            return;
+        }
+
+        // Swap back to the actions, with delete still highlighted.
+        _state = LoadState.Animating;
+        await FadeDeleteConfirm(0.0f);
+        _deleteConfirm.Visible = false;
+        await FadeActions(1.0f);
+        _state = LoadState.ChoosingAction;
     }
 
     // Fades out every other save and moves the chosen one aside, then fades in what can be done with it.
@@ -300,14 +385,17 @@ public partial class TournamentLoad : Node2D
         if (OTMSaveData.Instance.DeleteTournament(save) == false)
         {
             // It's still on disk, so it stays in the list.
+            await FadeDeleteConfirm(0.0f);
+            _deleteConfirm.Visible = false;
             CloseSave();
             return;
         }
 
         Tween fadeTween = CreateTween().SetParallel(true);
-        fadeTween.TweenProperty(_actions, "modulate:a", 0.0f, _transitionDuration);
+        fadeTween.TweenProperty(_deleteConfirm, "modulate:a", 0.0f, _transitionDuration);
         fadeTween.TweenProperty(_chosenCopy, "modulate:a", 0.0f, _transitionDuration);
         await ToSignal(fadeTween, Tween.SignalName.Finished);
+        _deleteConfirm.Visible = false;
         FreeChosenCopy();
 
         MenuOptionLabel original = _saveLabels[_selectedIndex];
@@ -346,6 +434,13 @@ public partial class TournamentLoad : Node2D
         await ToSignal(tween, Tween.SignalName.Finished);
     }
 
+    private async Task FadeDeleteConfirm(float alpha)
+    {
+        Tween tween = CreateTween();
+        tween.TweenProperty(_deleteConfirm, "modulate:a", alpha, _transitionDuration);
+        await ToSignal(tween, Tween.SignalName.Finished);
+    }
+
     private void FreeChosenCopy()
     {
         _chosenCopy?.QueueFree();
@@ -358,6 +453,9 @@ public partial class TournamentLoad : Node2D
 
         _saveTemplate.Visible = false;
         SetAlpha(_actions, 0.0f);
+        // Hidden while not in use, since it sits on top of the actions and would take their mouse input.
+        SetAlpha(_deleteConfirm, 0.0f);
+        _deleteConfirm.Visible = false;
         _scrollMouseFilter = _scroll.MouseFilter;
         _scrollBarMouseFilter = _scroll.GetVScrollBar().MouseFilter;
         _saves = OTMSaveData.Instance.GetTournamentSaves();
@@ -388,6 +486,14 @@ public partial class TournamentLoad : Node2D
             label.MouseEntered += () => OnActionMouseEntered(action);
             label.GuiInput += (InputEvent @event) => OnActionGuiInput(label, action, @event);
         }
+
+        for (int i = 0; i < _deleteConfirmLabels.Length; i++)
+        {
+            bool yes = i == 0;
+            MenuOptionLabel label = _deleteConfirmLabels[i];
+            label.MouseEntered += () => OnDeleteConfirmMouseEntered(yes);
+            label.GuiInput += (InputEvent @event) => OnDeleteConfirmGuiInput(label, yes, @event);
+        }
     }
 
     public override void _Input(InputEvent @event)
@@ -417,7 +523,7 @@ public partial class TournamentLoad : Node2D
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS || action == Settings.InputAction.VERTICAL_AXIS)
         {
-            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(@event as InputEventJoypadMotion);
             return;
         }
 
@@ -449,17 +555,12 @@ public partial class TournamentLoad : Node2D
         }
     }
 
-    private void HandleMoveAxis(int device, float axisValue)
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
     {
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            MoveSelection((int)Mathf.Sign(axisValue));
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            MoveSelection(direction);
         }
     }
 
@@ -467,7 +568,7 @@ public partial class TournamentLoad : Node2D
     {
         if (_state == LoadState.ChoosingSave)
         {
-            HighlightSave(_saveLabels.IndexOf(label));
+            HoverSave(_saveLabels.IndexOf(label));
         }
     }
 
@@ -489,7 +590,7 @@ public partial class TournamentLoad : Node2D
     {
         if (_state == LoadState.ChoosingSave)
         {
-            HighlightSave(_saveLabels.Count);
+            HoverSave(_saveLabels.Count);
         }
     }
 
@@ -511,7 +612,7 @@ public partial class TournamentLoad : Node2D
     {
         if (_state == LoadState.ChoosingAction)
         {
-            HighlightAction(action);
+            HoverAction(action);
         }
     }
 
@@ -527,6 +628,29 @@ public partial class TournamentLoad : Node2D
             label.AcceptEvent();
             HighlightAction(action);
             ConfirmAction();
+        }
+    }
+
+    private void OnDeleteConfirmMouseEntered(bool yes)
+    {
+        if (_state == LoadState.ConfirmingDelete)
+        {
+            HoverDeleteChoice(yes);
+        }
+    }
+
+    private void OnDeleteConfirmGuiInput(MenuOptionLabel label, bool yes, InputEvent @event)
+    {
+        if (_state != LoadState.ConfirmingDelete)
+        {
+            return;
+        }
+
+        if (@event is InputEventMouseButton mouseEvent && mouseEvent.ButtonIndex == MouseButton.Left && mouseEvent.Pressed)
+        {
+            label.AcceptEvent();
+            HighlightDeleteChoice(yes);
+            ConfirmDelete(yes);
         }
     }
 }

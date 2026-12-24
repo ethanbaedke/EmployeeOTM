@@ -8,10 +8,6 @@ using FMOD.Studio;
 // AI takes a room for each employee without a name, so only the named ones are left to select.
 public partial class TournamentLobby : Node2D
 {
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
-
     // Everyone's input device is set by the time this is emitted.
     [Signal]
     public delegate void PlayersReadyEventHandler();
@@ -19,12 +15,15 @@ public partial class TournamentLobby : Node2D
     // Filled in order as players join.
     [Export]
     private TournamentLobbyRoom[] _rooms = new TournamentLobbyRoom[4];
+    // Shown while everyone is ready and waiting for the music to start the match.
+    [Export]
+    private GetReadyLabel _getReadyLabel;
 
     private EmployeeData[] _employees = new EmployeeData[0];
     private bool _playersReady = false;
     // Set once the match is starting, so no more input is accepted.
     private bool _finished = false;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     // Must be called after this is added to the tree.
     public void InitializeLobby(EmployeeData[] employees)
@@ -65,6 +64,7 @@ public partial class TournamentLobby : Node2D
             return;
         }
         _playersReady = ready;
+        _getReadyLabel.SetShown(ready);
 
         // Like in Lobby, the music moves on once everyone is ready, and the match starts when it reaches the buildup.
         if (ready)
@@ -165,7 +165,7 @@ public partial class TournamentLobby : Node2D
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS)
         {
-            HandleMoveAxis(playerRoom, device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(playerRoom, @event as InputEventJoypadMotion);
             return;
         }
 
@@ -199,18 +199,13 @@ public partial class TournamentLobby : Node2D
         }
     }
 
-    private void HandleMoveAxis(TournamentLobbyRoom room, int device, float axisValue)
+    // Tracked even while walking, so holding the stick on the way into the change station doesn't also scroll.
+    private void HandleMoveAxis(TournamentLobbyRoom room, InputEventJoypadMotion motion)
     {
-        // Tracked even while walking, so holding the stick on the way into the change station doesn't also scroll.
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            room?.Scroll(Mathf.Sign(axisValue));
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            room?.Scroll(direction);
         }
     }
 }

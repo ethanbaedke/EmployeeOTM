@@ -13,12 +13,16 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     private const float HR_FADE_BEATS = 0.5f;
     // Seconds the recipient stays after taking a joke before it fades out.
     private const float HR_FADE_OUT_DELAY = 1.0f;
+    // Where the warning appears over a recipient who took a joke, relative to them, and how long it takes to fade in.
+    private static readonly Vector2 HR_WARNING_OFFSET = new Vector2(0.0f, -60.0f);
+    private const float HR_WARNING_FADE_DURATION = 0.15f;
 
     [Export]
     private Node2D[] _hrSpawnPoints;
 
     private PackedScene _funnyJokeScene = GD.Load<PackedScene>("res://entities/funny_joke.tscn");
     private PackedScene _hrScene = GD.Load<PackedScene>("res://entities/hr_joke_recipient.tscn");
+    private PackedScene _jokeWarningScene = GD.Load<PackedScene>("res://entities/joke_warning.tscn");
     private HeldItemRecipient _hr = null;
     private Scientist _jokeTeller = null;
     private Scientist[] _jokeStoppers = null;
@@ -67,11 +71,25 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
             _swearEffect.Burst();
         }
 
+        ShowWarning(_hr);
+
         deliverer.HeldEmployeeData.MiniGamePointTracker += 5;
         DisplayPointAwardEffect(deliverer, 5);
         RemoveHR(_hr);
         GiveJokeToTeller();
         SpawnHR();
+    }
+
+    // Puts a warning over the recipient who took the joke. It goes away with them.
+    private void ShowWarning(HeldItemRecipient hr)
+    {
+        Node2D warning = _jokeWarningScene.Instantiate<Node2D>();
+        warning.Position = HR_WARNING_OFFSET;
+        warning.Modulate = Colors.Transparent;
+        // Deferred, since this is called from the recipient's collision callback.
+        hr.CallDeferred(Node.MethodName.AddChild, warning);
+        // Run by the recipient, since the warning isn't in the tree yet.
+        hr.CreateTween().TweenProperty(warning, "modulate", Colors.White, HR_WARNING_FADE_DURATION);
     }
 
     private void AwardPoints()
@@ -87,6 +105,18 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     {
         HeldItem joke = _funnyJokeScene.Instantiate<HeldItem>();
         _jokeTeller.AddChild(joke);
+    }
+
+    // The employee with the fewest stars plays alone against the other three.
+    protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
+    {
+        return FewestStarsFirst(employees);
+    }
+
+    // The joke teller against everyone stopping them, who all share a score.
+    protected override int[][] GetTeams()
+    {
+        return new int[][] { new[] { 0 }, new[] { 1, 2, 3 } };
     }
 
     public static string OTMGetName()
@@ -129,6 +159,10 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
         SetGameMusicParameter("MiniGameIndex", 9.0f);
 
         _jokeTeller = _scientists[0];
+        // Single out the joke teller, since everyone else is trying to stop them.
+        _jokeTeller.SetSingledOut(true);
+        // Bumping into the joke teller stuns whoever they hit, but never them.
+        _jokeTeller.CanBeStunned = false;
         _jokeStoppers = new Scientist[]
         {
             _scientists[1],

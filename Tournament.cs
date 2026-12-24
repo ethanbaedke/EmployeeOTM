@@ -15,9 +15,6 @@ public partial class Tournament : Node2D
         Back,
     }
 
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
     private static readonly Color DISABLED_MODULATE = new Color(1.0f, 1.0f, 1.0f, 0.35f);
 
     // StartMatch is false if the players chose to leave the tournament instead.
@@ -44,12 +41,21 @@ public partial class Tournament : Node2D
     // Seconds to scroll from one bracket to another.
     [Export]
     private float _scrollDuration = 0.8f;
+    // Seconds to zoom in on the next match once it's started.
+    [Export]
+    private float _startZoomDuration = 0.8f;
+    // How much of the screen the next match fills, at most, once zoomed in on.
+    [Export]
+    private float _startZoomScreenFraction = 0.7f;
+    // Seconds to hold on the zoomed in match before moving on.
+    [Export]
+    private float _startZoomHold = 1.0f;
 
     private TournamentData _data;
     private bool _startMatchEnabled = false;
     // Start match stays selected while it's disabled, but isn't highlighted until it can be used.
     private TournamentOption _selectedOption = TournamentOption.StartMatch;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
     private bool _hasNewResults = false;
     // Set once the players have chosen what to do, so no more input is accepted.
     private bool _finished = false;
@@ -180,6 +186,10 @@ public partial class Tournament : Node2D
             return;
         }
 
+        if (option != _selectedOption)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
         _selectedOption = option;
         UpdateHighlights();
     }
@@ -193,7 +203,37 @@ public partial class Tournament : Node2D
 
         OTMLogger.Instance.Info(this, startMatch ? "Starting tournament match." : "Exiting tournament.");
         _finished = true;
-        EmitSignal(SignalName.TournamentFinished, startMatch);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        if (startMatch)
+        {
+            ZoomToNextMatchThenFinish();
+        }
+        else
+        {
+            EmitSignal(SignalName.TournamentFinished, false);
+        }
+    }
+
+    // Zooms in on the match about to be played while the buttons fade out, then finishes.
+    private async void ZoomToNextMatchThenFinish()
+    {
+        BracketMatch match = GetBracket(_data.NextMatchIndex).GetMatchBox(_data.NextMatchIndex);
+        if (match != null)
+        {
+            // The match's center and size relative to the pages, which aren't scaled yet.
+            Vector2 center = _pages.ToLocal(match.GetGlobalTransform() * (match.Size / 2.0f));
+            Vector2 screenSize = GetViewportRect().Size;
+            float zoom = Mathf.Min(screenSize.X / match.Size.X, screenSize.Y / match.Size.Y) * _startZoomScreenFraction;
+
+            Tween zoomTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+            zoomTween.TweenProperty(_pages, "scale", Vector2.One * zoom, _startZoomDuration);
+            zoomTween.TweenProperty(_pages, "position", screenSize / 2.0f - center * zoom, _startZoomDuration);
+            zoomTween.TweenProperty(_startMatchLabel.GetParent<Control>(), "modulate:a", 0.0f, _startZoomDuration);
+            await ToSignal(zoomTween, Tween.SignalName.Finished);
+            await ToSignal(GetTree().CreateTimer(_startZoomHold), SceneTreeTimer.SignalName.Timeout);
+        }
+
+        EmitSignal(SignalName.TournamentFinished, true);
     }
 
     private void OnBackGuiInput(InputEvent @event)
@@ -251,7 +291,7 @@ public partial class Tournament : Node2D
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS)
         {
-            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(@event as InputEventJoypadMotion);
             return;
         }
 
@@ -279,17 +319,12 @@ public partial class Tournament : Node2D
         }
     }
 
-    private void HandleMoveAxis(int device, float axisValue)
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
     {
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            SelectOption(axisValue < 0.0f ? TournamentOption.StartMatch : TournamentOption.Back);
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            SelectOption(direction < 0 ? TournamentOption.StartMatch : TournamentOption.Back);
         }
     }
 }

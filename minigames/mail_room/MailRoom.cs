@@ -119,6 +119,18 @@ public partial class MailRoom : MiniGame, INameProvider
             OtmAudioManager.Instance.GetBeatTime() * RESULT_POPUP_HOLD_BEATS);
     }
 
+    // The employees with the most and fewest stars are on a team together.
+    protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
+    {
+        return BalancedTeams(employees);
+    }
+
+    // The first two scientists play on the left, and the last two on the right.
+    protected override int[][] GetTeams()
+    {
+        return new int[][] { new[] { 0, 1 }, new[] { 2, 3 } };
+    }
+
     public static string OTMGetName()
     {
         return "Mail Room";

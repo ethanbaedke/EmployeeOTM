@@ -30,10 +30,6 @@ public partial class TournamentSetup : Node2D
         Exiting,
     }
 
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
-
     private const float SELECTOR_TWEEN_DURATION = 0.25f;
     private const float LINEUP_TWEEN_DURATION = 0.25f;
     // Space kept between the names of neighboring players.
@@ -97,12 +93,21 @@ public partial class TournamentSetup : Node2D
     // Which confirmation button is highlighted.
     private bool _confirmYesHighlighted = true;
     private Tween _lineupTween = null;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    // Length of the name in the text box, so typing a character can be told apart from deleting one.
+    private int _nameLength = 0;
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     // Returns the data of everyone who has joined, in the order they joined.
     public List<EmployeeData> GetPlayers()
     {
         return _players.ConvertAll(player => player.HeldEmployeeData);
+    }
+
+    // The button highlighted when the current one can't be used. Adding is disabled once the tournament is full,
+    // and then there's always someone to start with.
+    private SetupOption GetDefaultOption()
+    {
+        return IsOptionEnabled(SetupOption.AddPlayer) ? SetupOption.AddPlayer : SetupOption.StartTournament;
     }
 
     private void HighlightOption(SetupOption option)
@@ -114,11 +119,32 @@ public partial class TournamentSetup : Node2D
         }
     }
 
-    // Editing, removing and starting all need at least one player.
+    // Highlights an option the player moved to, with a sound if it's a different one.
+    private void HoverOption(SetupOption option)
+    {
+        if (option != _selectedOption)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightOption(option);
+    }
+
+    private void HoverConfirmChoice(bool yes)
+    {
+        if (yes != _confirmYesHighlighted)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+        }
+        HighlightConfirmChoice(yes);
+    }
+
+    // Editing, removing and starting all need at least one player. Adding needs room for one more.
     private bool IsOptionEnabled(SetupOption option)
     {
         switch (option)
         {
+            case SetupOption.AddPlayer:
+                return _players.Count < TournamentData.PLAYER_COUNT;
             case SetupOption.EditPlayer:
             case SetupOption.RemovePlayer:
             case SetupOption.StartTournament:
@@ -139,7 +165,7 @@ public partial class TournamentSetup : Node2D
         // The highlight can't stay on a button that was just disabled.
         if (_state == SetupState.Idle && IsOptionEnabled(_selectedOption) == false)
         {
-            HighlightOption(SetupOption.AddPlayer);
+            HighlightOption(GetDefaultOption());
         }
     }
 
@@ -158,6 +184,7 @@ public partial class TournamentSetup : Node2D
             return;
         }
 
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
         switch (_selectedOption)
         {
             case SetupOption.AddPlayer:
@@ -238,6 +265,7 @@ public partial class TournamentSetup : Node2D
 
     private void ConfirmPlayer()
     {
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
         if (_selectedOption == SetupOption.RemovePlayer)
         {
             RemoveChosenPlayer();
@@ -264,7 +292,6 @@ public partial class TournamentSetup : Node2D
     {
         Scientist player = _chosenPlayer;
         OTMLogger.Instance.Info(this, $"Removing player {player.HeldEmployeeData.PlayerName}.");
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
 
         ReturnToOptions();
 
@@ -281,7 +308,7 @@ public partial class TournamentSetup : Node2D
     {
         ChoosePlayer(null);
         _state = SetupState.Idle;
-        HighlightOption(IsOptionEnabled(_selectedOption) ? _selectedOption : SetupOption.AddPlayer);
+        HighlightOption(IsOptionEnabled(_selectedOption) ? _selectedOption : GetDefaultOption());
     }
 
     // Goes through choosing a name, sprite and color, starting from the given data.
@@ -297,6 +324,7 @@ public partial class TournamentSetup : Node2D
         _spriteSelector.SetTexture(_draftEmployee.EmployeeTexture);
 
         _nameEdit.Text = _draftEmployee.PlayerName;
+        _nameLength = _nameEdit.Text.Length;
         ShowNameEntry();
     }
 
@@ -360,6 +388,16 @@ public partial class TournamentSetup : Node2D
     private void OnNameTextChanged(string newText)
     {
         _nameError.Text = "";
+
+        if (newText.Length > _nameLength)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Typing);
+        }
+        else if (newText.Length < _nameLength)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.TypingDelete);
+        }
+        _nameLength = newText.Length;
     }
 
     private void OnNameSubmitted(string text)
@@ -447,6 +485,7 @@ public partial class TournamentSetup : Node2D
         }
         else
         {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
             CancelConfirmation();
         }
     }
@@ -598,7 +637,7 @@ public partial class TournamentSetup : Node2D
             {
                 if (IsOptionEnabled((SetupOption)index))
                 {
-                    HighlightOption((SetupOption)index);
+                    HoverOption((SetupOption)index);
                     break;
                 }
             }
@@ -606,6 +645,10 @@ public partial class TournamentSetup : Node2D
         else if (_state == SetupState.ChoosingPlayer)
         {
             int index = Mathf.Clamp(_players.IndexOf(_chosenPlayer) + direction, 0, _players.Count - 1);
+            if (_players[index] != _chosenPlayer)
+            {
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            }
             ChoosePlayer(_players[index]);
         }
         // In the selectors, choosing the option on the right scrolls everything to the left, and vice versa.
@@ -634,7 +677,7 @@ public partial class TournamentSetup : Node2D
         // Yes is on the left, and no is on the right.
         else if (_state == SetupState.Confirming)
         {
-            HighlightConfirmChoice(direction < 0);
+            HoverConfirmChoice(direction < 0);
         }
     }
 
@@ -742,7 +785,7 @@ public partial class TournamentSetup : Node2D
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS)
         {
-            HandleMoveAxis(@event.Device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(@event as InputEventJoypadMotion);
             return;
         }
 
@@ -780,17 +823,12 @@ public partial class TournamentSetup : Node2D
         }
     }
 
-    private void HandleMoveAxis(int device, float axisValue)
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
     {
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            Scroll(Mathf.Sign(axisValue));
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            Scroll(direction);
         }
     }
 
@@ -798,7 +836,7 @@ public partial class TournamentSetup : Node2D
     {
         if (_state == SetupState.Idle && IsOptionEnabled(option))
         {
-            HighlightOption(option);
+            HoverOption(option);
         }
     }
 
@@ -821,7 +859,7 @@ public partial class TournamentSetup : Node2D
     {
         if (_state == SetupState.Confirming)
         {
-            HighlightConfirmChoice(yes);
+            HoverConfirmChoice(yes);
         }
     }
 

@@ -13,10 +13,6 @@ public partial class Attract : Node2D
         Quit,
     }
 
-    // Matches the thresholds used in Lobby.
-    private const float AXIS_PRESS_THRESHOLD = 0.8f;
-    private const float AXIS_RELEASE_THRESHOLD = 0.7f;
-
     // Background mini-games are picked from this scene's lists.
     private const string MINI_GAME_SELECTION_SCENE_PATH = "res://ui/mini_game_selection.tscn";
 
@@ -47,7 +43,7 @@ public partial class Attract : Node2D
 
     private MenuOption _selectedOption = MenuOption.SingleGame;
     private bool _inputEnabled = false;
-    private Dictionary<int, bool> _deviceJoypadAxisActive = new Dictionary<int, bool>();
+    private StickPressTracker _stickPresses = new StickPressTracker();
 
     // Scene paths grouped by mini-game type, so map variants of the same mini-game count as one.
     private Dictionary<Type, List<string>> _footageMiniGamePaths = new Dictionary<Type, List<string>>();
@@ -276,15 +272,26 @@ public partial class Attract : Node2D
         }
     }
 
+    // Highlights an option the player moved to, with a sound if it's a different one.
+    private void HoverOption(MenuOption option)
+    {
+        if (option != _selectedOption)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
+        }
+        HighlightOption(option);
+    }
+
     private void MoveSelection(int direction)
     {
         int index = Mathf.Clamp((int)_selectedOption + direction, 0, _optionLabels.Length - 1);
-        HighlightOption((MenuOption)index);
+        HoverOption((MenuOption)index);
     }
 
     private void ConfirmOption()
     {
         _inputEnabled = false;
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         EmitSignal(SignalName.OptionConfirmed, (int)_selectedOption);
     }
 
@@ -348,7 +355,7 @@ public partial class Attract : Node2D
         // Axis motion is handled before the press check, so releasing the stick resets it.
         if (action == Settings.InputAction.MOVE_AXIS)
         {
-            HandleMoveAxis(device, (@event as InputEventJoypadMotion).AxisValue);
+            HandleMoveAxis(@event as InputEventJoypadMotion);
             return;
         }
 
@@ -374,17 +381,12 @@ public partial class Attract : Node2D
         }
     }
 
-    private void HandleMoveAxis(int device, float axisValue)
+    private void HandleMoveAxis(InputEventJoypadMotion motion)
     {
-        _deviceJoypadAxisActive.TryGetValue(device, out bool axisActive);
-        if (axisActive == false && Mathf.Abs(axisValue) >= AXIS_PRESS_THRESHOLD)
+        int direction = _stickPresses.GetPress(motion);
+        if (direction != 0)
         {
-            MoveSelection((int)Mathf.Sign(axisValue));
-            _deviceJoypadAxisActive[device] = true;
-        }
-        else if (Mathf.Abs(axisValue) <= AXIS_RELEASE_THRESHOLD)
-        {
-            _deviceJoypadAxisActive[device] = false;
+            MoveSelection(direction);
         }
     }
 
@@ -392,7 +394,7 @@ public partial class Attract : Node2D
     {
         if (_inputEnabled)
         {
-            HighlightOption(option);
+            HoverOption(option);
         }
     }
 

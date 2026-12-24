@@ -46,6 +46,11 @@ public partial class Scientist : CharacterBody2D
     private static readonly Color HIGHLIGHT_COLOR = new Color(1.0f, 0.82f, 0.25f);
     private const float HIGHLIGHT_SCALE = 1.4f;
     private const float HIGHLIGHT_TWEEN_DURATION = 0.12f;
+    // In texture pixels.
+    private const float SINGLED_OUT_OUTLINE_WIDTH = 60.0f;
+    // Only the sprite grows, not the collision shape, so they still fit everywhere they did before.
+    // Kept small enough that the sprite still fits under platforms, which have 136 pixels below them.
+    private const float SINGLED_OUT_SPRITE_SCALE = 1.2f;
 
     private ParticleProcessMaterial _runDustMaterial;
     // Where the dust emitters sit relative to the scientist, taken from the scene.
@@ -56,6 +61,11 @@ public partial class Scientist : CharacterBody2D
     // The name's font size from the scene, before any shrinking.
     private int? _nameLabelFontSize = null;
     private Tween _highlightTween = null;
+    // The sprite's size and place, and the name's offsets, from before any singling out.
+    private Vector2? _baseSpriteScale = null;
+    private Vector2 _baseSpritePosition;
+    private float _baseNameOffsetTop;
+    private float _baseNameOffsetBottom;
 
 	public const double MAX_GROUND_SPEED = 750.0f;
 	public const double MAX_GROUND_ACCELERATION = 10000.0f;
@@ -126,6 +136,11 @@ public partial class Scientist : CharacterBody2D
         }
         _nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
     }
+
+    /// <summary>Whether bumping into another scientist can stun this one.</summary>
+    public bool CanBeStunned { get; set; } = true;
+    /// <summary>Whether bumping into another scientist can stun them.</summary>
+    public bool CanStunOthers { get; set; } = true;
 
     public async void Stun()
     {
@@ -236,6 +251,36 @@ public partial class Scientist : CharacterBody2D
         _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? HIGHLIGHT_SCALE : 1.0f), HIGHLIGHT_TWEEN_DURATION)
             .SetTrans(Tween.TransitionType.Back)
             .SetEase(Tween.EaseType.Out);
+    }
+
+    /// <summary>
+    /// Outlines the scientist in the highlight color and draws them larger, to single them out
+    /// during a mini game. Unlike SetHighlighted, this works while they're moving.
+    /// </summary>
+    public void SetSingledOut(bool singledOut)
+    {
+        ShaderMaterial shaderMat = Sprite.Material as ShaderMaterial;
+        shaderMat.SetShaderParameter("outline_color", HIGHLIGHT_COLOR);
+        shaderMat.SetShaderParameter("outline_width", singledOut ? SINGLED_OUT_OUTLINE_WIDTH : 0.0f);
+
+        if (_baseSpriteScale == null)
+        {
+            _baseSpriteScale = Sprite.Scale;
+            _baseSpritePosition = Sprite.Position;
+            _baseNameOffsetTop = _nameLabel.OffsetTop;
+            _baseNameOffsetBottom = _nameLabel.OffsetBottom;
+        }
+
+        // Grow the sprite from its feet, and lift everything above its head by as much as it grew.
+        Vector2 baseScale = _baseSpriteScale.Value;
+        float scale = singledOut ? SINGLED_OUT_SPRITE_SCALE : 1.0f;
+        float baseHeight = Sprite.Texture.GetHeight() * baseScale.Y;
+        float growth = baseHeight * (scale - 1.0f);
+        Sprite.Scale = baseScale * scale;
+        Sprite.Position = _baseSpritePosition - new Vector2(0.0f, growth / 2.0f);
+        _nameLabel.OffsetTop = _baseNameOffsetTop - growth;
+        _nameLabel.OffsetBottom = _baseNameOffsetBottom - growth;
+        GetNodeOrNull<Node2D>("StunEffect")?.Set(Node2D.PropertyName.Position, new Vector2(0.0f, -growth));
     }
 
 	public float MovementDirection => _movement_direction;
@@ -462,8 +507,15 @@ public partial class Scientist : CharacterBody2D
 
 				if (Mathf.Abs(normal.X) > Mathf.Abs(normal.Y))
 				{
-                    this.Stun();
-                    otherScientist.Stun();
+                    // Each is stunned only if they can be, and the other can stun.
+                    if (CanBeStunned && otherScientist.CanStunOthers)
+                    {
+                        this.Stun();
+                    }
+                    if (otherScientist.CanBeStunned && CanStunOthers)
+                    {
+                        otherScientist.Stun();
+                    }
                     EmitSignal(SignalName.ScientistCollided, otherScientist);
 					CalculateCollision(otherScientist);
 				}
