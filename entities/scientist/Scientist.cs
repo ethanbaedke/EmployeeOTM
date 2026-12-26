@@ -154,6 +154,7 @@ public partial class Scientist : CharacterBody2D
         SetCollisionMaskValue(5, false);
         SetCollisionLayerValue(6, true);
         OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Collision);
+        LiquidWarp.Instance.AddShockwave(this);
         await ToSignal(_animPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _readyToUnstun = true;
     }
