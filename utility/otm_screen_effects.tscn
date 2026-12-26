@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://b8na1ebhu0qgh" path="res://utility/OtmScreenEffects.cs" id="1_fx"]
 [ext_resource type="Shader" uid="uid://18chovt5fxf" path="res://effects/rgb_split.gdshader" id="2_rgb"]
 [ext_resource type="PackedScene" path="res://utility/beat_breathing.tscn" id="3_breathing"]
+[ext_resource type="PackedScene" path="res://utility/color_drift.tscn" id="4_drift"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rgb"]
 shader = ExtResource("2_rgb")
@@ -28,3 +29,5 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="BeatBreathing" parent="." instance=ExtResource("3_breathing")]
+
+[node name="ColorDrift" parent="." instance=ExtResource("4_drift")]

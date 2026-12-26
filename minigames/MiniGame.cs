@@ -217,6 +217,7 @@ public abstract partial class MiniGame : Node2D
             {
                 DisplayCenterSceenTextOnBeats(new string[] {"3", "2", "1", "Go!"}, new int[] {1, 1, 1, 1});
                 BeatBreathing.Instance.StartPulsing();
+                ColorDrift.Instance.Active = true;
             }
             else if (data.MarkerName.StartsWith("MG_"))
             {
@@ -451,6 +452,7 @@ public abstract partial class MiniGame : Node2D
         if (_attractMode == false)
         {
             BeatBreathing.Instance.StopPulsing();
+            ColorDrift.Instance.Active = false;
         }
 
         if (_trackingProgress == false)
