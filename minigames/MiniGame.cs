@@ -192,6 +192,8 @@ public abstract partial class MiniGame : Node2D
 
     protected async void DisplayCenterSceenTextOnBeats(string[] textQueue, int[] numBeatsQueue)
     {
+        BeatBreathing.Instance.StartCountdown(numBeatsQueue);
+
         // Allowing generic arrays to be passed in so we can copy them and not remove items from input reference arrays.
         Array<string> _centerScreenTextQueue = new Array<string>(textQueue);
         Array<int> _centerScreenTextNumBeatsQueue = new Array<int>(numBeatsQueue);
@@ -214,6 +216,7 @@ public abstract partial class MiniGame : Node2D
             if (data.MarkerName == "MiniGameStartCountdown")
             {
                 DisplayCenterSceenTextOnBeats(new string[] {"3", "2", "1", "Go!"}, new int[] {1, 1, 1, 1});
+                BeatBreathing.Instance.StartPulsing();
             }
             else if (data.MarkerName.StartsWith("MG_"))
             {
@@ -445,6 +448,11 @@ public abstract partial class MiniGame : Node2D
 
     private void StopTrackingProgress()
     {
+        if (_attractMode == false)
+        {
+            BeatBreathing.Instance.StopPulsing();
+        }
+
         if (_trackingProgress == false)
         {
             return;

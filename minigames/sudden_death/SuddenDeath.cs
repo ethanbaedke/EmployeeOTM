@@ -95,6 +95,7 @@ public partial class SuddenDeath : Node2D
     private async void HandleCountdown()
     {
         float beatTime = OtmAudioManager.Instance.GetBeatTime();
+        BeatBreathing.Instance.StartCountdown(new int[] {2, 2});
 
         _centerScreenCountdown.ShowText("Sudden", beatTime * 2.0f);
         await this.WaitSeconds(beatTime * 2.0f);
@@ -156,6 +157,7 @@ public partial class SuddenDeath : Node2D
         base._ExitTree();
 
         // In case this is removed before it ends normally, such as by leaving for the main menu.
+        BeatBreathing.Instance.StopPulsing();
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
         OtmPauseMenu.Instance.DisallowPause(this);
     }
