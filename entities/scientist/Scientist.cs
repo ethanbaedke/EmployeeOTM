@@ -20,6 +20,10 @@ public partial class Scientist : CharacterBody2D
     // Extra dust kicked up all at once on landing.
     [Export]
     private GpuParticles2D _burstDust;
+    // Fading, coloured copies of the scientist left behind while moving fast. Only shown during mini-games, building up
+    // along with the screen effects.
+    [Export]
+    private GpuParticles2D _afterimages;
     // Shows the player's name above the scientist. Hidden for scientists without a name.
     [Export]
     private Label _nameLabel;
@@ -37,6 +41,9 @@ public partial class Scientist : CharacterBody2D
     private const float RUN_DUST_SPREAD = 15.0f;
     // Gravity on running dust. Lighter than the burst dust's, so the small kick behind the scientist arcs visibly upward before landing.
     private const float RUN_DUST_GRAVITY = 400.0f;
+
+    // Minimum speed in any direction for afterimages to appear, so they don't pile up behind a scientist who is standing around.
+    private const float AFTERIMAGE_MIN_SPEED = 300.0f;
 
     // How many burst emitters take turns, so a new burst doesn't clear one that's still showing.
     // Restarting an emitter removes all its particles, so this must cover every burst that can happen within one burst lifetime.
@@ -98,6 +105,7 @@ public partial class Scientist : CharacterBody2D
 
         // Set texture and color.
         Sprite.Texture = HeldEmployeeData.EmployeeTexture;
+        _afterimages.Texture = HeldEmployeeData.EmployeeTexture;
         ShaderMaterial shaderMat = Sprite.Material as ShaderMaterial;
         shaderMat.SetShaderParameter("primary", HeldEmployeeData.EmpColor.PrimaryColor);
         shaderMat.SetShaderParameter("secondary", HeldEmployeeData.EmpColor.SecondaryColor);
@@ -176,13 +184,15 @@ public partial class Scientist : CharacterBody2D
     /// <summary>
     /// Stops the scientist where it is, for when it's eliminated but still shown (for example while it
     /// sinks). It stops processing and moving, and stops colliding so nothing can stand on it or hit it.
-    /// Dust already out plays out rather than freezing in the air.
+    /// Dust and afterimages already out play out rather than freezing in the air.
     /// </summary>
     public void Freeze()
     {
         _runDust.Emitting = false;
-        // Dust emitters otherwise inherit the disabled process mode below, which freezes their particles.
+        _afterimages.Emitting = false;
+        // Particle emitters otherwise inherit the disabled process mode below, which freezes their particles.
         _runDust.ProcessMode = ProcessModeEnum.Pausable;
+        _afterimages.ProcessMode = ProcessModeEnum.Pausable;
         foreach (GpuParticles2D emitter in _burstDustEmitters)
         {
             emitter.ProcessMode = ProcessModeEnum.Pausable;
@@ -219,6 +229,7 @@ public partial class Scientist : CharacterBody2D
         HeldEmployeeData.EmployeeTexture = texture;
 
         Sprite.Texture = HeldEmployeeData.EmployeeTexture;
+        _afterimages.Texture = HeldEmployeeData.EmployeeTexture;
     }
 
     public void UpdateName(string playerName)
@@ -279,6 +290,8 @@ public partial class Scientist : CharacterBody2D
         float growth = baseHeight * (scale - 1.0f);
         Sprite.Scale = baseScale * scale;
         Sprite.Position = _baseSpritePosition - new Vector2(0.0f, growth / 2.0f);
+        _afterimages.Position = Sprite.Position;
+        ((ShaderMaterial)_afterimages.Material).SetShaderParameter("size", scale);
         _nameLabel.OffsetTop = _baseNameOffsetTop - growth;
         _nameLabel.OffsetBottom = _baseNameOffsetBottom - growth;
         GetNodeOrNull<Node2D>("StunEffect")?.Set(Node2D.PropertyName.Position, new Vector2(0.0f, -growth));
@@ -411,6 +424,7 @@ public partial class Scientist : CharacterBody2D
         {
             Velocity = Vector2.Zero;
             _runDust.Emitting = false;
+            _afterimages.Emitting = false;
             MoveAndSlide();
             return;
         }
@@ -455,6 +469,11 @@ public partial class Scientist : CharacterBody2D
 			_runDust.GlobalPosition = GlobalPosition + _dustOffset;
 			_runDustMaterial.Direction = new Vector3(-Mathf.Sign(Velocity.X), -RUN_DUST_RISE, 0.0f);
 		}
+
+		// Progress is 0 outside mini-games, including for the attract screen's footage.
+		float afterimageStrength = OtmScreenEffects.Instance.MiniGameProgress;
+		_afterimages.Emitting = afterimageStrength > 0.0f && Velocity.Length() >= AFTERIMAGE_MIN_SPEED;
+		((ShaderMaterial)_afterimages.Material).SetShaderParameter("strength", afterimageStrength);
 
 		//check for collisions between scientists
 		CollisionDetection();

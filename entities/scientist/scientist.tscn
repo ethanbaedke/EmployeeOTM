@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="3_vxw10"]
 [ext_resource type="PackedScene" uid="uid://cl8cveasbxxxu" path="res://entities/stun_effect.tscn" id="4_dhk5n"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="5_name"]
+[ext_resource type="Shader" path="res://effects/player_afterimage.gdshader" id="6_afterimage"]
 
 [sub_resource type="Gradient" id="Gradient_dhk5n"]
 colors = PackedColorArray(1, 1, 1, 0.49803922, 1, 1, 1, 0)
@@ -47,6 +48,33 @@ shader_parameter/primary = Vector3(1, 0, 0)
 shader_parameter/secondary = Vector3(0, 1, 0)
 shader_parameter/tertiary = Vector3(0, 0, 1)
 shader_parameter/modulation = Vector4(1, 1, 1, 1)
+
+[sub_resource type="Gradient" id="Gradient_afterimage_colors"]
+interpolation_mode = 1
+offsets = PackedFloat32Array(0, 0.16666667, 0.33333334, 0.5, 0.6666667, 0.8333333)
+colors = PackedColorArray(1, 0.1, 0.15, 1, 1, 0.5, 0, 1, 1, 0.85, 0, 1, 0.1, 0.9, 0.25, 1, 0.1, 0.45, 1, 1, 0.65, 0.2, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_afterimage_colors"]
+gradient = SubResource("Gradient_afterimage_colors")
+
+[sub_resource type="Gradient" id="Gradient_afterimage_fade"]
+colors = PackedColorArray(1, 1, 1, 0.3, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_afterimage_fade"]
+gradient = SubResource("Gradient_afterimage_fade")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_afterimage"]
+particle_flag_disable_z = true
+gravity = Vector3(0, 0, 0)
+scale_min = 0.11
+scale_max = 0.11
+color_ramp = SubResource("GradientTexture1D_afterimage_fade")
+color_initial_ramp = SubResource("GradientTexture1D_afterimage_colors")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_afterimage"]
+resource_local_to_scene = true
+shader = ExtResource("6_afterimage")
+shader_parameter/size = 1.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_cfenc"]
 radius = 24.0
@@ -142,7 +170,7 @@ _data = {
 &"unstun": SubResource("Animation_s0k4c")
 }
 
-[node name="Scientist" type="CharacterBody2D" unique_id=1174776970 node_paths=PackedStringArray("Sprite", "_animPlayer", "_collisionShape", "_runDust", "_burstDust", "_nameLabel")]
+[node name="Scientist" type="CharacterBody2D" unique_id=1174776970 node_paths=PackedStringArray("Sprite", "_animPlayer", "_collisionShape", "_runDust", "_burstDust", "_afterimages", "_nameLabel")]
 collision_layer = 20
 collision_mask = 25
 script = ExtResource("1_uawpl")
@@ -151,6 +179,7 @@ _animPlayer = NodePath("AnimationPlayer")
 _collisionShape = NodePath("CollisionShape2D")
 _runDust = NodePath("RunDust")
 _burstDust = NodePath("BurstDust")
+_afterimages = NodePath("Afterimages")
 _nameLabel = NodePath("NameLabel")
 
 [node name="RunDust" type="GPUParticles2D" parent="." unique_id=1311850427]
@@ -173,6 +202,18 @@ explosiveness = 1.0
 fixed_fps = 0
 visibility_rect = Rect2(-1000, -600, 2000, 1200)
 process_material = SubResource("ParticleProcessMaterial_dust")
+
+[node name="Afterimages" type="GPUParticles2D" parent="."]
+z_index = -1
+material = SubResource("ShaderMaterial_afterimage")
+position = Vector2(0, -52.000004)
+emitting = false
+amount = 4
+texture = ExtResource("3_vxw10")
+lifetime = 0.2
+fixed_fps = 0
+visibility_rect = Rect2(-4000, -4000, 8000, 8000)
+process_material = SubResource("ParticleProcessMaterial_afterimage")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2072305348]
 material = SubResource("ShaderMaterial_ar06b")
