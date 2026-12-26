@@ -66,10 +66,11 @@ public partial class BeatBreathing : CanvasLayer
 		_pulsing = true;
 	}
 
-	// Also cancels any countdown. A swell that has already started still settles.
+	// Also cancels any countdown. Stops at once, even partway through a swell, so only call it while the screen is covered.
 	public void StopPulsing()
 	{
 		_pulsing = false;
+		_pulseSwell = 0.0f;
 		_countdownTextBeats.Clear();
 	}
 

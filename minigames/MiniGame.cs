@@ -44,7 +44,7 @@ public abstract partial class MiniGame : Node2D
     protected bool _miniGameStarted = false;
     // True when running as background footage on the attract screen.
     protected bool _attractMode = false;
-    // True from the end of the countdown until the mini-game ends, while it drives the screen effects' progress.
+    // True from the end of the countdown until the mini-game is removed, while it drives the screen effects' progress.
     private bool _trackingProgress = false;
     private ulong _progressStartMsec = 0;
 
@@ -239,7 +239,6 @@ public abstract partial class MiniGame : Node2D
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
         OtmPauseMenu.Instance.DisallowPause(this);
         SetGameMusicParameter("MiniGameInProgress", 0.0f);
-        StopTrackingProgress();
         SetGameMusicParameter("BuildupIndex", 1.0f);
         AwardMiniGamePoints();
         EmitSignal("GameFinished");
@@ -441,13 +440,15 @@ public abstract partial class MiniGame : Node2D
     {
         base._ExitTree();
 
+        // Screen effects are kept going until now, so that players never see them switch off. The mini-game is only removed
+        // once the screen is covered.
+        StopScreenEffects();
         // In case the mini-game is removed before it ends normally, such as by leaving for the main menu.
-        StopTrackingProgress();
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
         OtmPauseMenu.Instance.DisallowPause(this);
     }
 
-    private void StopTrackingProgress()
+    private void StopScreenEffects()
     {
         if (_attractMode == false)
         {

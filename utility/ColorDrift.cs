@@ -26,10 +26,7 @@ public partial class ColorDrift : CanvasLayer
 	[Export(PropertyHint.Range, "0,1,0.01")] private float _startSpeed = 0.08f;
 	[Export(PropertyHint.Range, "0,1,0.01")] private float _endSpeed = 0.2f;
 
-	// Seconds to fade out from full strength when a mini-game ends.
-	[Export(PropertyHint.Range, "0.01,5,0.05")] private float _fadeOutTime = 1.0f;
-
-	// Set while a mini-game is being played.
+	// Set while a mini-game is on screen. Stops at once when turned off, so only do that while the screen is covered.
 	public bool Active { get; set; } = false;
 
 	private bool _enabled = true;
@@ -51,9 +48,7 @@ public partial class ColorDrift : CanvasLayer
 		base._Process(delta);
 
 		float realDelta = (float)(delta / Mathf.Max(Engine.TimeScale, 0.001));
-		_strength = Active
-			? OtmScreenEffects.Instance.MiniGameProgress
-			: Mathf.MoveToward(_strength, 0.0f, realDelta / _fadeOutTime);
+		_strength = Active ? OtmScreenEffects.Instance.MiniGameProgress : 0.0f;
 		Visible = _enabled && _strength > 0.0f;
 
 		// Advanced by speed each frame, so changing the speed never makes the colours jump.
