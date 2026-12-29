@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/DoubleWinnerDisplay.cs" id="1_dwd"]
+[ext_resource type="Texture2D" path="res://ui/advancing_circle.svg" id="2_circle"]
+[ext_resource type="Shader" uid="uid://bfxw6w7c7s14p" path="res://effects/sprite_painter.gdshader" id="3_painter"]
+[ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="4_skin"]
+[ext_resource type="Theme" uid="uid://f0ek2xr146qy" path="res://ui/center_text_theme.tres" id="5_theme"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="6_font"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_left"]
+shader = ExtResource("3_painter")
+shader_parameter/primary = Vector3(1, 0, 0)
+shader_parameter/secondary = Vector3(0, 1, 0)
+shader_parameter/tertiary = Vector3(0, 0, 1)
+shader_parameter/modulation = Vector4(1, 1, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_right"]
+shader = ExtResource("3_painter")
+shader_parameter/primary = Vector3(1, 0, 0)
+shader_parameter/secondary = Vector3(0, 1, 0)
+shader_parameter/tertiary = Vector3(0, 0, 1)
+shader_parameter/modulation = Vector4(1, 1, 1, 1)
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("LeftEmployee:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(5, 96)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("LeftEmployee:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [-0.17278759]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("RightEmployee:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1145, 96)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("RightEmployee:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.17278759]
+}
+
+[sub_resource type="Animation" id="Animation_bounce"]
+resource_name = "winners_bounce"
+length = 0.6
+loop_mode = 2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("LeftEmployee:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [Vector2(5, 96), Vector2(225, -4)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("LeftEmployee:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(-2, 1),
+"update": 0,
+"values": [-0.17278759, 0.17278759]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("RightEmployee:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(0.4, 1),
+"update": 0,
+"values": [Vector2(1145, 96), Vector2(925, -4)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath("RightEmployee:rotation")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(-2, 1),
+"update": 0,
+"values": [0.17278759, -0.17278759]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_winners"]
+_data = {
+&"RESET": SubResource("Animation_reset"),
+&"winners_bounce": SubResource("Animation_bounce")
+}
+
+[node name="DoubleWinnerDisplay" type="Control" node_paths=PackedStringArray("_winnerCircles", "_employeeTextures", "_nameLabels")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_dwd")
+_winnerCircles = [NodePath("LeftCircle"), NodePath("RightCircle")]
+_employeeTextures = [NodePath("LeftEmployee"), NodePath("RightEmployee")]
+_nameLabels = [NodePath("LeftName"), NodePath("RightName")]
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.78431374, 0.7019608, 0.6039216, 1)
+
+[node name="LeftCircle" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 260.0
+offset_right = 880.0
+offset_bottom = 1020.0
+texture = ExtResource("2_circle")
+
+[node name="RightCircle" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 260.0
+offset_right = 1800.0
+offset_bottom = 1020.0
+texture = ExtResource("2_circle")
+
+[node name="LeftEmployee" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_left")
+layout_mode = 0
+offset_left = 5.0
+offset_top = 96.0
+offset_right = 775.0
+offset_bottom = 1120.0
+rotation = -0.17278759
+scale = Vector2(0.55, 0.55)
+pivot_offset = Vector2(385, 1024)
+texture = ExtResource("4_skin")
+
+[node name="RightEmployee" type="TextureRect" parent="."]
+material = SubResource("ShaderMaterial_right")
+layout_mode = 0
+offset_left = 1145.0
+offset_top = 96.0
+offset_right = 1915.0
+offset_bottom = 1120.0
+rotation = 0.17278759
+scale = Vector2(0.55, 0.55)
+pivot_offset = Vector2(385, 1024)
+texture = ExtResource("4_skin")
+
+[node name="LeftName" type="Label" parent="."]
+layout_mode = 0
+offset_left = 120.0
+offset_top = 175.0
+offset_right = 880.0
+offset_bottom = 285.0
+theme = ExtResource("5_theme")
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 80
+text = "Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="RightName" type="Label" parent="."]
+layout_mode = 0
+offset_left = 1040.0
+offset_top = 175.0
+offset_right = 1800.0
+offset_bottom = 285.0
+theme = ExtResource("5_theme")
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 80
+text = "Name"
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Heading" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 10.0
+offset_bottom = 180.0
+grow_horizontal = 2
+theme = ExtResource("5_theme")
+theme_override_constants/outline_size = 40
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 160
+text = "Advancing!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_winners")
+autoplay = &"winners_bounce"

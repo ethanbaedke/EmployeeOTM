@@ -209,7 +209,7 @@ public partial class GameManager : Node2D
 			// Play the next match.
 			EmployeeData[] players = data.GetNextMatchPlayers();
 			await AssignInputDevices(players);
-			EmployeeData[] placement = await _matchManager.StartMatchLoop(players);
+			EmployeeData[] placement = await _matchManager.StartMatchLoop(players, data.GetNextMatchWinnerCount());
 			data.FinishNextMatch(placement);
 			OTMSaveData.Instance.SaveTournament(data);
 			matchPlayed = true;

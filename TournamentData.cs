@@ -272,6 +272,12 @@ public class TournamentData
         return GetMatchPlayers(NextMatchIndex, NextMatchIndex);
     }
 
+    // How many players win the next match: one in the final match, two everywhere else. The tournament must not be finished.
+    public int GetNextMatchWinnerCount()
+    {
+        return _matches[NextMatchIndex].WinnerCount;
+    }
+
     // Moves the winners of the next match on, and the losers down to the losers bracket if they aren't out yet.
     // Expects players ordered from first to last place.
     public void FinishNextMatch(EmployeeData[] placement)

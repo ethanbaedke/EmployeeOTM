@@ -23,23 +23,42 @@ public partial class MatchManager : Node2D
     [Export]
     private SingleWinnerDisplay _singleWinnerDisplay;
     [Export]
+    private DoubleWinnerDisplay _doubleWinnerDisplay;
+    // Announces sudden death over the star sheet.
+    [Export]
+    private CenterScreenCountdown _centerScreenText;
+    // Darkens the star sheet behind the sudden death announcement.
+    [Export]
+    private ColorRect _suddenDeathShadow;
+    [Export]
     private Introduction _introduction;
     [Export]
     private ModifierSelection _modifierSelection;
     [Export]
     private AnimationPlayer _matchFlowAnimPlayer;
 
+    // "SUDDEN DEATH" moves in and out over this many beats, like the mini-game countdowns,
+    // and holds in the center for this many extra seconds in between.
+    private const float SUDDEN_DEATH_ANNOUNCEMENT_BEATS = 2.0f;
+    private const float SUDDEN_DEATH_ANNOUNCEMENT_HOLD = 1.5f;
+    // How long the star sheet takes to darken behind the announcement. How dark it gets is the shadow's color.
+    private const float SUDDEN_DEATH_SHADOW_FADE_TIME = 0.25f;
+
     private MatchData _matchData;
+    // How many players win the current match: one in a single game or a tournament's final match, two in other tournament matches.
+    private int _winnerCount = 1;
     private PackedScene _suddenDeathScene = GD.Load<PackedScene>("res://minigames/sudden_death/sudden_death.tscn");
 
     // Returns everyone from first to last place once the match is over, with the black panel covering the screen.
-    public async Task<EmployeeData[]> StartMatchLoop(EmployeeData[] employeeData)
+    // The given number of players win it, which must be 1 or 2. Ties for a winning spot are settled by sudden death.
+    public async Task<EmployeeData[]> StartMatchLoop(EmployeeData[] employeeData, int winnerCount = 1)
     {
         OTMLogger.Instance.Info(this, "Starting match loop.");
         // The game can be paused at any point in the match, including between mini-games.
         OtmPauseMenu.Instance.AllowPause(this);
         _matchData = new MatchData();
         _matchData.Employees = employeeData;
+        _winnerCount = winnerCount;
 
         // Employees can play more than one match in a tournament, so clear points from their last one.
         foreach (EmployeeData data in _matchData.Employees)
@@ -106,7 +125,7 @@ public partial class MatchManager : Node2D
             // Match over.
             if (matchWinners.Count > 0)
             {
-                await HandleMatchOver(matchWinners);
+                await HandleMatchOver();
                 OtmPauseMenu.Instance.DisallowPause(this);
                 return _matchData.GetPlacement();
             }
@@ -174,23 +193,43 @@ public partial class MatchManager : Node2D
         return _matchData.Employees[0];
     }
 
-    // Match winners must always have at least one entry when this function is called.
-    private async Task HandleMatchOver(Array<EmployeeData> matchWinners)
+    // Called once someone has reached the star target.
+    private async Task HandleMatchOver()
     {
         OTMLogger.Instance.Info(this, "Match finished.");
+
+        // Tiebreak in case more players are tied for the last winning spots than there are spots.
+        // Players ahead of the tie have already won, and sit sudden death out.
+        int tiedPoints = _matchData.GetPlacement()[_winnerCount - 1].TotalPoints;
+        Array<EmployeeData> tiedPlayers = new Array<EmployeeData>(_matchData.Employees.Where(data => data.TotalPoints == tiedPoints));
+        int spotsLeft = _winnerCount - _matchData.Employees.Count(data => data.TotalPoints > tiedPoints);
+        bool suddenDeathNeeded = tiedPlayers.Count > spotsLeft;
+
+        // Announce sudden death on the star sheet before leaving it.
+        if (suddenDeathNeeded)
+        {
+            OTMLogger.Instance.Info(this, $"{tiedPlayers.Count} players tied for {spotsLeft} winning spot(s). Starting sudden death.");
+            await _starSheet.HighlightRows(_matchData, tiedPlayers);
+            float announcementTime = SUDDEN_DEATH_ANNOUNCEMENT_BEATS * OtmAudioManager.Instance.GetBeatTime();
+            // The star sheet stays darkened until the black panel covers it.
+            Tween shadowTween = CreateTween();
+            shadowTween.TweenProperty(_suddenDeathShadow, "modulate", Colors.White, SUDDEN_DEATH_SHADOW_FADE_TIME);
+            _centerScreenText.ShowText("SUDDEN DEATH", announcementTime, SUDDEN_DEATH_ANNOUNCEMENT_HOLD);
+            await this.WaitSeconds(announcementTime + SUDDEN_DEATH_ANNOUNCEMENT_HOLD);
+        }
 
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _miniGameResults.Visible = false;
         _resultsShadow.Modulate = new Color(0.0f, 0.0f, 0.0f, 0.0f);
         _starSheet.Visible = false;
+        _suddenDeathShadow.Modulate = Colors.Transparent;
 
-        // Tiebreak in case of multiple winners.
-        if (matchWinners.Count > 1)
+        if (suddenDeathNeeded)
         {
             SuddenDeath suddenDeath = _suddenDeathScene.Instantiate<SuddenDeath>();
             this.AddChild(suddenDeath);
-            suddenDeath.InitializeSuddenDeath(_matchData, matchWinners);
+            suddenDeath.InitializeSuddenDeath(_matchData, tiedPlayers, spotsLeft);
             _matchFlowAnimPlayer.Play("black_panel_out");
             // Owned by the sudden death, so it waits out a pause and is dropped if the players leave for the main menu.
             await suddenDeath.WaitSeconds(1.0f);
@@ -210,14 +249,25 @@ public partial class MatchManager : Node2D
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _matchPlacement.Visible = false;
 
-        // Show single winner.
-        _singleWinnerDisplay.SetWinner(_matchData.GetPlacement()[0]);
-        _singleWinnerDisplay.Visible = true;
+        // Show the winners.
+        EmployeeData[] placement = _matchData.GetPlacement();
+        Control winnerDisplay;
+        if (_winnerCount == 2)
+        {
+            _doubleWinnerDisplay.SetWinners(placement[0], placement[1]);
+            winnerDisplay = _doubleWinnerDisplay;
+        }
+        else
+        {
+            _singleWinnerDisplay.SetWinner(placement[0]);
+            winnerDisplay = _singleWinnerDisplay;
+        }
+        winnerDisplay.Visible = true;
         _matchFlowAnimPlayer.Play("black_panel_out");
         await this.WaitSeconds(4.0f);
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
-        _singleWinnerDisplay.Visible = false;
+        winnerDisplay.Visible = false;
 
         return;
     }

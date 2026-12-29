@@ -16,9 +16,13 @@ public partial class SuddenDeath : Node2D
 
     private PackedScene _scientistScene = GD.Load<PackedScene>("res://entities/scientist/scientist.tscn");
     private Array<Scientist> _participants = new Array<Scientist>();
+    // Sudden death is over once only this many participants are left. They all win it.
+    private int _survivorCount = 1;
 
-    public void InitializeSuddenDeath(MatchData matchData, Array<EmployeeData> participants)
+    public void InitializeSuddenDeath(MatchData matchData, Array<EmployeeData> participants, int survivorCount)
     {
+        _survivorCount = survivorCount;
+
         // Spawn participants.
         switch (participants.Count)
         {
@@ -74,7 +78,7 @@ public partial class SuddenDeath : Node2D
 
     private void HandleParticipantElimination(Scientist participant)
     {
-        if (_participants.Count == 1)
+        if (_participants.Count <= _survivorCount)
         {
             return;
         }
@@ -86,7 +90,7 @@ public partial class SuddenDeath : Node2D
         }
         participant.QueueFree();
 
-        if (_participants.Count == 1)
+        if (_participants.Count <= _survivorCount)
         {
             OtmAudioManager.Instance.GameMusicInstance.setParameterByName("SuddenDeathActive", 0.0f);
         }
