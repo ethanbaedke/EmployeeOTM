@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" path="res://minigames/coffee_run/coffee_run_tutorial.tscn" id="tut_scene"]
 
 [node name="CoffeeRun" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_coffeePots", "_coffeeRecipients", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 30.0
 script = ExtResource("1_26183")
 _coffeePots = [NodePath("Counter/CoffeePot"), NodePath("Counter2/CoffeePot"), NodePath("Counter3/CoffeePot"), NodePath("Counter4/CoffeePot")]
 _coffeeRecipients = [NodePath("CoffeeRecipient"), NodePath("CoffeeRecipient2"), NodePath("CoffeeRecipient3"), NodePath("CoffeeRecipient4")]

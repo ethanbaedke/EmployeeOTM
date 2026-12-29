@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://minigames/improvement_plan/improvement_plan_tutorial.tscn" id="tut_scene"]
 
 [node name="ImprovementPlan" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 45.0
 script = ExtResource("1_auovm")
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")

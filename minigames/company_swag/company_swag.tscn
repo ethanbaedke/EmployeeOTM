@@ -18,6 +18,7 @@ gradient = SubResource("Gradient_uui4p")
 width = 1
 
 [node name="CompanySwag" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_swagCannon", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 30.0
 script = ExtResource("1_uui4p")
 _swagCannon = NodePath("SwagCannon")
 _scientists = [NodePath("SwagCannon/Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]

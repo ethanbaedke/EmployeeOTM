@@ -64,6 +64,7 @@ shader_parameter/ContesterColor = Color(1, 0, 0, 1)
 size = Vector2(0.7835617, 1.3600008)
 
 [node name="LunchBreak" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_captureAreas", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 30.0
 script = ExtResource("1_mu6ct")
 _captureAreas = [NodePath("CaptureArea"), NodePath("CaptureArea5"), NodePath("CaptureArea2"), NodePath("CaptureArea4"), NodePath("CaptureArea3")]
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]

@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://minigames/unhinged_coworker/unhinged_coworker_tutorial.tscn" id="tut_scene"]
 
 [node name="UnhingedCoworker" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_hrSpawnPoints", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 30.0
 script = ExtResource("1_riq15")
 _hrSpawnPoints = [NodePath("HRSpawnPoint"), NodePath("HRSpawnPoint2"), NodePath("HRSpawnPoint3"), NodePath("HRSpawnPoint4"), NodePath("HRSpawnPoint5"), NodePath("HRSpawnPoint6"), NodePath("HRSpawnPoint7"), NodePath("HRSpawnPoint8"), NodePath("HRSpawnPoint9"), NodePath("HRSpawnPoint12"), NodePath("HRSpawnPoint10"), NodePath("HRSpawnPoint11")]
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]

@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" path="res://minigames/recess/recess_tutorial.tscn" id="tut_scene"]
 
 [node name="Recess" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_ballSpawnPoint", "_textArea", "_scoreParent", "_leftScoreLabel", "_rightScoreLabel", "_messageLabel", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 120.0
 script = ExtResource("1_4h88e")
 _ballSpawnPoint = NodePath("VolleyballSpawnPoint")
 _textArea = NodePath("CanvasLayer/TextArea")

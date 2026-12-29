@@ -30,6 +30,7 @@ gradient = SubResource("Gradient_852r7")
 width = 1
 
 [node name="OfficeFlood" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_waterArea", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+_averageGameTime = 15.0
 script = ExtResource("1_vl4pj")
 _waterArea = NodePath("MiniGameCamera/WaterArea")
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
