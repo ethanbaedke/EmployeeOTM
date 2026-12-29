@@ -13,6 +13,9 @@ public partial class CaptureArea : Area2D
 
     public Scientist ControllingScientist = null;
 
+    /// <summary>Seconds a lone scientist takes to capture the area. Shortened by tutorial scenes.</summary>
+    public double CaptureTime { get; set; } = TIME_TO_CAPTURE;
+
     private ShaderMaterial _shaderMat;
     private Array<Scientist> _scientistsInArea = new Array<Scientist>();
     private Scientist _capturingScientist = null;
@@ -34,7 +37,7 @@ public partial class CaptureArea : Area2D
             }
 
             // Progress the capture.
-            _capturePercent += delta / TIME_TO_CAPTURE;
+            _capturePercent += delta / CaptureTime;
 
             // Successful capture.
             if (_capturePercent >= 1.0)
@@ -43,7 +46,7 @@ public partial class CaptureArea : Area2D
                 ControllingScientist = _capturingScientist;
                 _capturingScientist = null;
                 _capturePercent = 0.0;
-                _microwave.SetColor(ControllingScientist.HeldEmployeeData.EmpColor.PrimaryColor);
+                _microwave.SetColor(GetScientistColor(ControllingScientist));
             }
         }
         // The capturing scientist has left the area.
@@ -62,12 +65,18 @@ public partial class CaptureArea : Area2D
         _shaderMat.SetShaderParameter("CapturePercent", _capturePercent);
     }
 
+    // Scientists in tutorial scenes have no employee data, so fall back to the color they're drawn in.
+    private static Color GetScientistColor(Scientist scientist)
+    {
+        return scientist.HeldEmployeeData?.EmpColor.PrimaryColor ?? scientist.PrimaryColor;
+    }
+
     private void UpdateColors()
     {
         // Set the background color to the color of whoever is controlling the area, and gray if it's uncontrolled.
         if (ControllingScientist != null)
         {
-            _shaderMat.SetShaderParameter("OwnerColor", ControllingScientist.HeldEmployeeData.EmpColor.PrimaryColor);
+            _shaderMat.SetShaderParameter("OwnerColor", GetScientistColor(ControllingScientist));
         }
         else
         {
@@ -77,7 +86,7 @@ public partial class CaptureArea : Area2D
         // Set the capture progress color to whoever is capture the area.
         if (_capturingScientist != null)
         {
-            _shaderMat.SetShaderParameter("ContesterColor", _capturingScientist.HeldEmployeeData.EmpColor.PrimaryColor);
+            _shaderMat.SetShaderParameter("ContesterColor", GetScientistColor(_capturingScientist));
         }
     }
 

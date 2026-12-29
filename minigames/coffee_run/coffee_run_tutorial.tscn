@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/coffee_run/CoffeeRunTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
+[ext_resource type="Texture2D" uid="uid://ccytmt2urshca" path="res://entities/counter.PNG" id="4_counter"]
+[ext_resource type="PackedScene" uid="uid://bepm3h4a0pmj4" path="res://entities/coffee_pot.tscn" id="5_pot"]
+[ext_resource type="PackedScene" uid="uid://daas8h06bepum" path="res://entities/coffee_recipient.tscn" id="6_recipient"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="7_scientist"]
+
+[node name="CoffeeRunTutorial" type="Node2D" node_paths=PackedStringArray("_scientist", "_coffeePot", "_recipient", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_scientist = NodePath("Scientist")
+_coffeePot = NodePath("Counter/CoffeePot")
+_recipient = NodePath("CoffeeRecipient")
+_camera = NodePath("Camera2D")
+_playerScientists = [NodePath("Scientist")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(80, -145)
+limit_bottom = 60
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = 2
+
+[node name="DirtPlatform" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-734, 32)
+
+[node name="DirtPlatform2" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-367, 32)
+
+[node name="DirtPlatform3" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(0, 32)
+
+[node name="DirtPlatform4" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(367, 32)
+
+[node name="DirtPlatform5" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(734, 32)
+
+[node name="DirtPlatform6" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(1101, 32)
+
+[node name="Counter" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(0, -64)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("4_counter")
+
+[node name="CoffeePot" parent="Counter" instance=ExtResource("5_pot")]
+position = Vector2(-14, -66)
+scale = Vector2(2, 2)
+
+[node name="CoffeeRecipient" parent="." instance=ExtResource("6_recipient")]
+position = Vector2(420, -34)
+
+[node name="Scientist" parent="." instance=ExtResource("7_scientist")]
+position = Vector2(-110, 0)

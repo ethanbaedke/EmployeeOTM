@@ -1,0 +1,155 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/mail_room/MailRoomTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
+[ext_resource type="PackedScene" uid="uid://dkor4l05w5k2v" path="res://entities/red_package.tscn" id="5_red_package"]
+
+[sub_resource type="Gradient" id="Gradient_black"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_black"]
+gradient = SubResource("Gradient_black")
+width = 1
+
+[sub_resource type="Gradient" id="Gradient_red"]
+colors = PackedColorArray(0.5, 0, 0, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_red"]
+gradient = SubResource("Gradient_red")
+width = 1
+
+[sub_resource type="Gradient" id="Gradient_blue"]
+colors = PackedColorArray(0, 0, 0.5, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_blue"]
+gradient = SubResource("Gradient_blue")
+width = 1
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_package_platform"]
+size = Vector2(192, 66)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper"]
+size = Vector2(498, 40)
+
+[node name="MailRoomTutorial" type="Node2D" node_paths=PackedStringArray("_upperScientist", "_lowerScientist", "_package", "_redHopper", "_blueHopper", "_redHopperIndicatorPosition", "_blueHopperIndicatorPosition", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_upperScientist = NodePath("UpperScientist")
+_lowerScientist = NodePath("LowerScientist")
+_package = NodePath("RedPackage")
+_redHopper = NodePath("RedHopper")
+_blueHopper = NodePath("BlueHopper")
+_redHopperIndicatorPosition = NodePath("RedHopperIndicatorPosition")
+_blueHopperIndicatorPosition = NodePath("BlueHopperIndicatorPosition")
+_camera = NodePath("Camera2D")
+_playerScientists = [NodePath("UpperScientist"), NodePath("LowerScientist")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(160, 53)
+limit_bottom = 360
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="UpperFloor" type="Node2D" parent="."]
+z_index = 1
+
+[node name="DirtPlatform" parent="UpperFloor" instance=ExtResource("3_platform")]
+position = Vector2(-446.5, 32)
+collision_layer = 7
+
+[node name="DirtPlatform2" parent="UpperFloor" instance=ExtResource("3_platform")]
+position = Vector2(-79.5, 32)
+collision_layer = 7
+
+[node name="BlackPlatform" type="StaticBody2D" parent="UpperFloor"]
+position = Vector2(200, 33)
+collision_layer = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="UpperFloor/BlackPlatform"]
+scale = Vector2(192, 66)
+texture = SubResource("GradientTexture1D_black")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="UpperFloor/BlackPlatform"]
+shape = SubResource("RectangleShape2D_package_platform")
+
+[node name="DirtPlatform3" parent="UpperFloor" instance=ExtResource("3_platform")]
+position = Vector2(479.5, 32)
+collision_layer = 7
+
+[node name="DirtPlatform4" parent="UpperFloor" instance=ExtResource("3_platform")]
+position = Vector2(846.5, 32)
+collision_layer = 7
+
+[node name="LowerFloor" type="Node2D" parent="."]
+z_index = 1
+
+[node name="DirtPlatform" parent="LowerFloor" instance=ExtResource("3_platform")]
+position = Vector2(-429.5, 332)
+collision_layer = 7
+
+[node name="BluePlatform" type="StaticBody2D" parent="LowerFloor"]
+position = Vector2(-150, 333)
+collision_layer = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="LowerFloor/BluePlatform"]
+scale = Vector2(192, 66)
+texture = SubResource("GradientTexture1D_blue")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LowerFloor/BluePlatform"]
+shape = SubResource("RectangleShape2D_package_platform")
+
+[node name="DirtPlatform2" parent="LowerFloor" instance=ExtResource("3_platform")]
+position = Vector2(129.5, 332)
+collision_layer = 7
+
+[node name="DirtPlatform3" parent="LowerFloor" instance=ExtResource("3_platform")]
+position = Vector2(190.5, 332)
+collision_layer = 7
+
+[node name="RedPlatform" type="StaticBody2D" parent="LowerFloor"]
+position = Vector2(470, 333)
+collision_layer = 3
+
+[node name="Sprite2D" type="Sprite2D" parent="LowerFloor/RedPlatform"]
+scale = Vector2(192, 66)
+texture = SubResource("GradientTexture1D_red")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LowerFloor/RedPlatform"]
+shape = SubResource("RectangleShape2D_package_platform")
+
+[node name="DirtPlatform4" parent="LowerFloor" instance=ExtResource("3_platform")]
+position = Vector2(749.5, 332)
+collision_layer = 7
+
+[node name="RedHopper" type="Area2D" parent="."]
+position = Vector2(470, 386)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RedHopper"]
+shape = SubResource("RectangleShape2D_hopper")
+
+[node name="BlueHopper" type="Area2D" parent="."]
+position = Vector2(-150, 386)
+collision_layer = 0
+collision_mask = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlueHopper"]
+shape = SubResource("RectangleShape2D_hopper")
+
+[node name="RedHopperIndicatorPosition" type="Node2D" parent="."]
+position = Vector2(470, 188)
+
+[node name="BlueHopperIndicatorPosition" type="Node2D" parent="."]
+position = Vector2(-150, 188)
+
+[node name="RedPackage" parent="." instance=ExtResource("5_red_package")]
+position = Vector2(90, -32)
+
+[node name="UpperScientist" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(32, 0)
+
+[node name="LowerScientist" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(190, 300)

@@ -8,8 +8,9 @@ public partial class MiniGameTutorial : Control
 	private Label _nameLabel;
 	[Export]
 	private Label _descriptionLabel;
+	// Shows the mini-game's tutorial scene, in its own world.
 	[Export]
-	private VideoStreamPlayer _videoPlayer;
+	private SubViewport _tutorialViewport;
 	[Export]
 	private PanelContainer _tutorialContainer;
 	[Export]
@@ -23,23 +24,63 @@ public partial class MiniGameTutorial : Control
 
 	private float T_t = 0.0f;
 
-	public void ShowTutorial(string name, string description, VideoStreamTheora video, float time)
+	private PackedScene _tutorialScene = null;
+	// The players whose skins and colors the tutorial shows. When cycling, it takes turns showing them, one per loop.
+	private EmployeeData[] _tutorialEmployees = new EmployeeData[0];
+	private int _nextTutorialEmployee = 0;
+	private bool _cycleTutorialEmployees = true;
+	private MiniGameTutorialScene _activeTutorialScene = null;
+
+	// With cyclePlayers off, every loop shows the players in the given order, such as a team with a set role for each.
+	public void ShowTutorial(string name, string description, PackedScene tutorialScene, EmployeeData[] tutorialEmployees, bool cyclePlayers, float time)
 	{
 		OTMLogger.Instance.Info(this, "Showing tutorial.");
 
 		_nameLabel.Text = name;
 		_descriptionLabel.Text = description;
-		_videoPlayer.Stream = video;
-		if (_videoPlayer.Stream != null)
-		{
-			_videoPlayer.Play();
-		}
+
+		_tutorialScene = tutorialScene;
+		_tutorialEmployees = tutorialEmployees;
+		_cycleTutorialEmployees = cyclePlayers;
+		_nextTutorialEmployee = 0;
+		StartTutorialLoop();
 
 		T_t = time;
 
 		HandleInOutAnimation();
 		Tween tutorialAnimTween = CreateTween();
 		tutorialAnimTween.TweenMethod(Callable.From<float>(time => UpdateTutorialPosition(time)), 0.0f, T_t, T_t);
+	}
+
+	// Replaces the tutorial scene with a fresh copy, showing the next player when cycling.
+	private void StartTutorialLoop()
+	{
+		StopTutorialScene();
+
+		if (_tutorialScene == null)
+		{
+			return;
+		}
+
+		MiniGameTutorialScene scene = _tutorialScene.Instantiate<MiniGameTutorialScene>();
+		scene.SetPlayers(_tutorialEmployees, _nextTutorialEmployee);
+		if (_cycleTutorialEmployees && _tutorialEmployees.Length > 0)
+		{
+			_nextTutorialEmployee = (_nextTutorialEmployee + 1) % _tutorialEmployees.Length;
+		}
+		scene.LoopFinished += StartTutorialLoop;
+		_tutorialViewport.AddChild(scene);
+		_activeTutorialScene = scene;
+	}
+
+	private void StopTutorialScene()
+	{
+		if (_activeTutorialScene != null)
+		{
+			_activeTutorialScene.LoopFinished -= StartTutorialLoop;
+			_activeTutorialScene.QueueFree();
+			_activeTutorialScene = null;
+		}
 	}
 
 	private async void HandleInOutAnimation()
@@ -59,6 +100,10 @@ public partial class MiniGameTutorial : Control
 		blurOut.TweenMethod(Callable.From<float>(blur => (_colorRect.Material as ShaderMaterial).SetShaderParameter("blur_amount", blur)), 1.0f, 0.0f, T_a);
 
 		await ToSignal(opacityOut, Tween.SignalName.Finished);
+
+		// Hidden now, so stop running the tutorial scene.
+		_tutorialScene = null;
+		StopTutorialScene();
 	}
 
 	private void UpdateTutorialPosition(float time)

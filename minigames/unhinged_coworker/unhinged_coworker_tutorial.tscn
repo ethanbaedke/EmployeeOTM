@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/unhinged_coworker/UnhingedCoworkerTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
+[ext_resource type="PackedScene" uid="uid://bnr8nh54vq0fv" path="res://entities/hr_joke_recipient.tscn" id="5_recipient"]
+
+[node name="UnhingedCoworkerTutorial" type="Node2D" node_paths=PackedStringArray("_jokeTeller", "_firstHitter", "_secondHitter", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_jokeTeller = NodePath("JokeTeller")
+_firstHitter = NodePath("FirstHitter")
+_secondHitter = NodePath("SecondHitter")
+_camera = NodePath("Camera2D")
+_loopLength = 2.4
+_playerScientists = [NodePath("JokeTeller"), NodePath("FirstHitter"), NodePath("SecondHitter")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(15, -145)
+limit_bottom = 60
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = 2
+
+[node name="DirtPlatform" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-734, 32)
+
+[node name="DirtPlatform2" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-367, 32)
+
+[node name="DirtPlatform3" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(0, 32)
+
+[node name="DirtPlatform4" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(367, 32)
+
+[node name="DirtPlatform5" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(734, 32)
+
+[node name="HRJokeRecipient" parent="." instance=ExtResource("5_recipient")]
+position = Vector2(-300, -33)
+
+[node name="SecondHitter" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(-160, 0)
+
+[node name="FirstHitter" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(-20, 0)
+
+[node name="JokeTeller" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(190, 0)

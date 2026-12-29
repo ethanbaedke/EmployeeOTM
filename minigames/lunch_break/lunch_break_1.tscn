@@ -1,7 +1,6 @@
 [gd_scene format=3 uid="uid://bt4c44pnaed0s"]
 
 [ext_resource type="Script" uid="uid://lemngjmh4jp0" path="res://minigames/lunch_break/LunchBreak.cs" id="1_mu6ct"]
-[ext_resource type="VideoStream" uid="uid://d3krjbo2bg53k" path="res://minigames/lunch_break/lunch_break_tutorial.ogv" id="2_6v4r3"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="2_8thry"]
 [ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="5_f3xkn"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="6_6v4r3"]
@@ -12,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://ccytmt2urshca" path="res://entities/counter.PNG" id="10_7cexr"]
 [ext_resource type="PackedScene" uid="uid://bugi3spgvf60t" path="res://entities/microwave.tscn" id="11_nphy6"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
+[ext_resource type="PackedScene" path="res://minigames/lunch_break/lunch_break_tutorial.tscn" id="tut_scene"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bi4yf"]
 resource_local_to_scene = true
@@ -71,7 +71,7 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Capture microwaves to heat your lunch!"
-_tutorialVideo = ExtResource("2_6v4r3")
+_tutorialScene = ExtResource("tut_scene")
 
 [node name="Background" parent="." unique_id=306018143 instance=ExtResource("bg_mgbg")]
 

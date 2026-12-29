@@ -1,6 +1,7 @@
 ﻿using Godot;
 using Godot.Collections;
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 
 public partial class UnhingedCoworker : MiniGame, INameProvider
@@ -111,6 +112,17 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
     {
         return FewestStarsFirst(employees);
+    }
+
+    // The tutorial shows the real joke teller, even if they're a bot, then two of the people stopping them,
+    // preferring real players.
+    protected override EmployeeData[] GetFixedTutorialPlayers()
+    {
+        EmployeeData[] stoppers = new[] { _scientists[1], _scientists[2], _scientists[3] }
+            .Select(scientist => scientist.HeldEmployeeData)
+            .OrderByDescending(employee => IsRealPlayer(employee))
+            .ToArray();
+        return new EmployeeData[] { _scientists[0].HeldEmployeeData, stoppers[0], stoppers[1] };
     }
 
     // The joke teller against everyone stopping them, who all share a score.

@@ -16,7 +16,7 @@ border_width_right = 10
 border_width_bottom = 10
 border_color = Color(0.16862746, 0.14901961, 0.12941177, 1)
 
-[node name="MiniGameTutorial" type="Control" unique_id=858250490 node_paths=PackedStringArray("_nameLabel", "_descriptionLabel", "_videoPlayer", "_tutorialContainer", "_colorRect")]
+[node name="MiniGameTutorial" type="Control" unique_id=858250490 node_paths=PackedStringArray("_nameLabel", "_descriptionLabel", "_tutorialViewport", "_tutorialContainer", "_colorRect")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -26,7 +26,7 @@ grow_vertical = 2
 script = ExtResource("1_rpkuw")
 _nameLabel = NodePath("CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer/Label")
 _descriptionLabel = NodePath("CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer/Label2")
-_videoPlayer = NodePath("CanvasLayer/PanelContainer/HBoxContainer/VideoStreamPlayer")
+_tutorialViewport = NodePath("CanvasLayer/PanelContainer/HBoxContainer/TutorialViewportContainer/TutorialViewport")
 _tutorialContainer = NodePath("CanvasLayer/PanelContainer")
 _colorRect = NodePath("CanvasLayer/ColorRect")
 
@@ -83,8 +83,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="CanvasLayer/PanelContainer/HBoxContainer" unique_id=1217112273]
+[node name="TutorialViewportContainer" type="SubViewportContainer" parent="CanvasLayer/PanelContainer/HBoxContainer" unique_id=1217112273]
 layout_mode = 2
 size_flags_horizontal = 3
-expand = true
-loop = true
+mouse_filter = 2
+stretch = true
+
+[node name="TutorialViewport" type="SubViewport" parent="CanvasLayer/PanelContainer/HBoxContainer/TutorialViewportContainer"]
+own_world_2d = true
+handle_input_locally = false
+size = Vector2i(470, 250)
+render_target_update_mode = 4

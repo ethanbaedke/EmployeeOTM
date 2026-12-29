@@ -29,8 +29,9 @@ public abstract partial class MiniGame : Node2D
     private MiniGameTutorial _tutorial;
     [Export(PropertyHint.MultilineText)]
     private string _miniGameDescription;
+    // Shown looping in the tutorial panel before the mini-game starts. Optional.
     [Export]
-    private VideoStreamTheora _tutorialVideo;
+    private PackedScene _tutorialScene;
     // Typical length of this mini-game in seconds. Screen effects build up over this time, then hold at their peak.
     [Export]
     private float _averageGameTime = 60.0f;
@@ -50,7 +51,7 @@ public abstract partial class MiniGame : Node2D
 
     private PackedScene _playerControllerScene = GD.Load<PackedScene>("res://entities/scientist/PlayerController.tscn");
     private PackedScene _aiControllerScene = GD.Load<PackedScene>("res://entities/scientist/AIController.tscn");
-    private PackedScene _pointAwardEffectScene = GD.Load<PackedScene>("res://entities/scientist/PointAwardEffect.tscn");
+    private static readonly PackedScene _pointAwardEffectScene = GD.Load<PackedScene>("res://entities/scientist/PointAwardEffect.tscn");
     
     private bool _debugIsAIEnabled = true;
     private NavDebugDraw _navDebugDraw = null;
@@ -143,9 +144,52 @@ public abstract partial class MiniGame : Node2D
             tutorialTime = OtmAudioManager.Instance.TimeUntilMiniGameCountdownStart(true);
             returnWaitTime = MiniGameTutorial.MINIMUM_TIME;
         }
-        _tutorial.ShowTutorial(miniGameName, _miniGameDescription, _tutorialVideo, tutorialTime - OtmAudioManager.Instance.GetBeatTime());
+        // Mini-games with roles can choose who the tutorial shows, the same every loop. Otherwise it takes turns
+        // showing every real player, falling back to everyone when there are no real players.
+        EmployeeData[] tutorialEmployees = GetFixedTutorialPlayers();
+        bool cycleTutorialPlayers = tutorialEmployees == null;
+        if (tutorialEmployees == null)
+        {
+            tutorialEmployees = _scientists.Select(s => s.HeldEmployeeData).Where(e => IsRealPlayer(e)).ToArray();
+            if (tutorialEmployees.Length == 0)
+            {
+                tutorialEmployees = _scientists.Select(s => s.HeldEmployeeData).ToArray();
+            }
+        }
+        _tutorial.ShowTutorial(miniGameName, _miniGameDescription, _tutorialScene, tutorialEmployees, cycleTutorialPlayers, tutorialTime - OtmAudioManager.Instance.GetBeatTime());
 
         await this.WaitSeconds(returnWaitTime);
+    }
+
+    /// <summary>
+    /// The players the tutorial's player scientists show, in order, the same every loop. Null (the default) has
+    /// the tutorial take turns showing every real player instead. Override for mini-games with roles or teams,
+    /// so the tutorial shows who will really play each part.
+    /// </summary>
+    protected virtual EmployeeData[] GetFixedTutorialPlayers()
+    {
+        return null;
+    }
+
+    protected static bool IsRealPlayer(EmployeeData employee)
+    {
+        return employee.inputDevice != -2;
+    }
+
+    /// <summary>
+    /// For tutorials that show teammates: the team from GetTeams with the most real players (the first such team
+    /// on a tie), with its real players first, so the tutorial's first player scientist is a real player whenever
+    /// there is one.
+    /// </summary>
+    protected EmployeeData[] GetTutorialTeam()
+    {
+        int[] team = GetTeams()
+            .OrderByDescending(t => t.Count(index => IsRealPlayer(_scientists[index].HeldEmployeeData)))
+            .First();
+        return team
+            .Select(index => _scientists[index].HeldEmployeeData)
+            .OrderByDescending(employee => IsRealPlayer(employee))
+            .ToArray();
     }
 
     // In attract mode this starts right away instead of waiting for the countdown.
@@ -183,9 +227,15 @@ public abstract partial class MiniGame : Node2D
 
     protected void DisplayPointAwardEffect(Scientist scientist, int numPoints)
     {
+        DisplayPointAwardEffect(scientist, numPoints, scientist.HeldEmployeeData.EmpColor.PrimaryColor);
+    }
+
+    // For scientists without employee data, such as those in tutorial scenes.
+    public static void DisplayPointAwardEffect(Scientist scientist, int numPoints, Color color)
+    {
         PointAwardEffect effect = _pointAwardEffectScene.Instantiate<PointAwardEffect>();
         effect.SetNumPoints(numPoints);
-        effect.SetColor(scientist.HeldEmployeeData.EmpColor.PrimaryColor);
+        effect.SetColor(color);
         effect.SetRaise(scientist.NameHeight);
         scientist.AddChild(effect);
     }

@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/holiday_party/HolidayPartyTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bih2xj35ytmq0" path="res://entities/holiday_party_arrows.tscn" id="3_arrows"]
+
+[node name="HolidayPartyTutorial" type="Node2D" node_paths=PackedStringArray("_arrows", "_camera")]
+script = ExtResource("1_script")
+_arrows = NodePath("HolidayPartyArrows")
+_camera = NodePath("Camera2D")
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(6, -115)
+
+[node name="HolidayPartyArrows" parent="." instance=ExtResource("3_arrows")]

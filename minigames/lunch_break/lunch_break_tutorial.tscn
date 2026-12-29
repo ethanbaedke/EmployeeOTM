@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/lunch_break/LunchBreakTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
+[ext_resource type="PackedScene" uid="uid://cs3rdyu7wyyg7" path="res://entities/capture_area.tscn" id="5_capture_area"]
+[ext_resource type="Texture2D" uid="uid://ccytmt2urshca" path="res://entities/counter.PNG" id="6_counter"]
+[ext_resource type="PackedScene" uid="uid://bugi3spgvf60t" path="res://entities/microwave.tscn" id="7_microwave"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_zone"]
+size = Vector2(0.78356177, 1.6799998)
+
+[node name="LunchBreakTutorial" type="Node2D" node_paths=PackedStringArray("_scientist", "_captureArea", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_scientist = NodePath("Scientist")
+_captureArea = NodePath("CaptureArea")
+_camera = NodePath("Camera2D")
+_playerScientists = [NodePath("Scientist")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, -145)
+limit_bottom = 60
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = 2
+
+[node name="DirtPlatform" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-734, 32)
+
+[node name="DirtPlatform2" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-367, 32)
+
+[node name="DirtPlatform3" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(0, 32)
+
+[node name="DirtPlatform4" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(367, 32)
+
+[node name="DirtPlatform5" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(734, 32)
+
+[node name="CaptureArea" parent="." node_paths=PackedStringArray("_microwave") instance=ExtResource("5_capture_area")]
+position = Vector2(0, -100)
+scale = Vector2(365, 200)
+_microwave = NodePath("../Counter/Microwave")
+
+[node name="Sprite2D" parent="CaptureArea" index="0"]
+position = Vector2(0.008219242, -0.53)
+scale = Vector2(0.78356177, 1.3000002)
+
+[node name="CollisionShape2D" parent="CaptureArea" index="1"]
+position = Vector2(0.008219242, -0.34000015)
+shape = SubResource("RectangleShape2D_zone")
+
+[node name="Counter" type="Sprite2D" parent="."]
+z_index = -1
+position = Vector2(11, -64)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("6_counter")
+
+[node name="Microwave" parent="Counter" instance=ExtResource("7_microwave")]
+position = Vector2(-10, -62)
+
+[node name="Scientist" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(-300, 0)

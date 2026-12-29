@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/company_swag/CompanySwagTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" uid="uid://jdaj2qelq51i" path="res://entities/swag_cannon.tscn" id="4_cannon"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="5_scientist"]
+
+[sub_resource type="Gradient" id="Gradient_rail"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_rail"]
+gradient = SubResource("Gradient_rail")
+width = 1
+
+[node name="CompanySwagTutorial" type="Node2D" node_paths=PackedStringArray("_cannon", "_cannonScientist", "_runner", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_cannon = NodePath("SwagCannon")
+_cannonScientist = NodePath("SwagCannon/Scientist")
+_runner = NodePath("Runner")
+_camera = NodePath("Camera2D")
+_playerScientists = [NodePath("SwagCannon/Scientist"), NodePath("Runner")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(790, 230)
+limit_bottom = 1108
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="CannonBar" type="Sprite2D" parent="."]
+position = Vector2(960, 207)
+scale = Vector2(2124, 10)
+texture = SubResource("GradientTexture1D_rail")
+
+[node name="SwagCannon" parent="." instance=ExtResource("4_cannon")]
+position = Vector2(760, 190)
+
+[node name="Scientist" parent="SwagCannon" instance=ExtResource("5_scientist")]
+z_index = -1
+position = Vector2(1, 68)
+scale = Vector2(2, 2)
+collision_layer = 0
+collision_mask = 0
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = 2
+
+[node name="DirtPlatform" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(226, 1080)
+
+[node name="DirtPlatform2" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(593, 1080)
+
+[node name="DirtPlatform3" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(960, 1080)
+
+[node name="DirtPlatform4" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(1327, 1080)
+
+[node name="DirtPlatform5" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(1694, 1080)
+
+[node name="Runner" parent="." instance=ExtResource("5_scientist")]
+position = Vector2(995, 1048)

@@ -26,6 +26,19 @@ public partial class CoffeePot : Area2D
         _brewEnabled = enabled;
     }
 
+    /// <summary>
+    /// Fills the pot right away, with its steam already rising, as if it had been brewing for a while.
+    /// Call after the pot is ready.
+    /// </summary>
+    public void FillInstantly()
+    {
+        _fillPercentage = 1.0f;
+        SetCoffeeFillPercentage(_fillPercentage);
+        // Start with steam already in the air instead of just beginning to rise.
+        _steam.Preprocess = _steam.Lifetime;
+        SetCoffeeReady();
+    }
+
     private void GiveCoffeeToScientist(Scientist scientist)
     {
         _coffeeReady = false;

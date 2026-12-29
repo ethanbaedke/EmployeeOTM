@@ -125,6 +125,12 @@ public partial class MailRoom : MiniGame, INameProvider
         return BalancedTeams(employees);
     }
 
+    // The tutorial shows two teammates.
+    protected override EmployeeData[] GetFixedTutorialPlayers()
+    {
+        return GetTutorialTeam();
+    }
+
     // The first two scientists play on the left, and the last two on the right.
     protected override int[][] GetTeams()
     {

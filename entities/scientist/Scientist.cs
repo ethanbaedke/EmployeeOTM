@@ -104,12 +104,7 @@ public partial class Scientist : CharacterBody2D
 		HeldEmployeeData = employeeData;
 
         // Set texture and color.
-        Sprite.Texture = HeldEmployeeData.EmployeeTexture;
-        _afterimages.Texture = HeldEmployeeData.EmployeeTexture;
-        ShaderMaterial shaderMat = Sprite.Material as ShaderMaterial;
-        shaderMat.SetShaderParameter("primary", HeldEmployeeData.EmpColor.PrimaryColor);
-        shaderMat.SetShaderParameter("secondary", HeldEmployeeData.EmpColor.SecondaryColor);
-        shaderMat.SetShaderParameter("tertiary", HeldEmployeeData.EmpColor.TertiaryColor);
+        ApplyAppearance(HeldEmployeeData.EmployeeTexture, HeldEmployeeData.EmpColor);
 
         // Set name.
         UpdateName(HeldEmployeeData.PlayerName);
@@ -127,6 +122,33 @@ public partial class Scientist : CharacterBody2D
 			this.AddChild(controller);
 		}
 	}
+
+    /// <summary>
+    /// Sets the scientist's skin and colors without touching its employee data. Used directly by scientists
+    /// that have no employee data, such as those in tutorial scenes.
+    /// </summary>
+    public void ApplyAppearance(CompressedTexture2D texture, EmployeeColor employeeColor)
+    {
+        _appearanceColor = employeeColor;
+        Sprite.Texture = texture;
+        _afterimages.Texture = texture;
+        ShaderMaterial shaderMat = Sprite.Material as ShaderMaterial;
+        shaderMat.SetShaderParameter("primary", employeeColor.PrimaryColor);
+        shaderMat.SetShaderParameter("secondary", employeeColor.SecondaryColor);
+        shaderMat.SetShaderParameter("tertiary", employeeColor.TertiaryColor);
+    }
+
+    /// <summary>
+    /// The primary color the scientist is drawn in. Unlike HeldEmployeeData, also set for scientists without
+    /// employee data, such as those in tutorial scenes.
+    /// </summary>
+    public Color PrimaryColor => _appearanceColor?.PrimaryColor ?? Colors.White;
+    private EmployeeColor _appearanceColor = null;
+
+    /// <summary>Stops the scientist's own sound effects (jumping and collisions), such as for tutorial scenes.</summary>
+    public bool SoundEffectsMuted { get; set; } = false;
+    /// <summary>Whether the scientist triggers full-screen effects (the stun shockwave). Off for tutorial scenes, which are drawn in their own small viewport.</summary>
+    public bool ScreenEffectsEnabled { get; set; } = true;
 
     // The space the name takes up above the scientist, or zero if there's no name there.
     public float NameHeight => _nameLabel.Visible && _nameOffset == Vector2.Zero ? _nameLabel.Size.Y : 0.0f;
@@ -161,8 +183,14 @@ public partial class Scientist : CharacterBody2D
         SetCollisionLayerValue(5, false);
         SetCollisionMaskValue(5, false);
         SetCollisionLayerValue(6, true);
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Collision);
-        LiquidWarp.Instance.AddShockwave(this);
+        if (SoundEffectsMuted == false)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Collision);
+        }
+        if (ScreenEffectsEnabled)
+        {
+            LiquidWarp.Instance.AddShockwave(this);
+        }
         await ToSignal(_animPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _readyToUnstun = true;
     }
@@ -218,6 +246,7 @@ public partial class Scientist : CharacterBody2D
     public void UpdateColor(EmployeeColor employeeColor)
     {
         HeldEmployeeData.EmpColor = employeeColor;
+        _appearanceColor = employeeColor;
 		ShaderMaterial shaderMat = Sprite.Material as ShaderMaterial;
 		shaderMat.SetShaderParameter("primary", employeeColor.PrimaryColor);
         shaderMat.SetShaderParameter("secondary", employeeColor.SecondaryColor);
@@ -321,7 +350,10 @@ public partial class Scientist : CharacterBody2D
 		if (isInitialJump && IsOnFloor())
 		{
 			this.Velocity = new Vector2(this.Velocity.X,-(float)JUMP_FORCE);  //this is the very first time the user is hitting the jump button, apply beginning jump force
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Jump);
+            if (SoundEffectsMuted == false)
+            {
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Jump);
+            }
         }
 
 		else if (this.Velocity.Y < 0) 
@@ -562,19 +594,22 @@ public partial class Scientist : CharacterBody2D
 		float bounceForce = collisionSpeed * 1.5f;
 
 		// Small bounce for the runner.
-		_knockback_velocity = new Vector2(bounceDirection.X * 800.0f,0);
-
-		Velocity = new Vector2(Velocity.X, -400.0f);
-
-		_knockback_timer = (float)KNOCKBACK_DURATION;
+		KnockBack(bounceDirection.X * 800.0f, -400.0f);
 
 		// Big launch for the other Scientist.
-		otherScientist._knockback_velocity = new Vector2(-bounceDirection.X * bounceForce,0);
-
-		otherScientist.Velocity = new Vector2(otherScientist.Velocity.X,-bounceForce * 0.5f);
-
-		otherScientist._knockback_timer = (float)KNOCKBACK_DURATION;
+		otherScientist.KnockBack(-bounceDirection.X * bounceForce, -bounceForce * 0.5f);
 
 		_collision_cooldown = 0.1f;
+	}
+
+	/// <summary>
+	/// Knocks the scientist away like a collision does: pushed sideways at speedX, slowing over KNOCKBACK_DURATION,
+	/// and its vertical velocity set to velocityY.
+	/// </summary>
+	public void KnockBack(float speedX, float velocityY)
+	{
+		_knockback_velocity = new Vector2(speedX, 0.0f);
+		Velocity = new Vector2(Velocity.X, velocityY);
+		_knockback_timer = (float)KNOCKBACK_DURATION;
 	}
 }

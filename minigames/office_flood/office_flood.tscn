@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="6_r8d1f"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 [ext_resource type="Shader" path="res://minigames/office_flood/water.gdshader" id="water_shader"]
+[ext_resource type="PackedScene" path="res://minigames/office_flood/office_flood_tutorial.tscn" id="tut_scene"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_852r7"]
 size = Vector2(50, 1620)
@@ -36,6 +37,7 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Escape the rising tides."
+_tutorialScene = ExtResource("tut_scene")
 
 [node name="Background" parent="." unique_id=195686684 instance=ExtResource("bg_mgbg")]
 

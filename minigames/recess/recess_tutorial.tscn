@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/recess/RecessTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
+[ext_resource type="PackedScene" uid="uid://ds1jpsgotdqyp" path="res://entities/volleyball_net.tscn" id="5_net"]
+[ext_resource type="PackedScene" uid="uid://cdm31sodabhdi" path="res://entities/volleyball.tscn" id="6_ball"]
+
+[node name="RecessTutorial" type="Node2D" node_paths=PackedStringArray("_hitter", "_teammate", "_ball", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_hitter = NodePath("Hitter")
+_teammate = NodePath("Teammate")
+_ball = NodePath("Volleyball")
+_camera = NodePath("Camera2D")
+_loopLength = 2.5
+_playerScientists = [NodePath("Hitter"), NodePath("Teammate")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(-150, -225)
+limit_bottom = 60
+
+[node name="Ground" type="Node2D" parent="."]
+z_index = 2
+
+[node name="DirtPlatform" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-734, 32)
+collision_layer = 3
+
+[node name="DirtPlatform2" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(-367, 32)
+collision_layer = 3
+
+[node name="DirtPlatform3" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(0, 32)
+collision_layer = 3
+
+[node name="DirtPlatform4" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(367, 32)
+collision_layer = 3
+
+[node name="DirtPlatform5" parent="Ground" instance=ExtResource("3_platform")]
+position = Vector2(734, 32)
+collision_layer = 3
+
+[node name="VolleyballNet" parent="." instance=ExtResource("5_net")]
+
+[node name="Teammate" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(-540, 0)
+
+[node name="Hitter" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(-160, 0)
+
+[node name="Volleyball" parent="." instance=ExtResource("6_ball")]
+position = Vector2(0, -440)

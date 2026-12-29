@@ -29,6 +29,12 @@ public partial class SwagCannon : Node2D
         _inputDevice = device;
     }
 
+    /// <summary>Steers the cannon from code (-1 left, 0 none, 1 right), such as for tutorial scenes.</summary>
+    public void SetDirectionalInput(int direction)
+    {
+        _directionalInput = direction;
+    }
+
     public void FireSwag()
     {
         SwagBox swagBox = _swagBoxScene.Instantiate<SwagBox>();

@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://jdaj2qelq51i" path="res://entities/swag_cannon.tscn" id="7_uui4p"]
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="7_xslrb"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
+[ext_resource type="PackedScene" path="res://minigames/company_swag/company_swag_tutorial.tscn" id="tut_scene"]
 
 [sub_resource type="Gradient" id="Gradient_uui4p"]
 
@@ -24,6 +25,7 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Stay niche by avoiding company swag."
+_tutorialScene = ExtResource("tut_scene")
 
 [node name="Background" parent="." unique_id=1263978880 instance=ExtResource("bg_mgbg")]
 

@@ -30,6 +30,12 @@ public partial class HolidayPartyArrows : Node2D
         _inputDevice = inputDevice;
     }
 
+    /// <summary>Presses a direction from code, judged like a player's press. Used by tutorial scenes.</summary>
+    public void PressDirection(Vector2I direction)
+    {
+        HandleDirectionalInput(direction);
+    }
+
     public void AddArrows(Array<HolidayPartyArrowData> newArrowData, Color arrowColor)
     {
         foreach (HolidayPartyArrowData data in newArrowData)

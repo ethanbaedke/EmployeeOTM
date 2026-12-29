@@ -6,6 +6,9 @@ public partial class SwagBox : Area2D
     [Signal]
     public delegate void EmployeeHitEventHandler(Scientist scientist);
 
+    /// <summary>How fast boxes fall, in pixels per second.</summary>
+    public const float FALL_SPEED = 1000.0f;
+
     // How long a box takes to fade out after landing on the ground, in seconds.
     private const float LAND_FADE_DURATION = 0.5f;
 
@@ -64,6 +67,6 @@ public partial class SwagBox : Area2D
             return;
         }
 
-        this.Position = new Vector2(this.Position.X, this.Position.Y + (1000.0f * (float)delta));
+        this.Position = new Vector2(this.Position.X, this.Position.Y + (FALL_SPEED * (float)delta));
     }
 }
