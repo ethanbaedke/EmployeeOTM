@@ -66,12 +66,30 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 20
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 48
-text = "Player names
+text = "
 Date - Progress"
 horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 script = ExtResource("2_menuopt")
+
+[node name="Names" type="RichTextLabel" parent="SaveTemplate"]
+anchors_preset = 10
+anchor_right = 1.0
+anchor_bottom = 0.5
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 20
+theme_override_fonts/normal_font = ExtResource("3_font")
+theme_override_font_sizes/normal_font_size = 48
+bbcode_enabled = true
+text = "[center]Player names[/center]"
+clip_contents = false
+scroll_active = false
+autowrap_mode = 0
+vertical_alignment = 1
 
 [node name="Empty" type="Label" parent="."]
 visible = false

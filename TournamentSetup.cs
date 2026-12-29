@@ -458,6 +458,7 @@ public partial class TournamentSetup : Node2D
     private void ShowConfirmation()
     {
         _previewName.Text = _draftEmployee.PlayerName;
+        _draftEmployee.EmpColor.StyleName(_previewName);
         _previewSprite.Texture = _draftEmployee.EmployeeTexture;
         ShaderMaterial material = _previewSprite.Material as ShaderMaterial;
         material.SetShaderParameter("primary", _draftEmployee.EmpColor.PrimaryColor);

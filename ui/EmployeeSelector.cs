@@ -145,7 +145,9 @@ public partial class EmployeeSelector : Node2D
 
         EmployeeData employee = _employees[Mathf.PosMod(_employeeIndex + indexOffset, _employees.Count)];
         sprite.Texture = employee.EmployeeTexture;
-        sprite.GetNode<Label>("NameLabel").Text = employee.DisplayName;
+        Label nameLabel = sprite.GetNode<Label>("NameLabel");
+        nameLabel.Text = employee.DisplayName;
+        employee.EmpColor.StyleName(nameLabel);
         ShaderMaterial mat = sprite.Material as ShaderMaterial;
         mat.SetShaderParameter("primary", employee.EmpColor.PrimaryColor);
         mat.SetShaderParameter("secondary", employee.EmpColor.SecondaryColor);

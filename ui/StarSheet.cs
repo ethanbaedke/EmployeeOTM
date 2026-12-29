@@ -21,14 +21,34 @@ public partial class StarSheet : Control
     private const float HIGHLIGHT_SETTLE_DURATION = 0.25f;
     private static readonly Color HIGHLIGHT_COLOR = new Color(1.0f, 0.2f, 0.2f, 1.0f);
 
+    // Names are styled like the ones above the scientists' heads: each employee's primary color, outlined in their darkest one.
     public void InitializeStarSheet(MatchData matchData)
     {
         for (int i = 0; i < 4; i++)
         {
-            Color color = matchData.Employees[i].EmpColor.PrimaryColor;
-            color.S = 0.5f; 
-            _nameContainer.GetChild<Label>(i).AddThemeColorOverride("font_outline_color", color);
+            EmployeeData employee = matchData.Employees[i];
+            Label nameLabel = _nameContainer.GetChild<Label>(i);
+            employee.EmpColor.StyleName(nameLabel);
+            // Tournament players and AI go by their tournament names. Nobody has a name in a single game.
+            bool named = employee.PlayerName.Length > 0 || employee.AIName.Length > 0;
+            nameLabel.Text = named ? employee.DisplayName : $"Player {i + 1}";
+            FitName(nameLabel);
         }
+    }
+
+    // Shrinks the name if it's wider than its column, so long names don't run into the stars.
+    private void FitName(Label nameLabel)
+    {
+        // Start from the size set in the scene, not one left over from an earlier match.
+        nameLabel.RemoveThemeFontSizeOverride("font_size");
+        int fontSize = nameLabel.GetThemeFontSize("font_size");
+        float width = nameLabel.GetThemeFont("font").GetStringSize(nameLabel.Text, fontSize: fontSize).X;
+        float maxWidth = _nameContainer.Size.X;
+        if (width > maxWidth)
+        {
+            fontSize = Mathf.Max(1, Mathf.FloorToInt(fontSize * maxWidth / width));
+        }
+        nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
     }
 
     public void PlaceExistingStars(MatchData matchData)

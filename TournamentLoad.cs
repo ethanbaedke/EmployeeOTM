@@ -1,6 +1,7 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 // Lists every saved tournament, most recently played first.
@@ -84,12 +85,35 @@ public partial class TournamentLoad : Node2D
 
     public TournamentSave ChosenSave { get; private set; } = null;
 
-    // What players see for a save: who's in it, then when it was last played and how far along it is.
-    private static string DescribeSave(TournamentSave save)
+    // Shows what players see for a save: who's in it, then when it was last played and how far along it is.
+    // The names go in the label's Names child, in each player's colors. The label's own first line is left
+    // blank under them, so its highlight only recolors the second line.
+    private void ShowSave(MenuOptionLabel label, TournamentSave save)
     {
-        string names = string.Join(", ", save.GetPlayerNames());
         string progress = save.IsFinished ? "Finished" : $"Match {save.NextMatchIndex + 1} of {save.Matches.Count}";
-        return $"{names}\n{save.SavedAt:MMM d, h:mm tt}  -  {progress}";
+        label.Text = $"\n{save.SavedAt:MMM d, h:mm tt}  -  {progress}";
+
+        List<PlayerSave> players = save.GetRealPlayers().ToList();
+        IEnumerable<string> styledNames = players.Select(player =>
+        {
+            EmployeeColor color = Array.Find(GameManager.EmployeeColors, candidate => candidate.ResourcePath == player.Color);
+            return color != null ? color.StyleNameBBCode(player.PlayerName) : player.PlayerName.Replace("[", "[lb]");
+        });
+        RichTextLabel names = label.GetNode<RichTextLabel>("Names");
+        names.Text = "[center]" + string.Join(", ", styledNames) + "[/center]";
+
+        // Shrink the names if they're too wide for the label. Starts from the template's size, since a label
+        // that was shrunk before would otherwise stay shrunk.
+        RichTextLabel templateNames = _saveTemplate.GetNode<RichTextLabel>("Names");
+        int fontSize = templateNames.GetThemeFontSize("normal_font_size");
+        string plainNames = string.Join(", ", players.Select(player => player.PlayerName));
+        float width = templateNames.GetThemeFont("normal_font").GetStringSize(plainNames, fontSize: fontSize).X;
+        float maxWidth = _saveTemplate.CustomMinimumSize.X;
+        if (width > maxWidth)
+        {
+            fontSize = Mathf.Max(1, Mathf.FloorToInt(fontSize * maxWidth / width));
+        }
+        names.AddThemeFontSizeOverride("normal_font_size", fontSize);
     }
 
     private static void SetAlpha(CanvasItem item, float alpha)
@@ -324,7 +348,7 @@ public partial class TournamentLoad : Node2D
 
         MenuOptionLabel original = _saveLabels[index];
         _chosenCopy = (MenuOptionLabel)_saveTemplate.Duplicate();
-        _chosenCopy.Text = original.Text;
+        ShowSave(_chosenCopy, _saves[index]);
         _chosenCopy.Visible = true;
         _chosenCopy.MouseFilter = Control.MouseFilterEnum.Ignore;
         AddChild(_chosenCopy);
@@ -464,7 +488,7 @@ public partial class TournamentLoad : Node2D
         foreach (TournamentSave save in _saves)
         {
             MenuOptionLabel label = (MenuOptionLabel)_saveTemplate.Duplicate();
-            label.Text = DescribeSave(save);
+            ShowSave(label, save);
             label.Visible = true;
             _saveList.AddChild(label);
             _saveLabels.Add(label);

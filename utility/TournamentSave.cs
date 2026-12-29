@@ -22,10 +22,10 @@ public class TournamentSave
 
     public bool IsFinished => NextMatchIndex >= Matches.Count;
 
-    // The names of the real players, in the order they joined.
-    public IEnumerable<string> GetPlayerNames()
+    // The real players, in the order they joined.
+    public IEnumerable<PlayerSave> GetRealPlayers()
     {
-        return Players.Where(player => player.PlayerName.Length > 0).Select(player => player.PlayerName);
+        return Players.Where(player => player.PlayerName.Length > 0);
     }
 }
 

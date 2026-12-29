@@ -23,6 +23,7 @@ public partial class DoubleWinnerDisplay : Control
 	{
 		_winnerCircles[side].Modulate = winner.EmpColor.PrimaryColor;
 		_nameLabels[side].Text = winner.DisplayName;
+		winner.EmpColor.StyleName(_nameLabels[side]);
 		_employeeTextures[side].Texture = winner.EmployeeTexture;
 		ShaderMaterial shaderMat = _employeeTextures[side].Material as ShaderMaterial;
 		shaderMat.SetShaderParameter("primary", winner.EmpColor.PrimaryColor);

@@ -31,7 +31,10 @@ public partial class TournamentBracket : Control
     private float _lineFillDuration = 0.6f;
     [Export]
     private float _nameAppearDuration = 0.35f;
-    // Wait before the first step, and after each group of names is highlighted.
+    // How long a finished match takes to darken, once its winners have moved along the line.
+    [Export]
+    private float _finishedFadeDuration = 0.4f;
+    // Wait before the first step, and after each name's result is shown.
     [Export]
     private float _stepPause = 0.4f;
 
@@ -66,6 +69,7 @@ public partial class TournamentBracket : Control
         {
             _lineTargets[i] = GetFollowingBox(data, i, out _lineHalves[i]);
             ShowMatchPlayers(data, i, finishedMatchCount);
+            _matches[i].ShowFinished(_matchIndices[i] < finishedMatchCount);
             if (_matchIndices[i] < finishedMatchCount)
             {
                 _matches[i].ShowResults(data.GetMatchWinners(_matchIndices[i]));
@@ -104,7 +108,9 @@ public partial class TournamentBracket : Control
         }
     }
 
-    // Shows who won the given match, then who lost, then moves the winners along the line to their next match if it's in this bracket.
+    // Shows whether each player won or lost the given match, from top to bottom,
+    // then moves the winners along the line to their next match if it's in this bracket,
+    // then darkens the match.
     // The bracket must already be showing every match before this one.
     public async Task PlayMatchResults(TournamentData data, int matchIndex)
     {
@@ -113,9 +119,7 @@ public partial class TournamentBracket : Control
 
         Tween resultsTween = CreateTween();
         resultsTween.TweenInterval(_stepPause);
-        _matches[box].TweenResults(resultsTween, winners, true, _nameHighlightDuration);
-        resultsTween.TweenInterval(_stepPause);
-        _matches[box].TweenResults(resultsTween, winners, false, _nameHighlightDuration);
+        _matches[box].TweenResults(resultsTween, winners, _nameHighlightDuration, _stepPause);
 
         BracketMatch following = _lineTargets[box];
         if (following != null)
@@ -133,6 +137,12 @@ public partial class TournamentBracket : Control
             }
             following.TweenAppear(resultsTween, winners, _nameAppearDuration);
         }
+        else
+        {
+            resultsTween.TweenInterval(_stepPause);
+        }
+        // Once its winners have moved on, the match darkens so the matches still to play stand out.
+        _matches[box].TweenFinished(resultsTween, _finishedFadeDuration);
         await ToSignal(resultsTween, Tween.SignalName.Finished);
     }
 

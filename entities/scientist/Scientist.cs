@@ -106,8 +106,10 @@ public partial class Scientist : CharacterBody2D
         // Set texture and color.
         ApplyAppearance(HeldEmployeeData.EmployeeTexture, HeldEmployeeData.EmpColor);
 
-        // Set name.
-        UpdateName(HeldEmployeeData.PlayerName);
+        // Set name. Tournament AI show theirs too, so players always know who everyone is.
+        // Nobody has a name in a single game, so nothing shows there.
+        bool named = HeldEmployeeData.PlayerName.Length > 0 || HeldEmployeeData.AIName.Length > 0;
+        ShowName(named ? HeldEmployeeData.DisplayName : "");
 
 		// Create controller.
 		if (employeeData.inputDevice == -2)
@@ -136,6 +138,7 @@ public partial class Scientist : CharacterBody2D
         shaderMat.SetShaderParameter("primary", employeeColor.PrimaryColor);
         shaderMat.SetShaderParameter("secondary", employeeColor.SecondaryColor);
         shaderMat.SetShaderParameter("tertiary", employeeColor.TertiaryColor);
+        UpdateNameColor();
     }
 
     /// <summary>
@@ -144,6 +147,16 @@ public partial class Scientist : CharacterBody2D
     /// </summary>
     public Color PrimaryColor => _appearanceColor?.PrimaryColor ?? Colors.White;
     private EmployeeColor _appearanceColor = null;
+    // Whether the name is in HIGHLIGHT_COLOR, to show the scientist is selected in a menu.
+    private bool _nameHighlighted = false;
+
+    // The name is in the scientist's primary color, outlined in its darkest one, like on the star sheet.
+    // A highlighted name is in HIGHLIGHT_COLOR instead, with the same outline.
+    private void UpdateNameColor()
+    {
+        _nameLabel.AddThemeColorOverride("font_color", _nameHighlighted ? HIGHLIGHT_COLOR : PrimaryColor);
+        _nameLabel.AddThemeColorOverride("font_outline_color", _appearanceColor?.DarkestColor ?? Colors.Black);
+    }
 
     /// <summary>Stops the scientist's own sound effects (jumping and collisions), such as for tutorial scenes.</summary>
     public bool SoundEffectsMuted { get; set; } = false;
@@ -251,6 +264,7 @@ public partial class Scientist : CharacterBody2D
 		shaderMat.SetShaderParameter("primary", employeeColor.PrimaryColor);
         shaderMat.SetShaderParameter("secondary", employeeColor.SecondaryColor);
         shaderMat.SetShaderParameter("tertiary", employeeColor.TertiaryColor);
+        UpdateNameColor();
     }
 
     public void UpdateSprite(CompressedTexture2D texture)
@@ -264,9 +278,14 @@ public partial class Scientist : CharacterBody2D
     public void UpdateName(string playerName)
     {
         HeldEmployeeData.PlayerName = playerName;
+        ShowName(playerName);
+    }
 
-        _nameLabel.Text = playerName;
-        _nameLabel.Visible = playerName.Length > 0;
+    // Changes only the name shown above the head, not the employee's data. Hidden when empty.
+    private void ShowName(string name)
+    {
+        _nameLabel.Text = name;
+        _nameLabel.Visible = name.Length > 0;
     }
 
     /// <summary>
@@ -275,14 +294,8 @@ public partial class Scientist : CharacterBody2D
     /// </summary>
     public void SetHighlighted(bool highlighted)
     {
-        if (highlighted)
-        {
-            _nameLabel.AddThemeColorOverride("font_color", HIGHLIGHT_COLOR);
-        }
-        else
-        {
-            _nameLabel.RemoveThemeColorOverride("font_color");
-        }
+        _nameHighlighted = highlighted;
+        UpdateNameColor();
         // Draw over neighbors while enlarged.
         ZIndex = highlighted ? 1 : 0;
 
