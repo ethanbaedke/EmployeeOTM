@@ -21,6 +21,9 @@ public partial class MiniGameTutorial : Control
 	private ColorRect _viewFrame;
 	[Export]
 	private ColorRect _colorRect;
+	// How bright the game behind the window is while the tutorial shows. 1 is regular brightness.
+	[Export(PropertyHint.Range, "0,1")]
+	private float _backgroundBrightness = 0.5f;
 	// The fire colored styles used for sudden death.
 	[Export]
 	private LabelSettings _suddenDeathDescriptionSettings;
@@ -111,8 +114,8 @@ public partial class MiniGameTutorial : Control
 	{
 		Tween opacityIn = CreateTween();
 		opacityIn.TweenProperty(_group, "self_modulate", Colors.White, T_a);
-		Tween blurIn = CreateTween();
-		blurIn.TweenMethod(Callable.From<float>(blur => (_colorRect.Material as ShaderMaterial).SetShaderParameter("blur_amount", blur)), 0.0f, 1.0f, T_a);
+		Tween backgroundIn = CreateTween();
+		backgroundIn.TweenMethod(Callable.From<float>(SetBackgroundEffect), 0.0f, 1.0f, T_a);
 
 		await ToSignal(opacityIn, Tween.SignalName.Finished);
 
@@ -120,14 +123,22 @@ public partial class MiniGameTutorial : Control
 
 		Tween opacityOut = CreateTween();
 		opacityOut.TweenProperty(_group, "self_modulate", Colors.Transparent, T_a);
-		Tween blurOut = CreateTween();
-		blurOut.TweenMethod(Callable.From<float>(blur => (_colorRect.Material as ShaderMaterial).SetShaderParameter("blur_amount", blur)), 1.0f, 0.0f, T_a);
+		Tween backgroundOut = CreateTween();
+		backgroundOut.TweenMethod(Callable.From<float>(SetBackgroundEffect), 1.0f, 0.0f, T_a);
 
 		await ToSignal(opacityOut, Tween.SignalName.Finished);
 
 		// Hidden now, so stop running the tutorial scene.
 		_tutorialScene = null;
 		StopTutorialScene();
+	}
+
+	// Blurs and darkens the game behind the window. 0 leaves it unchanged, and 1 is the full effect.
+	private void SetBackgroundEffect(float amount)
+	{
+		ShaderMaterial material = (ShaderMaterial)_colorRect.Material;
+		material.SetShaderParameter("blur_amount", amount);
+		material.SetShaderParameter("brightness", Mathf.Lerp(1.0f, _backgroundBrightness, amount));
 	}
 
 	private void UpdateTutorialPosition(float time)

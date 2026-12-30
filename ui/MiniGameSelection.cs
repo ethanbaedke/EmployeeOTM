@@ -12,6 +12,10 @@ public partial class MiniGameSelection : Control
 	[Export] private GridContainer _miniGameContainer;
 	// This curve determines that amount of time we should wait for our next selection based on how far through selection we are.
 	[Export] private Curve _selectionHoldTime;
+	// Fills the box of the mini-game highlighted while rolling, and of the one finally selected.
+	// Their side margins should match the normal boxes, so the text doesn't move.
+	[Export] private StyleBox _highlightStyle;
+	[Export] private StyleBox _selectedStyle;
 
 	// This is the number of mini-games that will be highlighted while rolling a selection.
 	private const int NUM_SELECTION_HIGHLIGHTS = 20;
@@ -89,7 +93,7 @@ public partial class MiniGameSelection : Control
 	{
 		if (_highlightedLabel != null)
 		{
-			_highlightedLabel.RemoveThemeColorOverride("font_color");
+			_highlightedLabel.RemoveThemeStyleboxOverride("normal");
 			_highlightedLabel = null;
 		}
 	}
@@ -102,15 +106,15 @@ public partial class MiniGameSelection : Control
 		_miniGameOrder.Shuffle();
 	}
 
-	// Highlights a mini-game during our animation.
+	// Highlights the box a mini-game is in during our animation.
 	private void HighlightMiniGame(int miniGameIndex)
 	{
 		if (_highlightedLabel != null)
 		{
-			_highlightedLabel.RemoveThemeColorOverride("font_color");
+			_highlightedLabel.RemoveThemeStyleboxOverride("normal");
 		}
 
-		_miniGameLabels[miniGameIndex].AddThemeColorOverride("font_color", Colors.Goldenrod);
+		_miniGameLabels[miniGameIndex].AddThemeStyleboxOverride("normal", _highlightStyle);
 		_highlightedLabel = _miniGameLabels[miniGameIndex];
 	}
 
@@ -119,10 +123,10 @@ public partial class MiniGameSelection : Control
 	{
 		if (_highlightedLabel != null)
 		{
-			_highlightedLabel.RemoveThemeColorOverride("font_color");
+			_highlightedLabel.RemoveThemeStyleboxOverride("normal");
 		}
 
-		_miniGameLabels[miniGameIndex].AddThemeColorOverride("font_color", Colors.Gold);
+		_miniGameLabels[miniGameIndex].AddThemeStyleboxOverride("normal", _selectedStyle);
 		_highlightedLabel = _miniGameLabels[miniGameIndex];
 	}
 

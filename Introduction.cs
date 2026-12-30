@@ -39,8 +39,8 @@ public partial class Introduction : Node2D
     // Seconds until the first player lands in their place, and between each one after that.
     private const float FIRST_LANDING_TIME = 2.5f;
     private const float LANDING_INTERVAL = 0.4f;
-    // Seconds from the last landing until the introduction is over.
-    private const float END_DELAY = 1.0f;
+    // Seconds from the last landing until the introduction is over. Leaves time to read the names.
+    private const float END_DELAY = 2.0f;
     private const float NAME_FADE_DURATION = 0.25f;
     // Between the bottom of a name and the player's feet.
     private const float NAME_HEIGHT = 260.0f;

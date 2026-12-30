@@ -176,6 +176,8 @@ public partial class ImprovementPlan : MiniGame, INameProvider
         for (int i = 0; i < 3; i++)
         {
             _nonBossEmployees[i] = _scientists[i + 1];
+            // Everyone running from the boss can bump into each other without being stunned.
+            _nonBossEmployees[i].StunTeam = 0;
         }
 
         _bossEmployee.ScientistCollided += OnBossScientistCollided;

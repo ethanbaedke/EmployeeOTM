@@ -26,11 +26,35 @@ point_count = 3
 metadata/_snap_enabled = true
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cell"]
-content_margin_left = 16.0
-content_margin_right = 16.0
+content_margin_left = 8.0
+content_margin_right = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_highlight"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(0.85490197, 0.64705884, 0.1254902, 1)
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_selected"]
+content_margin_left = 8.0
+content_margin_right = 8.0
+bg_color = Color(1, 0.84313726, 0, 1)
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
 
 [sub_resource type="Theme" id="Theme_cell"]
+GridContainer/constants/h_separation = 6
+GridContainer/constants/v_separation = 6
+Label/font_sizes/font_size = 32
 Label/styles/normal = SubResource("StyleBoxEmpty_cell")
+
+[sub_resource type="Theme" id="Theme_header"]
+Label/font_sizes/font_size = 36
 
 [node name="MiniGameSelection" type="Control" unique_id=154623932 node_paths=PackedStringArray("_miniGameContainer")]
 layout_mode = 3
@@ -47,6 +71,8 @@ _2v2MiniGameScenes = Array[Array]([[ExtResource("11_h48g1")], [ExtResource("12_f
 _3v1MiniGameScenes = Array[Array]([[ExtResource("13_oxuv8")], [ExtResource("14_a842v"), ExtResource("15_78mae")], [ExtResource("16_8ihvi"), ExtResource("17_8ab5r")]])
 _miniGameContainer = NodePath("MiniGames")
 _selectionHoldTime = SubResource("Curve_kg6bc")
+_highlightStyle = SubResource("StyleBoxFlat_highlight")
+_selectedStyle = SubResource("StyleBoxFlat_selected")
 
 [node name="Window" type="Control" parent="." unique_id=927084723]
 anchors_preset = 0
@@ -92,6 +118,7 @@ offset_left = 402.0
 offset_top = 263.0
 offset_right = 1646.0
 offset_bottom = 339.0
+theme = SubResource("Theme_header")
 
 [node name="Monday" type="Label" parent="WeekdayHeaders" unique_id=1380714384]
 layout_mode = 2
