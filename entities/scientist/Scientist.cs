@@ -75,6 +75,8 @@ public partial class Scientist : CharacterBody2D
     private float _baseNameOffsetBottom;
 
 	public const double MAX_GROUND_SPEED = 750.0f;
+	// Stunned scientists run at most this fast, compared to normal.
+	private const float STUNNED_SPEED_FACTOR = 0.85f;
 	// How quickly speed builds toward the maximum, both on the ground and in the air.
 	public const double MAX_GROUND_ACCELERATION = 6000.0f;
 	public const double MAX_GROUND_DECELERATION = 20000.0f;
@@ -124,6 +126,8 @@ public partial class Scientist : CharacterBody2D
     private bool _ignoreInput = false;
     private bool _movementLocked = false;
     private bool _readyToUnstun = false;
+    // From being stunned until fully recovered.
+    private bool _isStunned = false;
 
 	// Time left to jump after leaving the ground. Full while on the ground.
 	private float _coyoteTimer = 0.0f;
@@ -221,6 +225,10 @@ public partial class Scientist : CharacterBody2D
         _nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
     }
 
+    /// <summary>How fast this scientist can run compared to normal, such as for one with a special role. Being stunned slows them on top of this.</summary>
+    public float SpeedFactor { get; set; } = 1.0f;
+    private float MaxRunSpeed => (float)MAX_GROUND_SPEED * SpeedFactor * (_isStunned ? STUNNED_SPEED_FACTOR : 1.0f);
+
     /// <summary>Whether bumping into another scientist can stun this one.</summary>
     public bool CanBeStunned { get; set; } = true;
     /// <summary>Whether bumping into another scientist can stun them.</summary>
@@ -233,6 +241,7 @@ public partial class Scientist : CharacterBody2D
             return;
         }
 
+        _isStunned = true;
         _animPlayer.Play("stun");
         SetCollisionLayerValue(5, false);
         SetCollisionMaskValue(5, false);
@@ -257,6 +266,7 @@ public partial class Scientist : CharacterBody2D
         }
 
         _readyToUnstun = false;
+        _isStunned = false;
         SetCollisionLayerValue(5, true);
         SetCollisionMaskValue(5, true);
         SetCollisionLayerValue(6, false);
@@ -301,6 +311,13 @@ public partial class Scientist : CharacterBody2D
     public void SetMovementLocked(bool value)
     {
         _movementLocked = value;
+    }
+
+    /// <summary>Where the scientist's body is from left to right: its left edge (X) and right edge (Y).</summary>
+    public Vector2 GetGlobalBodySpan()
+    {
+        Rect2 body = _collisionShape.GlobalTransform * _collisionShape.Shape.GetRect();
+        return new Vector2(body.Position.X, body.End.X);
     }
 
     public void UpdateColor(EmployeeColor employeeColor)
@@ -699,13 +716,13 @@ public partial class Scientist : CharacterBody2D
 
 	private void ApplyHorizontalMovement(double delta)
 	{
-		Velocity = new Vector2(StepHorizontalVelocity(IsOnFloor(), _movement_direction, Velocity.X, (float)delta), Velocity.Y);
+		Velocity = new Vector2(StepHorizontalVelocity(IsOnFloor(), _movement_direction, Velocity.X, (float)delta, MaxRunSpeed), Velocity.Y);
 	}
 
 	// The horizontal velocity after moving in the given direction for a moment. Public for NavGraph's jump trace.
-	public static float StepHorizontalVelocity(bool onFloor, float direction, float velocityX, float delta)
+	public static float StepHorizontalVelocity(bool onFloor, float direction, float velocityX, float delta, float maxSpeed = (float)MAX_GROUND_SPEED)
 	{
-		float targetSpeed = (float)MAX_GROUND_SPEED * direction;
+		float targetSpeed = maxSpeed * direction;
 		bool stopping = Mathf.IsZeroApprox(direction);
 		bool turning = velocityX * direction < 0.0f;
 

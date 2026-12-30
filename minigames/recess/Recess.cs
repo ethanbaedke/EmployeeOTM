@@ -66,12 +66,12 @@ public partial class Recess : MiniGame, INameProvider
         SetGameMusicParameter("BallInPlay", 1.0f);
 
         _ball.ProcessMode = ProcessModeEnum.Inherit;
-        // Serve toward the losing team, who play on the left if they're the first two scientists.
+        // Serve toward the winning team, who play on the left if they're the first two scientists.
         // Random when they're tied.
         int dir;
         if (_leftScore != _rightScore)
         {
-            dir = _leftScore < _rightScore ? -1 : 1;
+            dir = _leftScore > _rightScore ? -1 : 1;
         }
         else
         {
@@ -201,16 +201,22 @@ public partial class Recess : MiniGame, INameProvider
         _scoreParent.Visible = false;
     }
 
-    // The employees with the most and fewest stars are on a team together.
+    // The employees with the most and fewest stars are on a team together. The left team, who the tutorial shows,
+    // always has a real player if there are any.
     protected override EmployeeData[] OrderEmployeesForSlots(EmployeeData[] employees)
     {
-        return BalancedTeams(employees);
+        EmployeeData[] slots = BalancedTeams(employees);
+        if (IsRealPlayer(slots[0]) == false && IsRealPlayer(slots[1]) == false)
+        {
+            return new EmployeeData[] { slots[2], slots[3], slots[0], slots[1] };
+        }
+        return slots;
     }
 
-    // The tutorial shows two teammates.
+    // The tutorial shows the left team hitting the ball.
     protected override EmployeeData[] GetFixedTutorialPlayers()
     {
-        return GetTutorialTeam();
+        return GetTutorialTeam(GetTeams()[0]);
     }
 
     // The first two scientists play on the left, and the last two on the right.

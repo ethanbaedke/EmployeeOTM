@@ -62,10 +62,11 @@ public partial class MiniGameSelection : Control
 			animationOrder.Remove(targetInd);
 			for (int i = 0; i < NUM_SELECTION_HIGHLIGHTS; i++)
 			{
-				int highlightInd = i % animationOrder.Count;
+				// Never the target, so the last step always moves the highlight.
+				int highlightInd = animationOrder[i % animationOrder.Count];
 				if (i == NUM_SELECTION_HIGHLIGHTS - 1)
 				{
-					highlightInd = _miniGames.IndexOf(miniGame);
+					highlightInd = targetInd;
 				}
 
 				HighlightMiniGame(highlightInd);

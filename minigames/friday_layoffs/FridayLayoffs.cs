@@ -8,6 +8,8 @@ using System.Threading.Tasks;
 public partial class FridayLayoffs : MiniGame, INameProvider
 {
     private const double HAND_OFF_COOLDOWN = 0.25;
+    // How fast whoever has the pink slip runs compared to everyone else.
+    private const float HOLDER_SPEED_FACTOR = 1.1f;
     // "FIRED!" popup.
     private const float FIRED_POPUP_SIZE = 1.0f;
     private const float FIRED_POPUP_OFFSET_Y = -60.0f;
@@ -109,11 +111,25 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         OTMLogger.Instance.Info(this, "Giving pink slip to new scientist.");
 
         // Use the scientist given, since a tie for the most stars is picked at random each time.
-        _pinkSlipHolder = scientist;
+        SetPinkSlipHolder(scientist);
 
         // Create the pink slip.
         _pinkSlip = _pinkSlipScene.Instantiate<HeldItem>();
         _pinkSlipHolder.AddChild(_pinkSlip);
+    }
+
+    // Only the holder gets the extra speed. Null for nobody.
+    private void SetPinkSlipHolder(Scientist scientist)
+    {
+        if (_pinkSlipHolder != null)
+        {
+            _pinkSlipHolder.SpeedFactor = 1.0f;
+        }
+        _pinkSlipHolder = scientist;
+        if (_pinkSlipHolder != null)
+        {
+            _pinkSlipHolder.SpeedFactor = HOLDER_SPEED_FACTOR;
+        }
     }
 
     private void FirePinkSlipHolder()
@@ -128,7 +144,7 @@ public partial class FridayLayoffs : MiniGame, INameProvider
             // Do not destroy the scientist, as we will need the object later.
             _pinkSlipHolder.Visible = false;
             _pinkSlipHolder.ProcessMode = ProcessModeEnum.Disabled;
-            _pinkSlipHolder = null;
+            SetPinkSlipHolder(null);
             _pinkSlip = null;
         }
         else
@@ -223,7 +239,7 @@ public partial class FridayLayoffs : MiniGame, INameProvider
             if (_handoffCooldown <= 0.0)
             {
                 _pinkSlip.Reparent(_pinkSlipHandoffTarget);
-                _pinkSlipHolder = _pinkSlipHandoffTarget;
+                SetPinkSlipHolder(_pinkSlipHandoffTarget);
                 _handoffCooldown = HAND_OFF_COOLDOWN;
             }
             _pinkSlipHandoffTarget = null;

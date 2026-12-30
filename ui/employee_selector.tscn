@@ -482,8 +482,6 @@ libraries/ = SubResource("AnimationLibrary_m4c8g")
 
 [node name="NameLabel" type="Label" parent="BackLeftEmployee"]
 offset_left = -1333.3334
-z_index = 10
-z_as_relative = false
 offset_top = -653.3333
 offset_right = -933.3334
 offset_bottom = -619.3333
@@ -498,8 +496,6 @@ vertical_alignment = 1
 
 [node name="NameLabel" type="Label" parent="LeftEmployee"]
 offset_left = -1333.3334
-z_index = 10
-z_as_relative = false
 offset_top = -653.3333
 offset_right = -933.3334
 offset_bottom = -619.3333
@@ -514,8 +510,6 @@ vertical_alignment = 1
 
 [node name="NameLabel" type="Label" parent="BackRightEmployee"]
 offset_left = -1333.3334
-z_index = 10
-z_as_relative = false
 offset_top = -653.3333
 offset_right = -933.3334
 offset_bottom = -619.3333
@@ -530,8 +524,6 @@ vertical_alignment = 1
 
 [node name="NameLabel" type="Label" parent="RightEmployee"]
 offset_left = -1333.3334
-z_index = 10
-z_as_relative = false
 offset_top = -653.3333
 offset_right = -933.3334
 offset_bottom = -619.3333
@@ -546,8 +538,6 @@ vertical_alignment = 1
 
 [node name="NameLabel" type="Label" parent="CenterEmployee"]
 offset_left = -1333.3334
-z_index = 10
-z_as_relative = false
 offset_top = -653.3333
 offset_right = -933.3334
 offset_bottom = -619.3333

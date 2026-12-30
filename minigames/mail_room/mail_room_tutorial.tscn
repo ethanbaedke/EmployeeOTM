@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
 [ext_resource type="PackedScene" uid="uid://dkor4l05w5k2v" path="res://entities/red_package.tscn" id="5_red_package"]
+[ext_resource type="PackedScene" path="res://entities/bobbing_arrow.tscn" id="arrow_scene"]
 
 [sub_resource type="Gradient" id="Gradient_black"]
 
@@ -153,3 +154,13 @@ position = Vector2(32, 0)
 
 [node name="LowerScientist" parent="." instance=ExtResource("4_scientist")]
 position = Vector2(190, 300)
+
+[node name="RedArrow" parent="." instance=ExtResource("arrow_scene")]
+modulate = Color(0.5, 0, 0, 1)
+z_index = -1
+position = Vector2(470, 238)
+
+[node name="BlueArrow" parent="." instance=ExtResource("arrow_scene")]
+modulate = Color(0, 0, 0.5, 1)
+z_index = -1
+position = Vector2(-150, 238)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://entities/BobbingArrow.cs" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bnvljc34s5ip0" path="res://entities/arrow.svg" id="2_arrow"]
+
+[node name="BobbingArrow" type="Sprite2D"]
+rotation = -1.5707964
+scale = Vector2(0.25, 0.25)
+texture = ExtResource("2_arrow")
+script = ExtResource("1_script")

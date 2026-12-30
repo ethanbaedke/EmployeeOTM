@@ -8,6 +8,8 @@
 [ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="7_h2pvg"]
 [ext_resource type="Texture2D" uid="uid://b8xy2jtkjgtpq" path="res://entities/platform.PNG" id="7_io768"]
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
+[ext_resource type="PackedScene" path="res://minigames/mail_room/mail_room_tutorial.tscn" id="tut_scene"]
+[ext_resource type="PackedScene" path="res://entities/bobbing_arrow.tscn" id="arrow_scene"]
 
 [sub_resource type="Gradient" id="Gradient_s7n27"]
 
@@ -67,6 +69,7 @@ _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
 _camera = NodePath("MiniGameCamera")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
 _miniGameDescription = "Drop packages in their matching hoppers."
+_tutorialScene = ExtResource("tut_scene")
 
 [node name="Background" parent="." unique_id=1179854222 instance=ExtResource("bg_mgbg")]
 
@@ -458,3 +461,23 @@ position = Vector2(1241, 968)
 
 [node name="RightRedHopperSuccessIndicatorPosition4" type="Node2D" parent="." unique_id=1657348062]
 position = Vector2(1818, 968)
+
+[node name="LeftRedArrow" parent="." instance=ExtResource("arrow_scene")]
+modulate = Color(0.5, 0, 0, 1)
+z_index = -1
+position = Vector2(124, 986)
+
+[node name="LeftBlueArrow" parent="." instance=ExtResource("arrow_scene")]
+modulate = Color(0, 0, 0.5, 1)
+z_index = -1
+position = Vector2(680, 986)
+
+[node name="RightBlueArrow" parent="." instance=ExtResource("arrow_scene")]
+modulate = Color(0, 0, 0.5, 1)
+z_index = -1
+position = Vector2(1241, 986)
+
+[node name="RightRedArrow" parent="." instance=ExtResource("arrow_scene")]
+modulate = Color(0.5, 0, 0, 1)
+z_index = -1
+position = Vector2(1796, 986)

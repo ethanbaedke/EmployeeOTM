@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cjde4qcx0nes7" path="res://entities/HeldItemRecipient.cs" id="1_pmxyf"]
 [ext_resource type="Texture2D" uid="uid://ck7poikntsy4h" path="res://entities/scientist/manager.svg" id="2_tv18i"]
+[ext_resource type="PackedScene" path="res://entities/bobbing_arrow.tscn" id="3_arrow"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_pkshj"]
 radius = 32.0
@@ -19,3 +20,9 @@ texture = ExtResource("2_tv18i")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=992430935]
 visible = false
 shape = SubResource("CircleShape2D_pkshj")
+
+[node name="Arrow" parent="." instance=ExtResource("3_arrow")]
+modulate = Color(1, 0.82, 0.25, 1)
+position = Vector2(0, -71)
+scale = Vector2(0.16, 0.16)
+_bobDistance = 6.0

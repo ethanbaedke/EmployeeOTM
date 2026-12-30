@@ -8,6 +8,8 @@ public partial class ImprovementPlan : MiniGame, INameProvider
     private const float SWEAR_EFFECT_OFFSET_Y = -110.0f;
     // Seconds between swear words while caged. More often than the default, since being caged is infuriating.
     private const float CAGED_SWEAR_INTERVAL = 0.6f;
+    // How fast the boss runs compared to everyone else.
+    private const float BOSS_SPEED_FACTOR = 1.1f;
 
     private PackedScene _pipCageScene = GD.Load<PackedScene>("res://entities/pip_cage.tscn");
     private Scientist _bossEmployee;
@@ -52,7 +54,11 @@ public partial class ImprovementPlan : MiniGame, INameProvider
     {
         foreach (Scientist scientist in _nonBossEmployees)
         {
-            TryUnpipEmployee(scientist);
+            // Everyone let out of a cage comes out stunned.
+            if (TryUnpipEmployee(scientist))
+            {
+                scientist.Stun();
+            }
         }
     }
 
@@ -166,6 +172,7 @@ public partial class ImprovementPlan : MiniGame, INameProvider
         // The boss cages people instead of stunning them.
         _bossEmployee.CanBeStunned = false;
         _bossEmployee.CanStunOthers = false;
+        _bossEmployee.SpeedFactor = BOSS_SPEED_FACTOR;
         for (int i = 0; i < 3; i++)
         {
             _nonBossEmployees[i] = _scientists[i + 1];

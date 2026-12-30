@@ -19,6 +19,13 @@
 [ext_resource type="PackedScene" uid="uid://7h1cjt085l44" path="res://minigames/unhinged_coworker/unhinged_coworker_1.tscn" id="16_8ihvi"]
 [ext_resource type="PackedScene" uid="uid://cq6sfe57n8sj" path="res://minigames/unhinged_coworker/unhinged_coworker_2.tscn" id="17_8ab5r"]
 
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_cell"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+
+[sub_resource type="Theme" id="Theme_cell"]
+Label/styles/normal = SubResource("StyleBoxEmpty_cell")
+
 [sub_resource type="Curve" id="Curve_kg6bc"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.8, 0.3), 1.1577299, 1.1577299, 0, 0, Vector2(1, 1), 6.3275824, 0.0, 0, 0]
 point_count = 3
@@ -166,6 +173,7 @@ offset_left = 386.0
 offset_top = 288.0
 offset_right = 1630.0
 offset_bottom = 975.0
+theme = SubResource("Theme_cell")
 columns = 7
 
 [node name="Label" type="Label" parent="MiniGames" unique_id=382126743]

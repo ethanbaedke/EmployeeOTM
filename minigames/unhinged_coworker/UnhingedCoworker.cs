@@ -17,6 +17,8 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
     // Where the warning appears over a recipient who took a joke, relative to them, and how long it takes to fade in.
     private static readonly Vector2 HR_WARNING_OFFSET = new Vector2(0.0f, -60.0f);
     private const float HR_WARNING_FADE_DURATION = 0.15f;
+    // How fast the joke teller runs compared to everyone else.
+    private const float JOKE_TELLER_SPEED_FACTOR = 1.1f;
 
     [Export]
     private Node2D[] _hrSpawnPoints;
@@ -81,7 +83,7 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
         SpawnHR();
     }
 
-    // Puts a warning over the recipient who took the joke. It goes away with them.
+    // Puts a warning over the recipient who took the joke. It replaces their arrow, and goes away with them.
     private void ShowWarning(HeldItemRecipient hr)
     {
         Node2D warning = _jokeWarningScene.Instantiate<Node2D>();
@@ -89,6 +91,7 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
         warning.Modulate = Colors.Transparent;
         // Deferred, since this is called from the recipient's collision callback.
         hr.CallDeferred(Node.MethodName.AddChild, warning);
+        hr.CreateTween().TweenProperty(hr.GetNode("Arrow"), "modulate:a", 0.0f, HR_WARNING_FADE_DURATION);
         // Run by the recipient, since the warning isn't in the tree yet.
         hr.CreateTween().TweenProperty(warning, "modulate", Colors.White, HR_WARNING_FADE_DURATION);
     }
@@ -161,7 +164,6 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
         _jokeTeller.AddChild(_swearEffect);
 
         GiveJokeToTeller();
-        SpawnHR();
     }
 
     public override void _Ready()
@@ -175,11 +177,15 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
         _jokeTeller.SetSingledOut(true);
         // Bumping into the joke teller stuns whoever they hit, but never them.
         _jokeTeller.CanBeStunned = false;
+        _jokeTeller.SpeedFactor = JOKE_TELLER_SPEED_FACTOR;
         _jokeStoppers = new Scientist[]
         {
             _scientists[1],
             _scientists[2],
             _scientists[3],
         };
+
+        // Here from the start, so everyone can see where the first joke is headed before the mini-game begins.
+        SpawnHR();
     }
 }

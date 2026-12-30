@@ -59,7 +59,7 @@ public partial class TournamentLobbyRoom : Node2D
     private Scientist _player = null;
     // How the player currently looks. Kept apart from the employees in the match, so nothing here changes them.
     private EmployeeData _playerData = null;
-    // Players are still in the station right after selecting, so they have to walk out before they can use it again.
+    // Players are still in the station right after selecting, so they have to walk all the way out before they can use it again.
     private bool _hasLeftStation = true;
     private bool _locked = false;
     private Vector2 _selectorScale;
@@ -224,9 +224,11 @@ public partial class TournamentLobbyRoom : Node2D
 
     private bool IsPlayerInStation()
     {
-        // Check the middle of the player, since their feet are right on the edge of the doorway.
-        Vector2 playerCenter = _player.Sprite.GlobalPosition;
-        return _stationInterior.GetRect().HasPoint(_stationInterior.ToLocal(playerCenter));
+        // Any part of the player counts, right to the edges of the station. Height is ignored, so jumping in front of
+        // the station doesn't count as leaving it.
+        Rect2 station = _stationInterior.GlobalTransform * _stationInterior.GetRect();
+        Vector2 playerSpan = _player.GetGlobalBodySpan();
+        return playerSpan.Y > station.Position.X && playerSpan.X < station.End.X;
     }
 
     public override void _Ready()

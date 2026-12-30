@@ -186,6 +186,12 @@ public abstract partial class MiniGame : Node2D
         int[] team = GetTeams()
             .OrderByDescending(t => t.Count(index => IsRealPlayer(_scientists[index].HeldEmployeeData)))
             .First();
+        return GetTutorialTeam(team);
+    }
+
+    /// <summary>For tutorials that show one team in particular, given as in GetTeams. Its real players come first.</summary>
+    protected EmployeeData[] GetTutorialTeam(int[] team)
+    {
         return team
             .Select(index => _scientists[index].HeldEmployeeData)
             .OrderByDescending(employee => IsRealPlayer(employee))
