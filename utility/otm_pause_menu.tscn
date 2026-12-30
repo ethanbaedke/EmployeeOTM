@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
 [ext_resource type="Shader" uid="uid://m8dcmu1l1row" path="res://effects/blur.gdshader" id="4_blur"]
+[ext_resource type="Script" uid="uid://yjh2nvqp6yd2" path="res://ui/RetroWindow.cs" id="5_window"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("4_blur")
@@ -16,7 +17,7 @@ visible = false
 script = ExtResource("1_pause")
 _blurRect = NodePath("Blur")
 _content = NodePath("Content")
-_optionLabels = [NodePath("Content/Options/Resume"), NodePath("Content/Options/Settings"), NodePath("Content/Options/MainMenu")]
+_optionLabels = [NodePath("Content/Window/Options/Resume"), NodePath("Content/Window/Options/Settings"), NodePath("Content/Window/Options/MainMenu")]
 _fadeRect = NodePath("Fade")
 
 [node name="Blur" type="ColorRect" parent="."]
@@ -46,67 +47,97 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 0.35)
 
-[node name="Header" type="Label" parent="Content"]
+[node name="Window" type="Control" parent="Content"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -310.0
+offset_top = -210.0
+offset_right = 310.0
+offset_bottom = 210.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_window")
+_titleBarColor = Color(0, 0.69, 0.53, 1)
+_hasContentFrame = false
+
+[node name="Title" type="Label" parent="Content/Window"]
 layout_mode = 0
-offset_top = 220.0
-offset_right = 1920.0
-offset_bottom = 340.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+offset_left = 24.0
+offset_top = 5.0
+offset_right = 440.0
+offset_bottom = 57.0
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 96
+theme_override_font_sizes/font_size = 40
 text = "Paused"
-horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Options" type="VBoxContainer" parent="Content"]
-layout_mode = 0
-offset_top = 420.0
-offset_right = 1920.0
-offset_bottom = 900.0
+[node name="Options" type="VBoxContainer" parent="Content/Window"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 22.0
+offset_top = 62.0
+offset_right = -22.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 60
+theme_override_constants/separation = 40
 alignment = 1
 
-[node name="Resume" type="Label" parent="Content/Options"]
+[node name="Resume" type="Label" parent="Content/Window/Options"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Resume"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
-[node name="Settings" type="Label" parent="Content/Options"]
+[node name="Settings" type="Label" parent="Content/Window/Options"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Settings"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
-[node name="MainMenu" type="Label" parent="Content/Options"]
+[node name="MainMenu" type="Label" parent="Content/Window/Options"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Main Menu"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Fade" type="ColorRect" parent="."]
 anchors_preset = 15

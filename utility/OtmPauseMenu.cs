@@ -33,7 +33,7 @@ public partial class OtmPauseMenu : CanvasLayer
     // Blurs the game behind the menu.
     [Export]
     private ColorRect _blurRect;
-    // The dimming and the buttons, faded in and out together.
+    // The dimming and the window with the buttons, faded in and out together.
     [Export]
     private Control _content;
     [Export]
