@@ -116,7 +116,7 @@ public partial class SuddenDeath : Node2D
     private void SpawnParticipantAtPoint(MatchData matchData, EmployeeData participantData, Vector2 position)
     {
         Scientist scientist = _scientistScene.Instantiate<Scientist>();
-        scientist.InitializeScientist(participantData, matchData.Modifiers);
+        scientist.InitializeScientist(participantData, matchData.Modifiers, showName: false);
         this.AddChild(scientist);
         scientist.GlobalPosition = position;
 

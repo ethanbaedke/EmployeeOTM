@@ -11,7 +11,7 @@ shader_parameter/blur_amount = 0.0
 
 [sub_resource type="LabelSettings" id="LabelSettings_sd_desc"]
 font = ExtResource("3_0t0gy")
-font_size = 32
+font_size = 48
 font_color = Color(1, 0.86, 0.25, 1)
 outline_size = 8
 outline_color = Color(0.86, 0.16, 0.1, 1)
@@ -81,9 +81,9 @@ offset_right = 450.0
 offset_bottom = 329.0
 theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
 theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
-theme_override_constants/outline_size = 4
+theme_override_constants/outline_size = 6
 theme_override_fonts/font = ExtResource("3_0t0gy")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 48
 text = "Mini-Game Description"
 horizontal_alignment = 1
 vertical_alignment = 1

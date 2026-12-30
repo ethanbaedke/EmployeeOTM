@@ -85,7 +85,7 @@ public partial class MatchManager : Node2D
             _miniGameResults.Visible = false;
             _resultsShadow.Modulate = new Color(0.0f, 0.0f, 0.0f, 0.0f);
             _miniGameSelection.Visible = false;
-            _introduction.Visible = false;
+            _introduction.EndIntroduction();
             MiniGame miniGameInstance = miniGameScene.Instantiate<MiniGame>();
             this.AddChild(miniGameInstance);
             miniGameInstance.InitializeMiniGame(_matchData);

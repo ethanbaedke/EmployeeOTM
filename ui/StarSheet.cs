@@ -22,26 +22,10 @@ public partial class StarSheet : Control
             EmployeeData employee = matchData.Employees[i];
             Label nameLabel = _nameContainer.GetChild<Label>(i);
             employee.EmpColor.StyleName(nameLabel);
-            // Tournament players and AI go by their tournament names. Nobody has a name in a single game.
-            bool named = employee.PlayerName.Length > 0 || employee.AIName.Length > 0;
-            nameLabel.Text = named ? employee.DisplayName : $"Player {i + 1}";
-            FitName(nameLabel);
+            nameLabel.Text = matchData.GetScoreName(i);
+            // Shrink long names so they don't run into the stars.
+            nameLabel.FitTextToWidth(_nameContainer.Size.X);
         }
-    }
-
-    // Shrinks the name if it's wider than its column, so long names don't run into the stars.
-    private void FitName(Label nameLabel)
-    {
-        // Start from the size set in the scene, not one left over from an earlier match.
-        nameLabel.RemoveThemeFontSizeOverride("font_size");
-        int fontSize = nameLabel.GetThemeFontSize("font_size");
-        float width = nameLabel.GetThemeFont("font").GetStringSize(nameLabel.Text, fontSize: fontSize).X;
-        float maxWidth = _nameContainer.Size.X;
-        if (width > maxWidth)
-        {
-            fontSize = Mathf.Max(1, Mathf.FloorToInt(fontSize * maxWidth / width));
-        }
-        nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
     }
 
     public void PlaceExistingStars(MatchData matchData)

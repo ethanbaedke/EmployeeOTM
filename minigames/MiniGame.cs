@@ -110,7 +110,7 @@ public abstract partial class MiniGame : Node2D
         EmployeeData[] slotEmployees = OrderEmployeesForSlots(matchData.Employees);
         for (int i = 0; i < 4; i++)
         {
-            _scientists[i].InitializeScientist(slotEmployees[i], matchData.Modifiers);
+            _scientists[i].InitializeScientist(slotEmployees[i], matchData.Modifiers, showName: false);
             _scientists[i].ProcessMode = ProcessModeEnum.Disabled;
         }
 

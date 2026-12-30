@@ -145,7 +145,8 @@ public partial class Scientist : CharacterBody2D
 	private int _facing = 0;
 	private float _faceFrontTimer = 0.0f;
 
-	public void InitializeScientist(EmployeeData employeeData, Dictionary<MatchData.MatchModifier, int> matchModifiers)
+	// With showName off, no name shows above the scientist, such as during mini-games.
+	public void InitializeScientist(EmployeeData employeeData, Dictionary<MatchData.MatchModifier, int> matchModifiers, bool showName = true)
 	{
 		HeldEmployeeData = employeeData;
 
@@ -155,7 +156,7 @@ public partial class Scientist : CharacterBody2D
         // Set name. Tournament AI show theirs too, so players always know who everyone is.
         // Nobody has a name in a single game, so nothing shows there.
         bool named = HeldEmployeeData.PlayerName.Length > 0 || HeldEmployeeData.AIName.Length > 0;
-        ShowName(named ? HeldEmployeeData.DisplayName : "");
+        ShowName(showName && named ? HeldEmployeeData.DisplayName : "");
 
 		// Create controller.
 		if (employeeData.inputDevice == -2)
