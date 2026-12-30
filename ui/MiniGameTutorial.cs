@@ -11,22 +11,30 @@ public partial class MiniGameTutorial : Control
 	// Shows the mini-game's tutorial scene, in its own world.
 	[Export]
 	private SubViewport _tutorialViewport;
+	// Holds everything in the window, so it fades as one picture.
 	[Export]
-	private PanelContainer _tutorialContainer;
+	private CanvasGroup _group;
+	[Export]
+	private RetroWindow _window;
+	// Shows as an outline around the tutorial scene.
+	[Export]
+	private ColorRect _viewFrame;
 	[Export]
 	private ColorRect _colorRect;
 	// The fire colored styles used for sudden death.
 	[Export]
-	private LabelSettings _suddenDeathNameSettings;
-	[Export]
 	private LabelSettings _suddenDeathDescriptionSettings;
 	[Export]
-	private StyleBox _suddenDeathPanelStyle;
+	private Color _suddenDeathBodyColor = new Color(0.58f, 0.05f, 0.1f);
+	[Export]
+	private Color _suddenDeathTitleBarColor = new Color(1.0f, 0.5f, 0.08f);
+	[Export]
+	private Color _suddenDeathOutlineColor = new Color(0.2f, 0.06f, 0.05f);
 
 	public const float MINIMUM_TIME = (T_a * 2.0f) + 2.0f;
 
-	private const float P_i = 505.0f;
-	private const float P_f = 305.0f;
+	private const float P_i = 473.0f;
+	private const float P_f = 273.0f;
 	private const float T_a = 0.25f;
 
 	private float T_t = 0.0f;
@@ -39,7 +47,7 @@ public partial class MiniGameTutorial : Control
 	private MiniGameTutorialScene _activeTutorialScene = null;
 
 	// With cyclePlayers off, every loop shows the players in the given order, such as a team with a set role for each.
-	// With suddenDeathColors on, the panel and its text are fire colored, to match sudden death.
+	// With suddenDeathColors on, the window and its text are fire colored, to match sudden death.
 	public void ShowTutorial(string name, string description, PackedScene tutorialScene, EmployeeData[] tutorialEmployees, bool cyclePlayers, float time, bool suddenDeathColors = false)
 	{
 		OTMLogger.Instance.Info(this, "Showing tutorial.");
@@ -48,9 +56,11 @@ public partial class MiniGameTutorial : Control
 		_descriptionLabel.Text = description;
 		if (suddenDeathColors)
 		{
-			_nameLabel.LabelSettings = _suddenDeathNameSettings;
+			_nameLabel.AddThemeColorOverride("font_color", _suddenDeathOutlineColor);
+			_nameLabel.AddThemeColorOverride("font_outline_color", _suddenDeathOutlineColor);
 			_descriptionLabel.LabelSettings = _suddenDeathDescriptionSettings;
-			_tutorialContainer.AddThemeStyleboxOverride("panel", _suddenDeathPanelStyle);
+			_window.SetColors(_suddenDeathBodyColor, _suddenDeathTitleBarColor, _suddenDeathOutlineColor);
+			_viewFrame.Color = _suddenDeathOutlineColor;
 		}
 
 		_tutorialScene = tutorialScene;
@@ -100,7 +110,7 @@ public partial class MiniGameTutorial : Control
 	private async void HandleInOutAnimation()
 	{
 		Tween opacityIn = CreateTween();
-		opacityIn.TweenProperty(_tutorialContainer, "modulate", Colors.White, T_a);
+		opacityIn.TweenProperty(_group, "self_modulate", Colors.White, T_a);
 		Tween blurIn = CreateTween();
 		blurIn.TweenMethod(Callable.From<float>(blur => (_colorRect.Material as ShaderMaterial).SetShaderParameter("blur_amount", blur)), 0.0f, 1.0f, T_a);
 
@@ -109,7 +119,7 @@ public partial class MiniGameTutorial : Control
 		await this.WaitSeconds(T_t - (2.0f * T_a));
 
 		Tween opacityOut = CreateTween();
-		opacityOut.TweenProperty(_tutorialContainer, "modulate", Colors.Transparent, T_a);
+		opacityOut.TweenProperty(_group, "self_modulate", Colors.Transparent, T_a);
 		Tween blurOut = CreateTween();
 		blurOut.TweenMethod(Callable.From<float>(blur => (_colorRect.Material as ShaderMaterial).SetShaderParameter("blur_amount", blur)), 1.0f, 0.0f, T_a);
 
@@ -122,6 +132,6 @@ public partial class MiniGameTutorial : Control
 
 	private void UpdateTutorialPosition(float time)
 	{
-		_tutorialContainer.Position = new Vector2(_tutorialContainer.Position.X, Mathf.Lerp(P_i, P_f, time / T_t));
+		_group.Position = new Vector2(_group.Position.X, Mathf.Lerp(P_i, P_f, time / T_t));
 	}
 }

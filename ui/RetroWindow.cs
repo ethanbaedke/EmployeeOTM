@@ -53,6 +53,14 @@ public partial class RetroWindow : Control
         QueueRedraw();
     }
 
+    public void SetColors(Color body, Color titleBar, Color outline)
+    {
+        _bodyColor = body;
+        _titleBarColor = titleBar;
+        _outlineColor = outline;
+        QueueRedraw();
+    }
+
     // The area for the window's contents, relative to the window.
     public Rect2 GetContentRect()
     {
