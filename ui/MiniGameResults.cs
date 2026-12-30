@@ -11,6 +11,8 @@ public partial class MiniGameResults : Control
 
 	private const float MINIMUM_HEIGHT = 176.0f;
 	private const float MAXIUMUM_HEIGHT = 776.0f;
+	// Players with different scores are at least this far apart in height, however close their scores are.
+	private const float MINIMUM_HEIGHT_DIFFERENCE = 40.0f;
 	private const float EMPLOYEE_RAISE_SEPERATION_TIME = 0.25f;
 	private const float EMPLOYEE_RAISE_TIME = 1.0f;
 	private const Tween.EaseType EMPLOYEE_RAISE_EASE_TYPE = Tween.EaseType.Out;
@@ -56,32 +58,57 @@ public partial class MiniGameResults : Control
 			return;
 		}
 
-		int minPoints = int.MaxValue;
-		int maxPoints = 0;
-		foreach (EmployeeData empData in _employeeData)
+		int[] sortedScores = _employeeData.Select(p => p.LastMiniGameScore).OrderByDescending(score => score).ToArray();
+		float[] heights = GetHeights(sortedScores);
+		// Raise everyone from left to right.
+		for (int i = 0; i < 4; i++)
 		{
-			minPoints = Mathf.Min(minPoints, empData.MiniGamePointTracker);
-			maxPoints = Mathf.Max(maxPoints, empData.MiniGamePointTracker);
-		}
-
-		EmployeeData[] orderedEmployees = _employeeData.OrderByDescending(p => p.MiniGamePointTracker).ToArray();
-		for (int i = 3; i >= 0; i--)
-		{
-			// When everyone ties, there's no range to place them in (InverseLerp would divide by zero), so they all get full height.
-			float percent = maxPoints == minPoints ? 1.0f : Mathf.InverseLerp(minPoints, maxPoints, orderedEmployees[i].MiniGamePointTracker);
-			_ = RaiseEmployee(_employeeData.IndexOf(orderedEmployees[i]), percent);
+			// Tied players find the same score, which is fine since they have the same height.
+			_ = RaiseEmployee(i, heights[System.Array.IndexOf(sortedScores, _employeeData[i].LastMiniGameScore)]);
 			await this.WaitSeconds(EMPLOYEE_RAISE_SEPERATION_TIME);
 		}
 
 		await this.WaitSeconds(EMPLOYEE_RAISE_TIME + 2.0f);
 	}
 
-	// Place is 1-4 (1st-4th).
-	private async Task RaiseEmployee(int index, float percent)
+	// How high to raise each player, given their scores from highest to lowest. The best score gets the maximum height
+	// and the worst gets the minimum, with the others in between according to their scores.
+	// Equal scores always get equal heights, and different ones are at least MINIMUM_HEIGHT_DIFFERENCE apart.
+	private static float[] GetHeights(int[] scores)
 	{
-		if (percent < 0.0f || percent > 1.0f)
+		int last = scores.Length - 1;
+		float[] heights = new float[scores.Length];
+
+		// From the top down, push anyone too close to the player above them lower.
+		// When everyone ties, they all get the maximum height.
+		heights[0] = MAXIUMUM_HEIGHT;
+		for (int i = 1; i <= last; i++)
 		{
-			OTMLogger.Instance.Error(this, "Raise employee must be called with a place in the range 1-4 (1st-4th).");
+			if (scores[i] == scores[i - 1])
+			{
+				heights[i] = heights[i - 1];
+				continue;
+			}
+			float height = Mathf.Remap(scores[i], scores[last], scores[0], MINIMUM_HEIGHT, MAXIUMUM_HEIGHT);
+			heights[i] = Mathf.Min(height, heights[i - 1] - MINIMUM_HEIGHT_DIFFERENCE);
+		}
+
+		// That can push players near the bottom too low, so do the same from the bottom up.
+		heights[last] = Mathf.Max(heights[last], MINIMUM_HEIGHT);
+		for (int i = last - 1; i >= 0; i--)
+		{
+			heights[i] = scores[i] == scores[i + 1]
+				? heights[i + 1]
+				: Mathf.Max(heights[i], heights[i + 1] + MINIMUM_HEIGHT_DIFFERENCE);
+		}
+		return heights;
+	}
+
+	private async Task RaiseEmployee(int index, float height)
+	{
+		if (height < MINIMUM_HEIGHT || height > MAXIUMUM_HEIGHT)
+		{
+			OTMLogger.Instance.Error(this, $"Raise employee must be called with a height in the range {MINIMUM_HEIGHT}-{MAXIUMUM_HEIGHT}.");
 		}
 		if (index < 0 || index > 3)
 		{
@@ -90,9 +117,8 @@ public partial class MiniGameResults : Control
 
 		TextureRect employeeTexture = _employeeTextures[index];
 		Panel employeeStand = _employeeStands[index];
-		float height = Mathf.Lerp(MINIMUM_HEIGHT, MAXIUMUM_HEIGHT, percent);
 
-		OTMLogger.Instance.Info(this, "Percent: " + percent.ToString() + " - Height: " + height.ToString());
+		OTMLogger.Instance.Info(this, "Height: " + height.ToString());
 
 		Tween employeePosTween = CreateTween();
 		employeePosTween.TweenProperty(employeeTexture, "position", new Vector2(employeeTexture.Position.X, 1080.0f - height - 140.0f), EMPLOYEE_RAISE_TIME)

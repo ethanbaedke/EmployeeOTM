@@ -56,6 +56,7 @@ public partial class MatchManager : Node2D
             data.TotalPoints = 0;
             data.PointsToAwardFromLastMiniGame = 0;
             data.MiniGamePointTracker = 0;
+            data.LastMiniGameScore = 0;
         }
 
         _starSheet.InitializeStarSheet(_matchData);
@@ -153,6 +154,7 @@ public partial class MatchManager : Node2D
             {
                 data.PointsToAwardFromLastMiniGame = 0;
                 data.MiniGamePointTracker = 0;
+                data.LastMiniGameScore = 0;
             }
         }
     }

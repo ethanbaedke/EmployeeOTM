@@ -342,6 +342,13 @@ public abstract partial class MiniGame : Node2D
     private void AwardMiniGamePoints()
     {
         int[][] teams = GetTeams();
+
+        // The results screen shows these, so that points scored from here on can't make it disagree with the stars.
+        foreach (Scientist scientist in _scientists)
+        {
+            scientist.HeldEmployeeData.LastMiniGameScore = scientist.HeldEmployeeData.MiniGamePointTracker;
+        }
+
         if (teams == null)
         {
             AwardFreeForAllStars();
