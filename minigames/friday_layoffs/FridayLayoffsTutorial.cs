@@ -41,6 +41,8 @@ public partial class FridayLayoffsTutorial : MiniGameTutorialScene
 
         _pinkSlip = _pinkSlipScene.Instantiate<HeldItem>();
         _holder.AddChild(_pinkSlip);
+        // Like the real game, the holder stuns whoever they bump into, but isn't stunned.
+        _holder.CanBeStunned = false;
 
         _holder.ScientistCollided += (Scientist other) => OnScientistsCollided(_holder, other);
         _receiver.ScientistCollided += (Scientist other) => OnScientistsCollided(_receiver, other);

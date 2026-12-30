@@ -10,6 +10,8 @@ public partial class FridayLayoffs : MiniGame, INameProvider
     private const double HAND_OFF_COOLDOWN = 0.25;
     // How fast whoever has the pink slip runs compared to everyone else.
     private const float HOLDER_SPEED_FACTOR = 1.1f;
+    // Everyone without the pink slip is on this team, so they can bump into each other without being stunned.
+    private const int NON_HOLDER_STUN_TEAM = 0;
     // "FIRED!" popup.
     private const float FIRED_POPUP_SIZE = 1.0f;
     private const float FIRED_POPUP_OFFSET_Y = -60.0f;
@@ -118,17 +120,21 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         _pinkSlipHolder.AddChild(_pinkSlip);
     }
 
-    // Only the holder gets the extra speed. Null for nobody.
+    // Only the holder gets the extra speed, stuns whoever they bump into, and can't be stunned. Null for nobody.
     private void SetPinkSlipHolder(Scientist scientist)
     {
         if (_pinkSlipHolder != null)
         {
             _pinkSlipHolder.SpeedFactor = 1.0f;
+            _pinkSlipHolder.CanBeStunned = true;
+            _pinkSlipHolder.StunTeam = NON_HOLDER_STUN_TEAM;
         }
         _pinkSlipHolder = scientist;
         if (_pinkSlipHolder != null)
         {
             _pinkSlipHolder.SpeedFactor = HOLDER_SPEED_FACTOR;
+            _pinkSlipHolder.CanBeStunned = false;
+            _pinkSlipHolder.StunTeam = null;
         }
     }
 
@@ -216,6 +222,7 @@ public partial class FridayLayoffs : MiniGame, INameProvider
         // TODO: Listen for collisions between scientists.
         foreach (Scientist scientist in _remainingScientists)
         {
+            scientist.StunTeam = NON_HOLDER_STUN_TEAM;
             scientist.ScientistCollided += (Scientist other) =>
             {
                 HandleScientistCollision(scientist, other);

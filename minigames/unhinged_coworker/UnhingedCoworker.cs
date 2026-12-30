@@ -184,6 +184,11 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
             _scientists[2],
             _scientists[3],
         };
+        // Everyone stopping the joke teller can bump into each other without being stunned.
+        foreach (Scientist scientist in _jokeStoppers)
+        {
+            scientist.StunTeam = 0;
+        }
 
         // Here from the start, so everyone can see where the first joke is headed before the mini-game begins.
         SpawnHR();
