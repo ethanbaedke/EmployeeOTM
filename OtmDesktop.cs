@@ -35,6 +35,8 @@ public partial class OtmDesktop : Control
     // Where the window sits when it isn't zoomed in on.
     private Vector2 _windowRestPosition;
 
+    public float ZoomAmount => _zoom;
+
     // The window the game is in. Move, scale or rotate it for effects, but only while it isn't being zoomed.
     public RetroWindow GameWindow => _gameWindow;
 

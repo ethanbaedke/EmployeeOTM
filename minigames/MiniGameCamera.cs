@@ -19,10 +19,10 @@ using Godot;
 /// following whichever one it is leaving and lands on the new one even if it is moving.
 ///
 /// Shake is driven by a single force value (0 to 1). Mini-games raise it with AddForce, and it falls
-/// back to the ambient force over time. At a force of 0 the camera only sways (slow, barely visible
-/// movement that keeps the scene alive), and as force rises it blends into a full shake. Distance,
-/// tilt and speed all come from the force, and the noise is read along one continuous path, so the
-/// sway flows into a triggered shake and back with no jumps. Shake runs in real time, so it is unaffected by slow motion.
+/// back to the ambient force over time. At a force of 0 the camera is still. Distance, tilt and speed all
+/// come from the force, and the noise is read along one continuous path, so the shake builds and settles
+/// with no jumps. Shake runs in real time, so it is unaffected by slow motion. The slight movement that is
+/// always there is not part of the camera: DesktopSway moves the whole screen instead.
 ///
 /// The shake is applied to the viewport's canvas transform on top of what Camera2D sets, instead of
 /// to the camera node. That keeps it out of the zoom and position logic, and means rotating it never
@@ -56,31 +56,12 @@ public partial class MiniGameCamera : Camera2D
     private Tween.EaseType _switchEase = Tween.EaseType.Out;
 
     /// <summary>
-    /// Shake force when nothing else is shaking the camera (0 to 1). At 0 the camera only sways.
+    /// Shake force when nothing else is shaking the camera (0 to 1). At 0 the camera is still.
     /// Mini-games can change it with SetAmbientForce.
     /// </summary>
     [ExportGroup("Shake")]
     [Export(PropertyHint.Range, "0,1,0.01")]
     private float _ambientForce = 0.0f;
-
-    /// <summary>Largest sway offset in screen pixels, at a force of 0. The gentle movement that is always there.</summary>
-    [Export]
-    private float _swayDistance = 3.0f;
-
-    /// <summary>Largest sway tilt in degrees, at a force of 0.</summary>
-    [Export]
-    private float _swayRotationDegrees = 0.1f;
-
-    /// <summary>
-    /// How fast the sway moves at a force of 0 when the mini-game starts, in noise units per real second
-    /// (about one drift per unit). It builds to the end speed as SwayProgress goes from 0 to 1.
-    /// </summary>
-    [Export]
-    private float _swayStartSpeed = 0.1f;
-
-    /// <summary>How fast the sway moves at a force of 0 once SwayProgress reaches 1, in noise units per real second.</summary>
-    [Export]
-    private float _swayEndSpeed = 0.2f;
 
     /// <summary>Largest shake offset in screen pixels, reached at a force of 1.</summary>
     [Export]
@@ -99,8 +80,8 @@ public partial class MiniGameCamera : Camera2D
     private float _forceDecayPerSecond = 1.0f;
 
     /// <summary>
-    /// Distance and tilt blend from the sway to the full shake by force raised to this power. Above 1,
-    /// small forces stay subtle and large ones ramp up quickly. Speed blends linearly with force.
+    /// Distance and tilt grow to the full shake by force raised to this power. Above 1,
+    /// small forces stay subtle and large ones ramp up quickly. Speed grows linearly with force.
     /// </summary>
     [Export]
     private float _shakeForceExponent = 2.0f;
@@ -140,7 +121,6 @@ public partial class MiniGameCamera : Camera2D
     private float _force;
     private float _shakePhase;
     private ulong _lastShakeTicks;
-    private float _swayProgress;
 
     public bool IsZoomed => _progress > 0.0f;
 
@@ -151,16 +131,6 @@ public partial class MiniGameCamera : Camera2D
 
     /// <summary>The force the shake falls back to when nothing else is shaking the camera.</summary>
     public float AmbientForce => _ambientForce;
-
-    /// <summary>
-    /// Moves the sway speed from its start speed (0) to its end speed (1). Clamped to 0 to 1.
-    /// MiniGame sets this from its progress through the average game time.
-    /// </summary>
-    public float SwayProgress
-    {
-        get => _swayProgress;
-        set => _swayProgress = Mathf.Clamp(value, 0.0f, 1.0f);
-    }
 
     public override void _Ready()
     {
@@ -619,8 +589,7 @@ public partial class MiniGameCamera : Camera2D
 
         // The phase is advanced by speed each frame rather than computed as time * speed, so changing
         // the speed changes how fast the shake moves without jumping to a different point in the noise.
-        float swaySpeed = Mathf.Lerp(_swayStartSpeed, _swayEndSpeed, _swayProgress);
-        _shakePhase += Mathf.Lerp(swaySpeed, _maxShakeSpeed, _force) * realDelta;
+        _shakePhase += _maxShakeSpeed * _force * realDelta;
     }
 
     /// <summary>Applies the current shake on top of the canvas transform Camera2D sets.</summary>
@@ -635,8 +604,8 @@ public partial class MiniGameCamera : Camera2D
         ForceUpdateScroll();
 
         float blend = Mathf.Pow(_force, _shakeForceExponent);
-        float distance = Mathf.Lerp(_swayDistance, _maxShakeDistance, blend);
-        float rotationDegrees = Mathf.Lerp(_swayRotationDegrees, _maxShakeRotationDegrees, blend);
+        float distance = _maxShakeDistance * blend;
+        float rotationDegrees = _maxShakeRotationDegrees * blend;
         if (distance <= 0.0f && rotationDegrees <= 0.0f)
         {
             return;

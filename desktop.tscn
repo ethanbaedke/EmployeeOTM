@@ -1,11 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bwrspvrciwkqw"]
 
-[ext_resource type="Script" path="res://OtmDesktop.cs" id="1_desktop"]
+[ext_resource type="Script" uid="uid://lq1542ggqp6" path="res://OtmDesktop.cs" id="1_desktop"]
 [ext_resource type="PackedScene" path="res://game_manager.tscn" id="2_game"]
-[ext_resource type="Script" path="res://ui/RetroWindow.cs" id="3_window"]
+[ext_resource type="Script" uid="uid://yjh2nvqp6yd2" path="res://ui/RetroWindow.cs" id="3_window"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="4_font"]
+[ext_resource type="Script" uid="uid://tccce7rlvqol" path="res://DesktopSway.cs" id="5_sway"]
 
-[node name="Desktop" type="Control" node_paths=PackedStringArray("_gameWindow", "_gameContainer", "_gameViewport")]
+[node name="Desktop" type="Control" unique_id=1519368695 node_paths=PackedStringArray("_gameWindow", "_gameContainer", "_gameViewport")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,52 +20,65 @@ _gameWindow = NodePath("GameWindow")
 _gameContainer = NodePath("GameWindow/GameContainer")
 _gameViewport = NodePath("GameWindow/GameContainer/GameViewport")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Sway" type="Node" parent="." unique_id=1244036170 node_paths=PackedStringArray("_desktop")]
+script = ExtResource("5_sway")
+_desktop = NodePath("..")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1533923287]
 layout_mode = 1
-anchors_preset = 15
+anchors_preset = -1
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -64.0
+offset_right = 64.0
+offset_bottom = 64.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.25, 0.21, 0.17, 1)
+color = Color(0.81960785, 0.6901961, 0.6156863, 1)
 
-[node name="GameWindow" type="Control" parent="."]
-layout_mode = 3
+[node name="GameWindow" type="Control" parent="." unique_id=1725402457]
 anchors_preset = 0
-offset_left = 144.0
-offset_top = 51.0
-offset_right = 1776.0
-offset_bottom = 1029.0
-pivot_offset = Vector2(816, 489)
+offset_left = 138.0
+offset_top = 48.0
+offset_right = 1782.0
+offset_bottom = 1032.0
+pivot_offset = Vector2(822, 492)
 mouse_filter = 2
 script = ExtResource("3_window")
+_bodyColor = Color(0.9607843, 0.9254902, 0.85882354, 1)
+_titleBarColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
+_outlineColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
 
-[node name="Title" type="Label" parent="GameWindow"]
+[node name="Title" type="Label" parent="GameWindow" unique_id=1160485698]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 3.0
+offset_left = 24.0
+offset_top = 5.0
 offset_right = 1400.0
-offset_bottom = 59.0
-theme_override_colors/font_color = Color(0.98039216, 0.9529412, 0.90588236, 1)
+offset_bottom = 57.0
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 5
 theme_override_fonts/font = ExtResource("4_font")
-theme_override_font_sizes/font_size = 36
+theme_override_font_sizes/font_size = 40
 text = "EmployeeOTM"
 vertical_alignment = 1
 
-[node name="GameContainer" type="SubViewportContainer" parent="GameWindow"]
+[node name="GameContainer" type="SubViewportContainer" parent="GameWindow" unique_id=119302798]
 process_mode = 3
 layout_mode = 0
-offset_left = 16.0
+offset_left = 22.0
 offset_top = 62.0
-offset_right = 1936.0
+offset_right = 1942.0
 offset_bottom = 1142.0
 scale = Vector2(0.8333333, 0.8333333)
 
-[node name="GameViewport" type="SubViewport" parent="GameWindow/GameContainer"]
+[node name="GameViewport" type="SubViewport" parent="GameWindow/GameContainer" unique_id=1542672747]
 process_mode = 1
+handle_input_locally = false
+sdf_scale = 0
 size = Vector2i(1920, 1080)
 size_2d_override = Vector2i(1920, 1080)
 size_2d_override_stretch = true
-sdf_scale = 0
 render_target_update_mode = 4

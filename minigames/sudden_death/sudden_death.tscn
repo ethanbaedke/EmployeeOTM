@@ -13,13 +13,12 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hr5kn"]
 size = Vector2(2880, 128)
 
-[node name="SuddenDeath" type="Node2D" unique_id=1825113361 node_paths=PackedStringArray("_spawnPoints", "_deathArea", "_centerScreenCountdown", "_tutorial", "_camera", "_background")]
+[node name="SuddenDeath" type="Node2D" unique_id=1825113361 node_paths=PackedStringArray("_spawnPoints", "_deathArea", "_centerScreenCountdown", "_tutorial", "_background")]
 script = ExtResource("1_hr5kn")
 _spawnPoints = [NodePath("SpawnPoints/Node2D"), NodePath("SpawnPoints/Node2D2"), NodePath("SpawnPoints/Node2D3"), NodePath("SpawnPoints/Node2D4"), NodePath("SpawnPoints/Node2D5")]
 _deathArea = NodePath("DeathArea")
 _centerScreenCountdown = NodePath("CanvasLayer/CenterScreenCountdown")
 _tutorial = NodePath("CanvasLayer/MiniGameTutorial")
-_camera = NodePath("MiniGameCamera")
 _background = NodePath("Background")
 _description = "Keep moving! Platforms disappear once you touch them."
 _tutorialScene = ExtResource("tut_scene")

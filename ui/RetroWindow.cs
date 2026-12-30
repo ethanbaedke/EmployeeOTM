@@ -1,82 +1,39 @@
 using Godot;
 
-// Draws a window like the ones in old computer interfaces: a beveled frame, a title bar and its buttons.
-// Its default colors match the tan walls and brown platforms of the mini-games.
-// The buttons are only for show. Whatever goes inside the window should be placed over GetContentRect.
+// Draws a flat, retro computer window: rounded corners, even outlines, a solid drop shadow, and a title bar with icons.
+// The icons are only for show. Whatever goes inside the window should be placed over GetContentRect.
 // Moving, scaling or rotating the window from code takes its contents with it.
 [Tool]
 public partial class RetroWindow : Control
 {
-    private static readonly string[] MAXIMIZE_GLYPH =
-    {
-        "..####..",
-        ".##..##.",
-        "##....##",
-        "##....##",
-        "##....##",
-        "##....##",
-        ".##..##.",
-        "..####..",
-    };
-    private static readonly string[] MINIMIZE_GLYPH =
-    {
-        "........",
-        "........",
-        "........",
-        "........",
-        "........",
-        "........",
-        ".######.",
-        ".######.",
-    };
-    private static readonly string[] CLOSE_GLYPH =
-    {
-        "##....##",
-        "###..###",
-        ".######.",
-        "..####..",
-        "..####..",
-        ".######.",
-        "###..###",
-        "##....##",
-    };
-    // From left to right.
-    private static readonly string[][] BUTTON_GLYPHS = { MAXIMIZE_GLYPH, MINIMIZE_GLYPH, CLOSE_GLYPH };
-
-    private const int GLYPH_SIZE = 8;
-
+    // Shows as a margin around the contents.
     [Export]
-    private Color _bodyColor = new Color(0.90588236f, 0.8509804f, 0.7764706f);
+    private Color _bodyColor = new Color(0.9607843f, 0.9254902f, 0.85882354f);
     [Export]
-    private Color _titleBarColor = new Color(0.41960785f, 0.35686275f, 0.29411766f);
+    private Color _titleBarColor = new Color(0.92941177f, 0.38039216f, 0.1764706f);
+    // Used for every line, the icons and the drop shadow.
     [Export]
-    private Color _outlineColor = new Color(0.16862746f, 0.14901961f, 0.12941177f);
-    // The lit top and left edges of anything raised.
-    [Export]
-    private Color _lightColor = new Color(0.98039216f, 0.9529412f, 0.90588236f);
-    // The shaded bottom and right edges of anything raised.
-    [Export]
-    private Color _shadeColor = new Color(0.6f, 0.52f, 0.43f);
+    private Color _outlineColor = new Color(0.34117648f, 0.19607843f, 0.1254902f);
     // Fills the contents area, and shows if the contents don't cover it.
     [Export]
     private Color _contentColor = Colors.Black;
-    // Cast on the desktop.
-    [Export]
-    private Color _shadowColor = new Color(0.0f, 0.0f, 0.0f, 0.35f);
     [Export]
     private Vector2 _shadowOffset = new Vector2(14.0f, 14.0f);
-    // How thick each line of the bevels and outlines is.
     [Export]
-    private float _lineWidth = 3.0f;
-    // From the sides and bottom of the window to its contents, including the outline and bevel.
+    private float _lineWidth = 5.0f;
     [Export]
-    private float _borderWidth = 16.0f;
-    // From the top of the window to its contents. The title bar covers all of it, inside the outline.
+    private int _cornerRadius = 20;
+    // From the sides and bottom of the window to its contents, including the outlines of both.
+    [Export]
+    private float _borderWidth = 22.0f;
+    // From the top of the window to its contents, including the outlines above and below the title bar.
     [Export]
     private float _titleBarHeight = 62.0f;
-    // Between the title bar and its buttons.
     [Export]
-    private float _buttonMargin = 10.0f;
+    private float _iconSize = 24.0f;
+    // Between the icons, and between the last one and the edge of the title bar.
+    [Export]
+    private float _iconSpacing = 18.0f;
 
     // The area for the window's contents, relative to the window.
     public Rect2 GetContentRect()
@@ -89,52 +46,52 @@ public partial class RetroWindow : Control
     {
         base._Draw();
 
+        // The shadow, then the outline, then everything inside it.
         Rect2 window = new Rect2(Vector2.Zero, Size);
-        DrawRect(new Rect2(_shadowOffset, Size), _shadowColor);
-        DrawRect(window, _outlineColor);
-        DrawRaised(window.Grow(-_lineWidth), _bodyColor);
-        // Leaves room for the outline on either side of it.
+        int innerRadius = Mathf.Max(0, _cornerRadius - Mathf.RoundToInt(_lineWidth));
+        DrawRounded(new Rect2(_shadowOffset, Size), _outlineColor, _cornerRadius, _cornerRadius);
+        DrawRounded(window, _outlineColor, _cornerRadius, _cornerRadius);
+        DrawRounded(window.Grow(-_lineWidth), _bodyColor, innerRadius, innerRadius);
+
+        // The line under the title bar is as wide as the window, and doubles as the top of the contents' outline.
         Rect2 titleBar = new Rect2(_lineWidth, _lineWidth, Size.X - _lineWidth * 2.0f, _titleBarHeight - _lineWidth * 2.0f);
-        DrawRect(new Rect2(titleBar.Position, titleBar.Size + Vector2.Down * _lineWidth), _outlineColor);
-        DrawRect(titleBar, _titleBarColor);
-        // Outlines the contents.
+        DrawRounded(titleBar, _titleBarColor, innerRadius, 0);
+        DrawRect(new Rect2(titleBar.Position.X, titleBar.End.Y, titleBar.Size.X, _lineWidth), _outlineColor);
+
         DrawRect(GetContentRect().Grow(_lineWidth), _outlineColor);
         DrawRect(GetContentRect(), _contentColor);
 
-        float buttonSize = titleBar.Size.Y - _buttonMargin * 2.0f;
-        for (int i = 0; i < BUTTON_GLYPHS.Length; i++)
-        {
-            float fromRight = (BUTTON_GLYPHS.Length - i) * (buttonSize + _buttonMargin);
-            Vector2 position = new Vector2(titleBar.End.X - fromRight, titleBar.Position.Y + _buttonMargin);
-            DrawButton(new Rect2(position, Vector2.One * buttonSize), BUTTON_GLYPHS[i]);
-        }
+        DrawIcons(titleBar);
     }
 
-    // A filled rectangle that looks raised, lit from the top left.
-    private void DrawRaised(Rect2 rect, Color color)
+    // Minimize, maximize and close, from left to right.
+    private void DrawIcons(Rect2 titleBar)
     {
-        DrawRect(rect, _shadeColor);
-        DrawRect(new Rect2(rect.Position, rect.Size - Vector2.One * _lineWidth), _lightColor);
-        DrawRect(rect.Grow(-_lineWidth), color);
+        Vector2 size = Vector2.One * _iconSize;
+        Vector2 step = Vector2.Right * (_iconSize + _iconSpacing);
+        Vector2 closePosition = new Vector2(titleBar.End.X - _iconSpacing - _iconSize, titleBar.GetCenter().Y - _iconSize / 2.0f).Round();
+        Rect2 close = new Rect2(closePosition, size);
+        Rect2 maximize = new Rect2(closePosition - step, size);
+        Rect2 minimize = new Rect2(closePosition - step * 2.0f, size);
+
+        DrawRect(new Rect2(minimize.Position.X, minimize.End.Y - _lineWidth, _iconSize, _lineWidth), _outlineColor);
+        // The line is centered on the rectangle, so shrink it to keep the icon its full size.
+        DrawRect(maximize.Grow(-_lineWidth / 2.0f), _outlineColor, false, _lineWidth);
+        DrawLine(close.Position, close.End, _outlineColor, _lineWidth, true);
+        DrawLine(new Vector2(close.End.X, close.Position.Y), new Vector2(close.Position.X, close.End.Y), _outlineColor, _lineWidth, true);
     }
 
-    private void DrawButton(Rect2 rect, string[] glyph)
+    // A filled rectangle with rounded corners.
+    private void DrawRounded(Rect2 rect, Color color, int topRadius, int bottomRadius)
     {
-        DrawRect(rect, _outlineColor);
-        DrawRaised(new Rect2(rect.Position, rect.Size - Vector2.One * _lineWidth), _bodyColor);
-
-        // Whole pixels, so the glyph stays sharp.
-        float pixelSize = Mathf.Max(1.0f, Mathf.Floor(rect.Size.X * 0.55f / GLYPH_SIZE));
-        Vector2 glyphPosition = (rect.Position + (rect.Size - Vector2.One * (_lineWidth + GLYPH_SIZE * pixelSize)) / 2.0f).Round();
-        for (int y = 0; y < GLYPH_SIZE; y++)
+        StyleBoxFlat box = new StyleBoxFlat
         {
-            for (int x = 0; x < GLYPH_SIZE; x++)
-            {
-                if (glyph[y][x] == '#')
-                {
-                    DrawRect(new Rect2(glyphPosition + new Vector2(x, y) * pixelSize, Vector2.One * pixelSize), _outlineColor);
-                }
-            }
-        }
+            BgColor = color,
+            CornerRadiusTopLeft = topRadius,
+            CornerRadiusTopRight = topRadius,
+            CornerRadiusBottomLeft = bottomRadius,
+            CornerRadiusBottomRight = bottomRadius,
+        };
+        DrawStyleBox(box, rect);
     }
 }

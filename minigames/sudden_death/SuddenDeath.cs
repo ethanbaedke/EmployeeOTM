@@ -18,8 +18,6 @@ public partial class SuddenDeath : Node2D
     [Export]
     private MiniGameTutorial _tutorial;
     [Export]
-    private MiniGameCamera _camera;
-    [Export]
     private Node _background;
     [Export(PropertyHint.MultilineText)]
     private string _description;
@@ -181,7 +179,6 @@ public partial class SuddenDeath : Node2D
     private void SetScreenEffectStrength(float strength)
     {
         OtmScreenEffects.Instance.MiniGameProgress = strength;
-        _camera.SwayProgress = strength;
     }
 
     private void OnGameMusicCallback(OtmAudioManager.MusicCallbackData data)

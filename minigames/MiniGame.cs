@@ -487,13 +487,7 @@ public abstract partial class MiniGame : Node2D
         // Time spent paused is left out, since the music is paused too.
         if (_trackingProgress)
         {
-            float progress = MiniGameProgress;
-            OtmScreenEffects.Instance.MiniGameProgress = progress;
-
-            if (_camera != null)
-            {
-                _camera.SwayProgress = progress;
-            }
+            OtmScreenEffects.Instance.MiniGameProgress = MiniGameProgress;
         }
     }
 
