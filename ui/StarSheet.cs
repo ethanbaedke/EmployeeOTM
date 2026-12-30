@@ -13,13 +13,6 @@ public partial class StarSheet : Control
     // How far left of its place a new star starts, and how many seconds it takes to arrive.
     private const float STAR_SLIDE_DISTANCE = 120.0f;
     private const float STAR_SLIDE_DURATION = 0.4f;
-    // Highlighting the rows of players going to sudden death. Each star in a row starts this many seconds after the one before it.
-    // The star's yellow times this tint gives red.
-    private const float HIGHLIGHT_STAGGER = 0.05f;
-    private const float HIGHLIGHT_POP_SCALE = 1.5f;
-    private const float HIGHLIGHT_POP_DURATION = 0.2f;
-    private const float HIGHLIGHT_SETTLE_DURATION = 0.25f;
-    private static readonly Color HIGHLIGHT_COLOR = new Color(1.0f, 0.2f, 0.2f, 1.0f);
 
     // Names are styled like the ones above the scientists' heads: each employee's primary color, outlined in their darkest one.
     public void InitializeStarSheet(MatchData matchData)
@@ -94,47 +87,6 @@ public partial class StarSheet : Control
 
         await this.WaitSeconds(1.0f);
         return winners;
-    }
-
-    // Turns the stars of the given employees red, one at a time from left to right in every row at once,
-    // popping each one bigger as it changes. Returns once the last star has settled.
-    public async Task HighlightRows(MatchData matchData, Array<EmployeeData> employees)
-    {
-        int longestRow = 0;
-        for (int i = 0; i < 4; i++)
-        {
-            EmployeeData data = matchData.Employees[i];
-            if (employees.Contains(data) == false)
-            {
-                continue;
-            }
-
-            int starCount = Mathf.Min(data.TotalPoints, STARS_TO_WIN);
-            longestRow = Mathf.Max(longestRow, starCount);
-            for (int s = 0; s < starCount; s++)
-            {
-                HighlightStar(GetStar(i, s), s * HIGHLIGHT_STAGGER);
-            }
-        }
-
-        await this.WaitSeconds(Mathf.Max(longestRow - 1, 0) * HIGHLIGHT_STAGGER + HIGHLIGHT_POP_DURATION + HIGHLIGHT_SETTLE_DURATION);
-    }
-
-    // Pops the star up while it turns red, then settles it back to its normal size.
-    private void HighlightStar(TextureRect star, float delay)
-    {
-        // Scale from the star's center rather than its corner.
-        star.PivotOffset = star.Size / 2.0f;
-
-        Tween tween = CreateTween();
-        tween.TweenInterval(delay);
-        tween.TweenProperty(star, "scale", Vector2.One * HIGHLIGHT_POP_SCALE, HIGHLIGHT_POP_DURATION)
-            .SetTrans(Tween.TransitionType.Back)
-            .SetEase(Tween.EaseType.Out);
-        tween.Parallel().TweenProperty(star, "modulate", HIGHLIGHT_COLOR, HIGHLIGHT_POP_DURATION);
-        tween.TweenProperty(star, "scale", Vector2.One, HIGHLIGHT_SETTLE_DURATION)
-            .SetTrans(Tween.TransitionType.Cubic)
-            .SetEase(Tween.EaseType.InOut);
     }
 
     private TextureRect GetStar(int row, int index)

@@ -2,24 +2,39 @@
 
 [ext_resource type="Script" uid="uid://duorn6greevn" path="res://minigames/sudden_death/SuddenDeath.cs" id="1_hr5kn"]
 [ext_resource type="PackedScene" uid="uid://bpulko32timg0" path="res://entities/dirt_platform.tscn" id="1_hrqre"]
-[ext_resource type="PackedScene" path="res://ui/flaming_center_screen_text.tscn" id="2_cmwk0"]
-[ext_resource type="PackedScene" uid="uid://cqn5fb4oh63yh" path="res://entities/disappearing_platform.tscn" id="2_ogw5g"]
-[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
+[ext_resource type="PackedScene" path="res://ui/sudden_death_center_screen_text.tscn" id="2_cmwk0"]
+[ext_resource type="PackedScene" path="res://minigames/sudden_death/platform_row.tscn" id="platform_row"]
+[ext_resource type="PackedScene" path="res://minigames/sudden_death/lava.tscn" id="lava"]
+[ext_resource type="PackedScene" path="res://minigames/sudden_death/sudden_death_background.tscn" id="bg_mgbg"]
+[ext_resource type="PackedScene" uid="uid://c1w2ibs5t4v4b" path="res://ui/MiniGameTutorial.tscn" id="tut_panel"]
+[ext_resource type="PackedScene" path="res://minigames/sudden_death/sudden_death_tutorial.tscn" id="tut_scene"]
+[ext_resource type="PackedScene" uid="uid://hfwtx2m0newe" path="res://entities/mini_game_camera.tscn" id="camera"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hr5kn"]
 size = Vector2(2880, 128)
 
-[node name="SuddenDeath" type="Node2D" unique_id=1825113361 node_paths=PackedStringArray("_spawnPoints", "_deathArea", "_centerScreenCountdown")]
+[node name="SuddenDeath" type="Node2D" unique_id=1825113361 node_paths=PackedStringArray("_spawnPoints", "_deathArea", "_centerScreenCountdown", "_tutorial", "_camera", "_background")]
 script = ExtResource("1_hr5kn")
 _spawnPoints = [NodePath("SpawnPoints/Node2D"), NodePath("SpawnPoints/Node2D2"), NodePath("SpawnPoints/Node2D3"), NodePath("SpawnPoints/Node2D4"), NodePath("SpawnPoints/Node2D5")]
 _deathArea = NodePath("DeathArea")
 _centerScreenCountdown = NodePath("CanvasLayer/CenterScreenCountdown")
+_tutorial = NodePath("CanvasLayer/MiniGameTutorial")
+_camera = NodePath("MiniGameCamera")
+_background = NodePath("Background")
+_description = "Keep moving! Platforms disappear once you touch them."
+_tutorialScene = ExtResource("tut_scene")
 
 [node name="Background" parent="." unique_id=1512366061 instance=ExtResource("bg_mgbg")]
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1875877197]
 
 [node name="CenterScreenCountdown" parent="CanvasLayer" instance=ExtResource("2_cmwk0")]
+scale = Vector2(1.6, 1.6)
+pivot_offset = Vector2(960, 540)
+
+[node name="MiniGameTutorial" parent="CanvasLayer" instance=ExtResource("tut_panel")]
+
+[node name="MiniGameCamera" parent="." instance=ExtResource("camera")]
 
 [node name="LeftWall" type="Node2D" parent="." unique_id=1300753639]
 z_index = 1
@@ -52,73 +67,40 @@ rotation = 1.5707964
 position = Vector2(0, 907)
 rotation = 1.5707964
 
-[node name="Row" type="Node2D" parent="." unique_id=380020491]
-position = Vector2(960, 280)
+[node name="Row1" parent="." instance=ExtResource("platform_row")]
+position = Vector2(960, 230)
 
-[node name="DisappearingPlatform" parent="Row" unique_id=1587127505 instance=ExtResource("2_ogw5g")]
+[node name="Row2" parent="." instance=ExtResource("platform_row")]
+position = Vector2(960, 405)
 
-[node name="DisappearingPlatform2" parent="Row" unique_id=1287605128 instance=ExtResource("2_ogw5g")]
-position = Vector2(-367, 0)
-
-[node name="DisappearingPlatform3" parent="Row" unique_id=314002639 instance=ExtResource("2_ogw5g")]
-position = Vector2(-734, 0)
-
-[node name="DisappearingPlatform4" parent="Row" unique_id=2022891896 instance=ExtResource("2_ogw5g")]
-position = Vector2(367, 0)
-
-[node name="DisappearingPlatform5" parent="Row" unique_id=1747464586 instance=ExtResource("2_ogw5g")]
-position = Vector2(734, 0)
-
-[node name="Row2" type="Node2D" parent="." unique_id=184729235]
+[node name="Row3" parent="." instance=ExtResource("platform_row")]
 position = Vector2(960, 580)
 
-[node name="DisappearingPlatform" parent="Row2" unique_id=1985136920 instance=ExtResource("2_ogw5g")]
+[node name="Row4" parent="." instance=ExtResource("platform_row")]
+position = Vector2(960, 755)
 
-[node name="DisappearingPlatform2" parent="Row2" unique_id=150883316 instance=ExtResource("2_ogw5g")]
-position = Vector2(-367, 0)
+[node name="Row5" parent="." instance=ExtResource("platform_row")]
+position = Vector2(960, 930)
 
-[node name="DisappearingPlatform3" parent="Row2" unique_id=1742267708 instance=ExtResource("2_ogw5g")]
-position = Vector2(-734, 0)
-
-[node name="DisappearingPlatform4" parent="Row2" unique_id=401459820 instance=ExtResource("2_ogw5g")]
-position = Vector2(367, 0)
-
-[node name="DisappearingPlatform5" parent="Row2" unique_id=210984258 instance=ExtResource("2_ogw5g")]
-position = Vector2(734, 0)
-
-[node name="Row3" type="Node2D" parent="." unique_id=1447865684]
-position = Vector2(960, 880)
-
-[node name="DisappearingPlatform" parent="Row3" unique_id=814296554 instance=ExtResource("2_ogw5g")]
-
-[node name="DisappearingPlatform2" parent="Row3" unique_id=1261614130 instance=ExtResource("2_ogw5g")]
-position = Vector2(-367, 0)
-
-[node name="DisappearingPlatform3" parent="Row3" unique_id=804232251 instance=ExtResource("2_ogw5g")]
-position = Vector2(-734, 0)
-
-[node name="DisappearingPlatform4" parent="Row3" unique_id=1516666996 instance=ExtResource("2_ogw5g")]
-position = Vector2(367, 0)
-
-[node name="DisappearingPlatform5" parent="Row3" unique_id=955537402 instance=ExtResource("2_ogw5g")]
-position = Vector2(734, 0)
+[node name="Lava" parent="." instance=ExtResource("lava")]
+position = Vector2(960, 1005)
 
 [node name="SpawnPoints" type="Node2D" parent="." unique_id=1770643344]
 
 [node name="Node2D" type="Node2D" parent="SpawnPoints" unique_id=226791132]
-position = Vector2(226, 0)
+position = Vector2(329.21875, 0)
 
 [node name="Node2D2" type="Node2D" parent="SpawnPoints" unique_id=1404063847]
-position = Vector2(593, 0)
+position = Vector2(673.28125, 0)
 
 [node name="Node2D3" type="Node2D" parent="SpawnPoints" unique_id=130998565]
-position = Vector2(960, 0)
+position = Vector2(902.65625, 0)
 
 [node name="Node2D4" type="Node2D" parent="SpawnPoints" unique_id=1798562798]
-position = Vector2(1327, 0)
+position = Vector2(1246.71875, 0)
 
 [node name="Node2D5" type="Node2D" parent="SpawnPoints" unique_id=1309219238]
-position = Vector2(1694, 0)
+position = Vector2(1590.78125, 0)
 
 [node name="DeathArea" type="Area2D" parent="." unique_id=1148525899]
 position = Vector2(960, 1250)

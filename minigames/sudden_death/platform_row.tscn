@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://cqn5fb4oh63yh" path="res://entities/disappearing_platform.tscn" id="1_platform"]
+
+[node name="PlatformRow" type="Node2D"]
+
+[node name="DisappearingPlatform1" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-860.15625, 0)
+
+[node name="DisappearingPlatform2" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-745.46875, 0)
+
+[node name="DisappearingPlatform3" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-630.78125, 0)
+
+[node name="DisappearingPlatform4" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-516.09375, 0)
+
+[node name="DisappearingPlatform5" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-401.40625, 0)
+
+[node name="DisappearingPlatform6" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-286.71875, 0)
+
+[node name="DisappearingPlatform7" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-172.03125, 0)
+
+[node name="DisappearingPlatform8" parent="." instance=ExtResource("1_platform")]
+position = Vector2(-57.34375, 0)
+
+[node name="DisappearingPlatform9" parent="." instance=ExtResource("1_platform")]
+position = Vector2(57.34375, 0)
+
+[node name="DisappearingPlatform10" parent="." instance=ExtResource("1_platform")]
+position = Vector2(172.03125, 0)
+
+[node name="DisappearingPlatform11" parent="." instance=ExtResource("1_platform")]
+position = Vector2(286.71875, 0)
+
+[node name="DisappearingPlatform12" parent="." instance=ExtResource("1_platform")]
+position = Vector2(401.40625, 0)
+
+[node name="DisappearingPlatform13" parent="." instance=ExtResource("1_platform")]
+position = Vector2(516.09375, 0)
+
+[node name="DisappearingPlatform14" parent="." instance=ExtResource("1_platform")]
+position = Vector2(630.78125, 0)
+
+[node name="DisappearingPlatform15" parent="." instance=ExtResource("1_platform")]
+position = Vector2(745.46875, 0)
+
+[node name="DisappearingPlatform16" parent="." instance=ExtResource("1_platform")]
+position = Vector2(860.15625, 0)

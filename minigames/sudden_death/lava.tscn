@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://minigames/office_flood/water.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lava"]
+shader = ExtResource("1_shader")
+shader_parameter/rect_size = Vector2(2000, 200)
+shader_parameter/body_color = Color(1, 0.4, 0.05, 1)
+shader_parameter/deep_color = Color(0.88, 0.2, 0.05, 1)
+shader_parameter/foam_color = Color(1, 0.86, 0.25, 1)
+shader_parameter/outline_color = Color(0.25, 0.03, 0.03, 1)
+shader_parameter/wave_speed = 35.0
+shader_parameter/ripple_speed = 25.0
+
+[sub_resource type="Gradient" id="Gradient_lava"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_lava"]
+gradient = SubResource("Gradient_lava")
+width = 1
+
+[node name="Lava" type="Node2D"]
+z_index = 1
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_lava")
+position = Vector2(0, 100)
+scale = Vector2(2000, 200)
+texture = SubResource("GradientTexture1D_lava")

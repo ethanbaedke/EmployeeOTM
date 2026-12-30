@@ -2,7 +2,6 @@
 
 [ext_resource type="Script" uid="uid://bbbs53r58qs0h" path="res://ui/CenterScreenCountdown.cs" id="1_script"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
-[ext_resource type="Shader" path="res://effects/flame_wall.gdshader" id="4_flames"]
 
 [sub_resource type="Curve" id="Curve_alpha"]
 _data = [Vector2(0, 0), 0.0, 4.9999995, 0, 1, Vector2(0.2, 1), 4.9999995, 0.0, 1, 1, Vector2(0.7, 1), 0.0, -3.3333333, 1, 1, Vector2(1, 0), -3.3333333, 0.0, 1, 0]
@@ -15,10 +14,7 @@ _data = [Vector2(0, 150), 0.0, -700.0, 0, 0, Vector2(0.5, 0), -150.0, -150.0, 0,
 point_count = 3
 metadata/_snap_enabled = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_flames"]
-shader = ExtResource("4_flames")
-
-[node name="FlamingCenterScreenText" type="Control" node_paths=PackedStringArray("_countdownLabel", "_textBackground")]
+[node name="SuddenDeathCenterScreenText" type="Control" node_paths=PackedStringArray("_countdownLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -30,23 +26,6 @@ script = ExtResource("1_script")
 _alphaCurve = SubResource("Curve_alpha")
 _yPositionCurve = SubResource("Curve_y")
 _countdownLabel = NodePath("Label")
-_textBackground = NodePath("Flames")
-
-[node name="Flames" type="ColorRect" parent="."]
-material = SubResource("ShaderMaterial_flames")
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -800.0
-offset_top = -290.0
-offset_right = 800.0
-offset_bottom = 70.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="Label" type="Label" parent="."]
 layout_mode = 1

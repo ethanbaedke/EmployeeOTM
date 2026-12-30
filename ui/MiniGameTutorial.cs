@@ -15,6 +15,13 @@ public partial class MiniGameTutorial : Control
 	private PanelContainer _tutorialContainer;
 	[Export]
 	private ColorRect _colorRect;
+	// The fire colored styles used for sudden death.
+	[Export]
+	private LabelSettings _suddenDeathNameSettings;
+	[Export]
+	private LabelSettings _suddenDeathDescriptionSettings;
+	[Export]
+	private StyleBox _suddenDeathPanelStyle;
 
 	public const float MINIMUM_TIME = (T_a * 2.0f) + 2.0f;
 
@@ -32,12 +39,19 @@ public partial class MiniGameTutorial : Control
 	private MiniGameTutorialScene _activeTutorialScene = null;
 
 	// With cyclePlayers off, every loop shows the players in the given order, such as a team with a set role for each.
-	public void ShowTutorial(string name, string description, PackedScene tutorialScene, EmployeeData[] tutorialEmployees, bool cyclePlayers, float time)
+	// With suddenDeathColors on, the panel and its text are fire colored, to match sudden death.
+	public void ShowTutorial(string name, string description, PackedScene tutorialScene, EmployeeData[] tutorialEmployees, bool cyclePlayers, float time, bool suddenDeathColors = false)
 	{
 		OTMLogger.Instance.Info(this, "Showing tutorial.");
 
 		_nameLabel.Text = name;
 		_descriptionLabel.Text = description;
+		if (suddenDeathColors)
+		{
+			_nameLabel.LabelSettings = _suddenDeathNameSettings;
+			_descriptionLabel.LabelSettings = _suddenDeathDescriptionSettings;
+			_tutorialContainer.AddThemeStyleboxOverride("panel", _suddenDeathPanelStyle);
+		}
 
 		_tutorialScene = tutorialScene;
 		_tutorialEmployees = tutorialEmployees;

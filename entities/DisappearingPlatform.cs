@@ -6,7 +6,7 @@ public partial class DisappearingPlatform : StaticBody2D
     [Export]
     private Area2D _hitbox;
 
-    private const float WARN_DURATION = 2.0f;
+    private const float WARN_DURATION = 1.0f;
     private const float FADE_DURATION = 0.5f;
 
     private bool _disappearing = false;

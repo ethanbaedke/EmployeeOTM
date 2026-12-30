@@ -171,7 +171,7 @@ public abstract partial class MiniGame : Node2D
         return null;
     }
 
-    protected static bool IsRealPlayer(EmployeeData employee)
+    public static bool IsRealPlayer(EmployeeData employee)
     {
         return employee.inputDevice != -2;
     }

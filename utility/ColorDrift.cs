@@ -29,6 +29,13 @@ public partial class ColorDrift : CanvasLayer
 	// Set while a mini-game is on screen. Stops at once when turned off, so only do that while the screen is covered.
 	public bool Active { get; set; } = false;
 
+	// The background colour that drifts by wall_amount instead of fully. Null uses the office wall's, from the shader.
+	// Set it back to null when done.
+	public Color? WallColorOverride
+	{
+		set => _material.SetShaderParameter("wall_color", value.HasValue ? value.Value : default(Variant));
+	}
+
 	private bool _enabled = true;
 	private ShaderMaterial _material;
 	private float _strength = 0.0f;

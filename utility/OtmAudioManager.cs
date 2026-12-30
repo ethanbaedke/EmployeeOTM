@@ -196,12 +196,24 @@ public partial class OtmAudioManager : Node2D
         await ToSignal(this, SignalName.MiniGameCountdownEnd);
     }
 
+    // Seconds until the music can leave the mini-game selection loop for a mini-game's countdown.
+    // With skipNextJump, the time until the chance after the next one.
     public float TimeUntilMiniGameCountdownStart(bool skipNextJump = false)
     {
-        int loopStart = 25857;
-        int jump = 31383;
-        int loopEnd = 33220;
+        return TimeUntilLoopJump(25857, 31383, 33220, skipNextJump);
+    }
 
+    // Seconds until the music can leave the results loop for sudden death's countdown.
+    // With skipNextJump, the time until the chance after the next one.
+    public float TimeUntilSuddenDeathCountdownStart(bool skipNextJump = false)
+    {
+        return TimeUntilLoopJump(18462, 24000, 25846, skipNextJump);
+    }
+
+    // Seconds until the music reaches the point it can jump out of a loop from. Positions are in milliseconds on the
+    // music's timeline, and must match the FMOD project.
+    private float TimeUntilLoopJump(int loopStart, int jump, int loopEnd, bool skipNextJump)
+    {
         int timelinePos = 0;
         GameMusicInstance.getTimelinePosition(out timelinePos);
 
@@ -216,7 +228,6 @@ public partial class OtmAudioManager : Node2D
             return ((loopEnd - timelinePos) + (jump - loopStart)) / 1000.0f;
         }
     }
-
     private RESULT OnGameMusicInstanceCallback(EVENT_CALLBACK_TYPE type, IntPtr evnt, IntPtr parameters)
     {
         // In the future, other callback types can be added to this switch statement.

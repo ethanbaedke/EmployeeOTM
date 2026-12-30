@@ -4,26 +4,26 @@
 [ext_resource type="Script" uid="uid://mdc1blet4lks" path="res://entities/DisappearingPlatform.cs" id="1_5iqei"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_odc3n"]
-size = Vector2(367, 64)
+size = Vector2(114.6875, 64)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_yqa2a"]
-size = Vector2(367, 2)
+size = Vector2(114.6875, 2)
 
 [node name="DisappearingPlatform" type="StaticBody2D" unique_id=680107740 node_paths=PackedStringArray("_hitbox")]
 script = ExtResource("1_5iqei")
 _hitbox = NodePath("Hitbox")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=561536589]
-scale = Vector2(0.435, 0.6)
+self_modulate = Color(1, 0.6, 0.1, 1)
+scale = Vector2(0.1359375, 0.6)
 texture = ExtResource("1_0y6vw")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=966109056]
-position = Vector2(0.5, 0)
 shape = SubResource("RectangleShape2D_odc3n")
 
 [node name="Hitbox" type="Area2D" parent="." unique_id=1467671802]
 collision_mask = 49
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=811542767]
-position = Vector2(0.5, -32)
+position = Vector2(0, -32)
 shape = SubResource("RectangleShape2D_yqa2a")

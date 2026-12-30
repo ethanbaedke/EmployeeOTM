@@ -1,6 +1,8 @@
 using Godot;
 using Godot.Collections;
 using System;
+using System.Linq;
+using System.Threading.Tasks;
 
 public partial class SuddenDeath : Node2D
 {
@@ -13,11 +15,29 @@ public partial class SuddenDeath : Node2D
     private Area2D _deathArea;
     [Export]
     private CenterScreenCountdown _centerScreenCountdown;
+    [Export]
+    private MiniGameTutorial _tutorial;
+    [Export]
+    private MiniGameCamera _camera;
+    [Export]
+    private Node _background;
+    [Export(PropertyHint.MultilineText)]
+    private string _description;
+    // Shown looping in the tutorial panel before sudden death starts.
+    [Export]
+    private PackedScene _tutorialScene;
+
+    // The fewest seconds the tutorial stays on screen. Longer than for mini-games, so there's always time to see the
+    // player fall, which is at the end of the tutorial's 2.25 second loop. Must be well below the length of the music's
+    // loop (7.4 seconds), since going around it again is what makes up the time.
+    private const float MINIMUM_TUTORIAL_TIME = 4.0f;
 
     private PackedScene _scientistScene = GD.Load<PackedScene>("res://entities/scientist/scientist.tscn");
     private Array<Scientist> _participants = new Array<Scientist>();
     // Sudden death is over once only this many participants are left. They all win it.
     private int _survivorCount = 1;
+    // Whether StartSuddenDeath has been called.
+    private bool _started = false;
 
     public void InitializeSuddenDeath(MatchData matchData, Array<EmployeeData> participants, int survivorCount)
     {
@@ -61,8 +81,37 @@ public partial class SuddenDeath : Node2D
         }
     }
 
+    // This does not return when the tutorial ends, but rather as soon as it is ready for StartSuddenDeath to be called.
+    // Must be called after InitializeSuddenDeath.
+    public async Task PlayTutorial()
+    {
+        // The tutorial leaves a beat before the countdown starts.
+        float beatTime = OtmAudioManager.Instance.GetBeatTime();
+        float minimumTime = MINIMUM_TUTORIAL_TIME + beatTime;
+        float returnWaitTime = 0.0f;
+        float tutorialTime = OtmAudioManager.Instance.TimeUntilSuddenDeathCountdownStart();
+        if (tutorialTime < minimumTime)
+        {
+            // Too soon to show the tutorial, so stay in the music's loop for another round.
+            tutorialTime = OtmAudioManager.Instance.TimeUntilSuddenDeathCountdownStart(true);
+            returnWaitTime = minimumTime;
+        }
+
+        // Take turns showing every real player in sudden death, or everyone in it when there are none.
+        EmployeeData[] everyone = _participants.Select(participant => participant.HeldEmployeeData).ToArray();
+        EmployeeData[] tutorialEmployees = everyone.Where(employee => MiniGame.IsRealPlayer(employee)).ToArray();
+        if (tutorialEmployees.Length == 0)
+        {
+            tutorialEmployees = everyone;
+        }
+        _tutorial.ShowTutorial("SUDDEN DEATH", _description, _tutorialScene, tutorialEmployees, true, tutorialTime - beatTime, true);
+
+        await this.WaitSeconds(returnWaitTime);
+    }
+
     public void StartSuddenDeath()
     {
+        _started = true;
         OtmAudioManager.Instance.GameMusicInstance.setParameterByName("SuddenDeathActive", 1.0f);
     }
 
@@ -98,20 +147,39 @@ public partial class SuddenDeath : Node2D
 
     private async void HandleCountdown()
     {
+        // The same countdown as mini-games, with each piece of text shown for one beat.
         float beatTime = OtmAudioManager.Instance.GetBeatTime();
-        BeatBreathing.Instance.StartCountdown(new int[] {2, 2});
-
-        _centerScreenCountdown.ShowText("Sudden", beatTime * 2.0f);
-        await this.WaitSeconds(beatTime * 2.0f);
-
-        _centerScreenCountdown.ShowText("Death", beatTime * 2.0f);
-        await this.WaitSeconds(beatTime * 2.0f);
+        string[] countdown = new string[] {"3", "2", "1", "Go!"};
+        BeatBreathing.Instance.StartCountdown(new int[] {1, 1, 1, 1});
+        StartScreenEffects(beatTime * countdown.Length);
+        foreach (string text in countdown)
+        {
+            _centerScreenCountdown.ShowText(text, beatTime);
+            await this.WaitSeconds(beatTime);
+        }
 
         // Enable all participants.
         foreach (Scientist participant in _participants)
         {
             participant.ProcessMode = ProcessModeEnum.Inherit;
         }
+    }
+
+    // Turns on the same screen effects as mini-games. Mini-games build them up over the whole game, but here they reach
+    // full strength after the given time and stay there.
+    private void StartScreenEffects(float buildUpTime)
+    {
+        BeatBreathing.Instance.StartPulsing();
+        ColorDrift.Instance.WallColorOverride = _background.GetNode<ColorRect>("BackgroundColor").Color;
+        ColorDrift.Instance.Active = true;
+        LiquidWarp.Instance.Active = true;
+        CreateTween().TweenMethod(Callable.From<float>(SetScreenEffectStrength), 0.0f, 1.0f, buildUpTime);
+    }
+
+    private void SetScreenEffectStrength(float strength)
+    {
+        OtmScreenEffects.Instance.MiniGameProgress = strength;
+        _camera.SwayProgress = strength;
     }
 
     private void OnGameMusicCallback(OtmAudioManager.MusicCallbackData data)
@@ -122,7 +190,8 @@ public partial class SuddenDeath : Node2D
             {
                 HandleCountdown();
             }
-            else if (data.MarkerName == "MiniGameEnd")
+            // The music can loop past this marker during the tutorial too, before sudden death has started.
+            else if (data.MarkerName == "MiniGameEnd" && _started)
             {
                 float suddenDeathActive;
                 OtmAudioManager.Instance.GameMusicInstance.getParameterByName("SuddenDeathActive", out suddenDeathActive);
@@ -160,8 +229,14 @@ public partial class SuddenDeath : Node2D
     {
         base._ExitTree();
 
-        // In case this is removed before it ends normally, such as by leaving for the main menu.
+        // Screen effects are kept going until now, so that players never see them switch off. Sudden death is only removed
+        // once the screen is covered.
         BeatBreathing.Instance.StopPulsing();
+        ColorDrift.Instance.Active = false;
+        ColorDrift.Instance.WallColorOverride = null;
+        LiquidWarp.Instance.Active = false;
+        OtmScreenEffects.Instance.MiniGameProgress = 0.0f;
+        // In case this is removed before it ends normally, such as by leaving for the main menu.
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
         OtmPauseMenu.Instance.DisallowPause(this);
     }

@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://tojlilnglxyw" path="res://ui/mini_game_results.tscn" id="7_4lc7o"]
 [ext_resource type="PackedScene" uid="uid://dcxxyk4umcrw7" path="res://ui/single_winner_display.tscn" id="8_8kas3"]
 [ext_resource type="PackedScene" path="res://ui/double_winner_display.tscn" id="8_dblwin"]
-[ext_resource type="PackedScene" path="res://ui/flaming_center_screen_text.tscn" id="8_cstext"]
+[ext_resource type="PackedScene" path="res://ui/sudden_death_panel.tscn" id="8_sdpanel"]
 [ext_resource type="PackedScene" uid="uid://djkhtg47n3nw0" path="res://ui/modifier_selection.tscn" id="9_hilxt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jsssl"]
@@ -366,7 +366,7 @@ _data = {
 &"star_sheet_out": SubResource("Animation_8kas3")
 }
 
-[node name="MatchManager" type="Node2D" unique_id=1381656787 node_paths=PackedStringArray("_miniGameSelection", "_matchPlacement", "_starSheet", "_miniGameResults", "_resultsShadow", "_singleWinnerDisplay", "_doubleWinnerDisplay", "_centerScreenText", "_suddenDeathShadow", "_introduction", "_modifierSelection", "_matchFlowAnimPlayer")]
+[node name="MatchManager" type="Node2D" unique_id=1381656787 node_paths=PackedStringArray("_miniGameSelection", "_matchPlacement", "_starSheet", "_miniGameResults", "_resultsShadow", "_singleWinnerDisplay", "_doubleWinnerDisplay", "_suddenDeathPanel", "_introduction", "_modifierSelection", "_matchFlowAnimPlayer")]
 script = ExtResource("1_5j2v8")
 _miniGameSelection = NodePath("CanvasLayer/MiniGameSelection")
 _matchPlacement = NodePath("MatchPlacement")
@@ -375,8 +375,7 @@ _miniGameResults = NodePath("CanvasLayer/MiniGameResults")
 _resultsShadow = NodePath("CanvasLayer/ResultsShadow")
 _singleWinnerDisplay = NodePath("CanvasLayer/SingleWinnerDisplay")
 _doubleWinnerDisplay = NodePath("CanvasLayer/DoubleWinnerDisplay")
-_centerScreenText = NodePath("CanvasLayer/CenterScreenText")
-_suddenDeathShadow = NodePath("CanvasLayer/SuddenDeathShadow")
+_suddenDeathPanel = NodePath("SuddenDeathPanel")
 _introduction = NodePath("Introduction")
 _modifierSelection = NodePath("CanvasLayer/ModifierSelection")
 _matchFlowAnimPlayer = NodePath("MatchFlowAnimationPlayer")
@@ -410,19 +409,6 @@ offset_bottom = 1080.0
 offset_top = 1080.0
 offset_bottom = 1080.0
 
-[node name="SuddenDeathShadow" type="ColorRect" parent="CanvasLayer"]
-modulate = Color(1, 1, 1, 0)
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 0.6)
-
-[node name="CenterScreenText" parent="CanvasLayer" instance=ExtResource("8_cstext")]
-mouse_filter = 2
-
 [node name="SingleWinnerDisplay" parent="CanvasLayer" unique_id=1501374277 instance=ExtResource("8_8kas3")]
 visible = false
 
@@ -439,6 +425,8 @@ offset_bottom = 1080.001
 offset_top = -1080.0
 offset_right = 1920.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_vw4lq")
+
+[node name="SuddenDeathPanel" parent="." instance=ExtResource("8_sdpanel")]
 
 [node name="MatchFlowAnimationPlayer" type="AnimationPlayer" parent="." unique_id=800837521]
 libraries/ = SubResource("AnimationLibrary_8kas3")

@@ -11,7 +11,7 @@ uniform sampler2D screen_texture : hint_screen_texture, filter_nearest, repeat_d
 
 // How much the wall drifts. 0 keeps it plain, 1 drifts it as much as everything else.
 uniform float wall_amount : hint_range(0.0, 1.0) = 0.5;
-// Must match the colour in mini_game_background.tscn.
+// Must match the colour in mini_game_background.tscn. ColorDrift.WallColorOverride replaces it for other backgrounds.
 uniform vec3 wall_color : source_color = vec3(0.78431374, 0.7019608, 0.6039216);
 // How different a colour has to be from the wall to start drifting, and to drift fully.
 uniform float wall_tolerance_start : hint_range(0.0, 0.5) = 0.02;

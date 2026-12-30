@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="1_bg"]
+
+[node name="SuddenDeathBackground" instance=ExtResource("1_bg")]
+
+[node name="BackgroundColor" parent="." index="0"]
+color = Color(0.42, 0.03, 0.08, 1)

@@ -24,25 +24,15 @@ public partial class MatchManager : Node2D
     private SingleWinnerDisplay _singleWinnerDisplay;
     [Export]
     private DoubleWinnerDisplay _doubleWinnerDisplay;
-    // Announces sudden death over the star sheet.
+    // Announces sudden death, and covers the screen while it loads.
     [Export]
-    private CenterScreenCountdown _centerScreenText;
-    // Darkens the star sheet behind the sudden death announcement.
-    [Export]
-    private ColorRect _suddenDeathShadow;
+    private SuddenDeathPanel _suddenDeathPanel;
     [Export]
     private Introduction _introduction;
     [Export]
     private ModifierSelection _modifierSelection;
     [Export]
     private AnimationPlayer _matchFlowAnimPlayer;
-
-    // "SUDDEN DEATH" moves in and out over this many beats, like the mini-game countdowns,
-    // and holds in the center for this many extra seconds in between.
-    private const float SUDDEN_DEATH_ANNOUNCEMENT_BEATS = 2.0f;
-    private const float SUDDEN_DEATH_ANNOUNCEMENT_HOLD = 1.5f;
-    // How long the star sheet takes to darken behind the announcement. How dark it gets is the shadow's color.
-    private const float SUDDEN_DEATH_SHADOW_FADE_TIME = 0.25f;
 
     private MatchData _matchData;
     // How many players win the current match: one in a single game or a tournament's final match, two in other tournament matches.
@@ -205,34 +195,31 @@ public partial class MatchManager : Node2D
         int spotsLeft = _winnerCount - _matchData.Employees.Count(data => data.TotalPoints > tiedPoints);
         bool suddenDeathNeeded = tiedPlayers.Count > spotsLeft;
 
-        // Announce sudden death on the star sheet before leaving it.
+        // Cover the star sheet.
         if (suddenDeathNeeded)
         {
             OTMLogger.Instance.Info(this, $"{tiedPlayers.Count} players tied for {spotsLeft} winning spot(s). Starting sudden death.");
-            await _starSheet.HighlightRows(_matchData, tiedPlayers);
-            float announcementTime = SUDDEN_DEATH_ANNOUNCEMENT_BEATS * OtmAudioManager.Instance.GetBeatTime();
-            // The star sheet stays darkened until the black panel covers it.
-            Tween shadowTween = CreateTween();
-            shadowTween.TweenProperty(_suddenDeathShadow, "modulate", Colors.White, SUDDEN_DEATH_SHADOW_FADE_TIME);
-            _centerScreenText.ShowText("SUDDEN DEATH", announcementTime, SUDDEN_DEATH_ANNOUNCEMENT_HOLD);
-            await this.WaitSeconds(announcementTime + SUDDEN_DEATH_ANNOUNCEMENT_HOLD);
+            await _suddenDeathPanel.RiseIn();
+        }
+        else
+        {
+            _matchFlowAnimPlayer.Play("black_panel_in");
+            await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         }
 
-        _matchFlowAnimPlayer.Play("black_panel_in");
-        await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         _miniGameResults.Visible = false;
         _resultsShadow.Modulate = new Color(0.0f, 0.0f, 0.0f, 0.0f);
         _starSheet.Visible = false;
-        _suddenDeathShadow.Modulate = Colors.Transparent;
 
         if (suddenDeathNeeded)
         {
             SuddenDeath suddenDeath = _suddenDeathScene.Instantiate<SuddenDeath>();
             this.AddChild(suddenDeath);
             suddenDeath.InitializeSuddenDeath(_matchData, tiedPlayers, spotsLeft);
-            _matchFlowAnimPlayer.Play("black_panel_out");
-            // Owned by the sudden death, so it waits out a pause and is dropped if the players leave for the main menu.
-            await suddenDeath.WaitSeconds(1.0f);
+            await _suddenDeathPanel.Linger();
+            // The tutorial starts while the panel is still on its way out, like it does for mini-games.
+            _ = _suddenDeathPanel.RiseOut();
+            await suddenDeath.PlayTutorial();
             suddenDeath.StartSuddenDeath();
             await ToSignal(suddenDeath, SuddenDeath.SignalName.GameFinished);
             _matchFlowAnimPlayer.Play("black_panel_in");

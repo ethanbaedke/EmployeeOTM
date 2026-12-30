@@ -8,6 +8,26 @@
 shader = ExtResource("2_cdpvo")
 shader_parameter/blur_amount = 0.0
 
+[sub_resource type="LabelSettings" id="LabelSettings_sd_name"]
+font = ExtResource("3_0t0gy")
+font_size = 56
+font_color = Color(1, 0.86, 0.25, 1)
+outline_size = 12
+outline_color = Color(0.86, 0.16, 0.1, 1)
+shadow_size = 12
+shadow_color = Color(0.2, 0.06, 0.05, 1)
+shadow_offset = Vector2(2, 3)
+
+[sub_resource type="LabelSettings" id="LabelSettings_sd_desc"]
+font = ExtResource("3_0t0gy")
+font_size = 32
+font_color = Color(1, 0.86, 0.25, 1)
+outline_size = 8
+outline_color = Color(0.86, 0.16, 0.1, 1)
+shadow_size = 8
+shadow_color = Color(0.2, 0.06, 0.05, 1)
+shadow_offset = Vector2(1, 2)
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wyug6"]
 bg_color = Color(0.41960785, 0.35686275, 0.29411766, 1)
 border_width_left = 10
@@ -15,6 +35,14 @@ border_width_top = 10
 border_width_right = 10
 border_width_bottom = 10
 border_color = Color(0.16862746, 0.14901961, 0.12941177, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sd_panel"]
+bg_color = Color(0.58, 0.05, 0.1, 1)
+border_width_left = 10
+border_width_top = 10
+border_width_right = 10
+border_width_bottom = 10
+border_color = Color(1, 0.5, 0.08, 1)
 
 [node name="MiniGameTutorial" type="Control" unique_id=858250490 node_paths=PackedStringArray("_nameLabel", "_descriptionLabel", "_tutorialViewport", "_tutorialContainer", "_colorRect")]
 layout_mode = 3
@@ -25,10 +53,13 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_rpkuw")
 _nameLabel = NodePath("CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer/Label")
-_descriptionLabel = NodePath("CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer/Label2")
+_descriptionLabel = NodePath("CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer/DescriptionMargin/Label2")
 _tutorialViewport = NodePath("CanvasLayer/PanelContainer/HBoxContainer/TutorialViewportContainer/TutorialViewport")
 _tutorialContainer = NodePath("CanvasLayer/PanelContainer")
 _colorRect = NodePath("CanvasLayer/ColorRect")
+_suddenDeathNameSettings = SubResource("LabelSettings_sd_name")
+_suddenDeathDescriptionSettings = SubResource("LabelSettings_sd_desc")
+_suddenDeathPanelStyle = SubResource("StyleBoxFlat_sd_panel")
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1241703869]
 
@@ -61,21 +92,25 @@ layout_mode = 2
 [node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/PanelContainer/HBoxContainer" unique_id=1977567962]
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
 
 [node name="Label" type="Label" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer" unique_id=1955008213]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_vertical = 3
 theme_override_fonts/font = ExtResource("3_0t0gy")
 theme_override_font_sizes/font_size = 48
 text = "Mini-Game Title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Label2" type="Label" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer" unique_id=1991484314]
+[node name="DescriptionMargin" type="MarginContainer" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer"]
 layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+
+[node name="Label2" type="Label" parent="CanvasLayer/PanelContainer/HBoxContainer/VBoxContainer/DescriptionMargin" unique_id=1991484314]
+layout_mode = 2
 theme_override_fonts/font = ExtResource("3_0t0gy")
 theme_override_font_sizes/font_size = 32
 text = "Mini-Game Description"

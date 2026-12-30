@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://minigames/sudden_death/SuddenDeathTutorial.cs" id="1_script"]
+[ext_resource type="PackedScene" path="res://minigames/sudden_death/sudden_death_background.tscn" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://cqn5fb4oh63yh" path="res://entities/disappearing_platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
+[ext_resource type="PackedScene" path="res://minigames/sudden_death/lava.tscn" id="5_lava"]
+
+[node name="SuddenDeathTutorial" type="Node2D" node_paths=PackedStringArray("_scientist", "_camera", "_playerScientists")]
+script = ExtResource("1_script")
+_scientist = NodePath("Scientist")
+_camera = NodePath("Camera2D")
+_loopLength = 2.25
+_playerScientists = [NodePath("Scientist")]
+
+[node name="Background" parent="." instance=ExtResource("2_bg")]
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(0, 30)
+
+[node name="DisappearingPlatform" parent="." instance=ExtResource("3_platform")]
+
+[node name="DisappearingPlatform2" parent="." instance=ExtResource("3_platform")]
+position = Vector2(-114.6875, 0)
+
+[node name="DisappearingPlatform3" parent="." instance=ExtResource("3_platform")]
+position = Vector2(114.6875, 0)
+
+[node name="DisappearingPlatform4" parent="." instance=ExtResource("3_platform")]
+position = Vector2(-229.375, 0)
+
+[node name="DisappearingPlatform5" parent="." instance=ExtResource("3_platform")]
+position = Vector2(229.375, 0)
+
+[node name="DisappearingPlatform6" parent="." instance=ExtResource("3_platform")]
+position = Vector2(-344.0625, 0)
+
+[node name="DisappearingPlatform7" parent="." instance=ExtResource("3_platform")]
+position = Vector2(344.0625, 0)
+
+[node name="Scientist" parent="." instance=ExtResource("4_scientist")]
+position = Vector2(0, -32)
+
+[node name="Lava" parent="." instance=ExtResource("5_lava")]
+position = Vector2(0, 170)
