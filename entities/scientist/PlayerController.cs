@@ -48,6 +48,7 @@ public partial class PlayerController : ScientistController
 		{
 			actionStates.Clear();
 			TryGetScientist()?.SetMovementDirection(0.0f);
+			TryGetScientist()?.ReleaseJump();
 		}
 	}
 
@@ -106,6 +107,10 @@ public partial class PlayerController : ScientistController
 		if (action == Settings.InputAction.JUMP && @event.IsPressed() && actionStates[Settings.InputAction.JUMP] == false)
 		{
 			scientist.Jump(true, 0.0f);
+		}
+		else if (action == Settings.InputAction.JUMP && @event.IsPressed() == false)
+		{
+			scientist.ReleaseJump();
 		}
 
 		actionStates[action] = @event.IsPressed();

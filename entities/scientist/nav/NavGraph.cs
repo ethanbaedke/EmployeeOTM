@@ -457,8 +457,7 @@ public class NavGraph
             float direction = AIController.SteerToward(aimX - x, vx, (float)Scientist.MAX_AIR_ACCELERATION, AIController.BRAKE_MARGIN);
 
             // The takeoff frame still moves with ground acceleration, since IsOnFloor lags a frame.
-            float acceleration = (float)Scientist.HorizontalAcceleration(t == 0.0f, direction, vx);
-            vx = Mathf.MoveToward(vx, direction * (float)Scientist.MAX_GROUND_SPEED, acceleration * dt);
+            vx = Scientist.StepHorizontalVelocity(t == 0.0f, direction, vx, dt);
             vy = Mathf.MoveToward(vy, (float)Scientist.MAX_FALL_SPEED, (float)Scientist.GRAVITY * dt);
             float prevY = y;
             x += vx * dt;

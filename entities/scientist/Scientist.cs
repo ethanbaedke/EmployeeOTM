@@ -75,16 +75,38 @@ public partial class Scientist : CharacterBody2D
     private float _baseNameOffsetBottom;
 
 	public const double MAX_GROUND_SPEED = 750.0f;
-	public const double MAX_GROUND_ACCELERATION = 10000.0f;
+	// How quickly speed builds toward the maximum, both on the ground and in the air.
+	public const double MAX_GROUND_ACCELERATION = 6000.0f;
 	public const double MAX_GROUND_DECELERATION = 20000.0f;
 	const double MAX_GROUND_TURN_ACCELERATION = 50000.0f;
+	// How quickly scientists stop and turn in the air.
 	public const double MAX_AIR_ACCELERATION = 8000.0f;
 	public const double MAX_FALL_SPEED = 1500.0f;
 	public const double GRAVITY = 5000.0f;
 	const double KNOCKBACK_DURATION = 0.3f;
+	// Everyone in a collision is knocked back at least this fast, however slowly they ran into each other.
+	private const float MIN_KNOCKBACK_SPEED = 800.0f;
+	private const float MIN_KNOCKBACK_RISE_SPEED = 400.0f;
+	// How fast a scientist is knocked back compared to how fast the other one ran into them.
+	private const float KNOCKBACK_SPEED_FACTOR = 1.5f;
+	private const float KNOCKBACK_RISE_FACTOR = 0.5f;
+	// Seconds before the same two scientists can knock each other back again, so one collision only counts once.
+	private const float KNOCKBACK_COOLDOWN = 0.1f;
 
 	public const double JUMP_FORCE = 1200.0f;
 	public const double JUMP_HOLD_FORCE = 2000.0f;
+	// Letting go of jump slows the rise to this speed, so the sooner it's let go, the lower the jump.
+	private const float JUMP_RELEASE_SPEED = 300.0f;
+	// Letting go sooner than this many seconds into a jump makes no difference, so even the quickest tap is a real hop.
+	private const float MIN_JUMP_TIME = 0.05f;
+	// Seconds after leaving the ground that scientists can still jump.
+	private const float COYOTE_TIME = 0.1f;
+	// Seconds before landing that a jump can be pressed, to happen on landing.
+	private const float JUMP_BUFFER_TIME = 0.1f;
+
+
+	// Seconds the side profile stays after input stops, so it doesn't flash to the front between pressing left and right.
+	private const float FACE_FRONT_DELAY = 0.08f;
 
 	public EmployeeData HeldEmployeeData = null;
 
@@ -92,12 +114,32 @@ public partial class Scientist : CharacterBody2D
 	private PackedScene _aiControllerScene = GD.Load<PackedScene>("res://entities/scientist/AIController.tscn");
 
 	private float _movement_direction = 0.0f;
-	private float _collision_cooldown = 0.0f;
+	// Who this scientist last knocked back or was knocked back by, and how long until that can happen again.
+	private Scientist _knockbackPartner = null;
+	private float _knockbackCooldown = 0.0f;
+	// The velocity going into the last move. Running into something stops a scientist, so this is how fast it was hit.
+	private Vector2 _impactVelocity = Vector2.Zero;
 	private Vector2 _knockback_velocity = Vector2.Zero;
 	private float _knockback_timer = 0.0f;
     private bool _ignoreInput = false;
     private bool _movementLocked = false;
     private bool _readyToUnstun = false;
+
+	// Time left to jump after leaving the ground. Full while on the ground.
+	private float _coyoteTimer = 0.0f;
+	// Time left for a jump pressed in the air to happen on landing.
+	private float _jumpBufferTimer = 0.0f;
+	// Whether the scientist is rising from a jump that hasn't been cut short.
+	private bool _jumpRising = false;
+	private bool _jumpReleased = false;
+	private float _jumpTime = 0.0f;
+
+	private CompressedTexture2D _frontTexture = null;
+	// Faces right. Null if the skin has none, which leaves the scientist facing the front.
+	private CompressedTexture2D _sideTexture = null;
+	// -1 for left, 1 for right, 0 for the front.
+	private int _facing = 0;
+	private float _faceFrontTimer = 0.0f;
 
 	public void InitializeScientist(EmployeeData employeeData, Dictionary<MatchData.MatchModifier, int> matchModifiers)
 	{
@@ -132,8 +174,7 @@ public partial class Scientist : CharacterBody2D
     public void ApplyAppearance(CompressedTexture2D texture, EmployeeColor employeeColor)
     {
         _appearanceColor = employeeColor;
-        Sprite.Texture = texture;
-        _afterimages.Texture = texture;
+        SetTexture(texture);
         ShaderMaterial shaderMat = Sprite.Material as ShaderMaterial;
         shaderMat.SetShaderParameter("primary", employeeColor.PrimaryColor);
         shaderMat.SetShaderParameter("secondary", employeeColor.SecondaryColor);
@@ -249,6 +290,12 @@ public partial class Scientist : CharacterBody2D
     public void SetIgnoreInput(bool value)
     {
         _ignoreInput = value;
+        if (value)
+        {
+            // Controllers may not send another direction while a stick is held still.
+            _movement_direction = 0.0f;
+            _jumpBufferTimer = 0.0f;
+        }
     }
 
     public void SetMovementLocked(bool value)
@@ -271,8 +318,49 @@ public partial class Scientist : CharacterBody2D
     {
         HeldEmployeeData.EmployeeTexture = texture;
 
-        Sprite.Texture = HeldEmployeeData.EmployeeTexture;
-        _afterimages.Texture = HeldEmployeeData.EmployeeTexture;
+        SetTexture(texture);
+    }
+
+    // Expects the front texture of a skin.
+    private void SetTexture(CompressedTexture2D frontTexture)
+    {
+        _frontTexture = frontTexture;
+        _sideTexture = GameManager.GetSideTexture(frontTexture);
+        ShowFacing();
+    }
+
+    // Faces the direction being pressed, whichever way the scientist is really moving.
+    private void UpdateFacing(double delta)
+    {
+        int facing = Mathf.Sign(_movement_direction);
+        if (facing != 0)
+        {
+            _faceFrontTimer = FACE_FRONT_DELAY;
+        }
+        else if (_faceFrontTimer > 0.0f)
+        {
+            _faceFrontTimer -= (float)delta;
+            return;
+        }
+
+        if (facing != _facing)
+        {
+            _facing = facing;
+            ShowFacing();
+        }
+    }
+
+    private void ShowFacing()
+    {
+        bool showSide = _facing != 0 && _sideTexture != null;
+        CompressedTexture2D texture = showSide ? _sideTexture : _frontTexture;
+        float mirror = showSide && _facing < 0 ? -1.0f : 1.0f;
+
+        Sprite.Texture = texture;
+        // Mirrored with the scale, since the sprite's outline doesn't work with FlipH.
+        Sprite.Scale = new Vector2(Mathf.Abs(Sprite.Scale.X) * mirror, Sprite.Scale.Y);
+        _afterimages.Texture = texture;
+        ((ShaderMaterial)_afterimages.Material).SetShaderParameter("mirror", mirror);
     }
 
     public void UpdateName(string playerName)
@@ -319,7 +407,7 @@ public partial class Scientist : CharacterBody2D
 
         if (_baseSpriteScale == null)
         {
-            _baseSpriteScale = Sprite.Scale;
+            _baseSpriteScale = Sprite.Scale.Abs();
             _baseSpritePosition = Sprite.Position;
             _baseNameOffsetTop = _nameLabel.OffsetTop;
             _baseNameOffsetBottom = _nameLabel.OffsetBottom;
@@ -331,6 +419,7 @@ public partial class Scientist : CharacterBody2D
         float baseHeight = Sprite.Texture.GetHeight() * baseScale.Y;
         float growth = baseHeight * (scale - 1.0f);
         Sprite.Scale = baseScale * scale;
+        ShowFacing();
         Sprite.Position = _baseSpritePosition - new Vector2(0.0f, growth / 2.0f);
         _afterimages.Position = Sprite.Position;
         ((ShaderMaterial)_afterimages.Material).SetShaderParameter("size", scale);
@@ -353,6 +442,10 @@ public partial class Scientist : CharacterBody2D
 		_movement_direction = dir;
 	}
 
+	/// <summary>
+	/// Call with isInitialJump when jump is pressed, then without it for as long as jump is held.
+	/// A jump pressed just after leaving the ground still happens, and one pressed just before landing happens on landing.
+	/// </summary>
 	public void Jump(bool isInitialJump, double delta)
 	{
         if (_ignoreInput || ProcessMode == ProcessModeEnum.Disabled)
@@ -360,21 +453,80 @@ public partial class Scientist : CharacterBody2D
             return;
         }
 
-		if (isInitialJump && IsOnFloor())
+		if (isInitialJump)
 		{
-			this.Velocity = new Vector2(this.Velocity.X,-(float)JUMP_FORCE);  //this is the very first time the user is hitting the jump button, apply beginning jump force
-            if (SoundEffectsMuted == false)
-            {
-                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Jump);
-            }
-        }
-
+			_jumpReleased = false;
+			if (_coyoteTimer > 0.0f)
+			{
+				StartJump();
+			}
+			else
+			{
+				_jumpBufferTimer = JUMP_BUFFER_TIME;
+			}
+		}
 		else if (this.Velocity.Y < 0) 
 		{ 
 			this.Velocity = new Vector2(this.Velocity.X, this.Velocity.Y - (float)JUMP_HOLD_FORCE * (float)delta); //the user is holding jump, slowly decrease their vertical velocity until they hit the peak of their jump
 		}
 	}
 
+	/// <summary>Call when jump is let go, to cut the jump short.</summary>
+	public void ReleaseJump()
+	{
+		_jumpReleased = true;
+	}
+
+	private void StartJump()
+	{
+		Velocity = new Vector2(Velocity.X, -(float)JUMP_FORCE);
+		_coyoteTimer = 0.0f;
+		_jumpBufferTimer = 0.0f;
+		_jumpRising = true;
+		_jumpTime = 0.0f;
+		if (SoundEffectsMuted == false)
+		{
+			OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Jump);
+		}
+	}
+
+	// Slows the rise once jump has been let go.
+	private void UpdateJumpRelease(double delta)
+	{
+		if (_jumpRising == false)
+		{
+			return;
+		}
+
+		_jumpTime += (float)delta;
+		if (Velocity.Y >= 0.0f)
+		{
+			_jumpRising = false;
+		}
+		else if (_jumpReleased && _jumpTime >= MIN_JUMP_TIME)
+		{
+			Velocity = new Vector2(Velocity.X, Mathf.Max(Velocity.Y, -JUMP_RELEASE_SPEED));
+			_jumpRising = false;
+		}
+	}
+
+	// Call after moving. Does a jump that was pressed just before landing.
+	private void UpdateJumpTimers(double delta)
+	{
+		if (IsOnFloor())
+		{
+			_coyoteTimer = COYOTE_TIME;
+			if (_jumpBufferTimer > 0.0f)
+			{
+				StartJump();
+			}
+		}
+		else
+		{
+			_coyoteTimer -= (float)delta;
+		}
+		_jumpBufferTimer -= (float)delta;
+	}
 	public ScientistController TryGetController()
 	{
 		ScientistController controller = null;
@@ -400,6 +552,12 @@ public partial class Scientist : CharacterBody2D
 	public override void _Ready()
 	{
 		base._Ready();
+
+		// Scientists without employee data may not have been given a skin.
+		if (_frontTexture == null)
+		{
+			SetTexture((CompressedTexture2D)Sprite.Texture);
+		}
 
 		// Move the offsets rather than the position, which would stop the label from resizing to fit its text.
 		_nameLabel.OffsetLeft += _nameOffset.X;
@@ -465,24 +623,30 @@ public partial class Scientist : CharacterBody2D
 
 	public override void _PhysicsProcess(double delta)
 	{
+        UpdateFacing(delta);
+
         if (_movementLocked)
         {
             Velocity = Vector2.Zero;
+            _impactVelocity = Vector2.Zero;
             _runDust.Emitting = false;
             _afterimages.Emitting = false;
             MoveAndSlide();
+            _jumpBufferTimer = 0.0f;
+            UpdateJumpTimers(delta);
             return;
         }
 
 		// Apply gravity.
 		ApplyGravity(delta);
+		UpdateJumpRelease(delta);
 
 		// Apply movement direction.
 		ApplyHorizontalMovement(delta);
 
 
-		if (_collision_cooldown > 0)
-			_collision_cooldown -= (float)delta;
+		if (_knockbackCooldown > 0)
+			_knockbackCooldown -= (float)delta;
 
 		if (_knockback_timer > 0)
 		{
@@ -501,6 +665,7 @@ public partial class Scientist : CharacterBody2D
 
 		bool wasOnFloor = IsOnFloor();
 		float fallSpeed = Velocity.Y;
+		_impactVelocity = Velocity;
 		MoveAndSlide();
 
 		if (wasOnFloor == false && IsOnFloor() && fallSpeed >= LAND_DUST_MIN_FALL_SPEED)
@@ -520,6 +685,9 @@ public partial class Scientist : CharacterBody2D
 		_afterimages.Emitting = afterimageStrength > 0.0f && Velocity.Length() >= AFTERIMAGE_MIN_SPEED;
 		((ShaderMaterial)_afterimages.Material).SetShaderParameter("strength", afterimageStrength);
 
+		// Before collisions, so being knocked back isn't replaced by a jump.
+		UpdateJumpTimers(delta);
+
 		//check for collisions between scientists
 		CollisionDetection();
 	}
@@ -531,35 +699,32 @@ public partial class Scientist : CharacterBody2D
 
 	private void ApplyHorizontalMovement(double delta)
 	{
-		double targetSpeed = MAX_GROUND_SPEED * _movement_direction;
-		double acceleration = HorizontalAcceleration(IsOnFloor(), _movement_direction, Velocity.X);
-		Velocity = Velocity.MoveToward(
-			new Vector2((float)targetSpeed, Velocity.Y),
-			(float)acceleration * (float)delta
-		);
+		Velocity = new Vector2(StepHorizontalVelocity(IsOnFloor(), _movement_direction, Velocity.X, (float)delta), Velocity.Y);
 	}
 
-	// Public for NavGraph's jump trace.
-	public static double HorizontalAcceleration(bool onFloor, float direction, float velocityX)
+	// The horizontal velocity after moving in the given direction for a moment. Public for NavGraph's jump trace.
+	public static float StepHorizontalVelocity(bool onFloor, float direction, float velocityX, float delta)
 	{
-		if (onFloor == false)
-		{
-			return MAX_AIR_ACCELERATION;
-		}
-		if (Mathf.IsZeroApprox(direction))
+		float targetSpeed = (float)MAX_GROUND_SPEED * direction;
+		bool stopping = Mathf.IsZeroApprox(direction);
+		bool turning = velocityX * direction < 0.0f;
+
+		if (onFloor && stopping)
 		{
 			// Stop quickly when no direction is pressed.
-			return MAX_GROUND_DECELERATION;
+			return Mathf.MoveToward(velocityX, 0.0f, (float)MAX_GROUND_DECELERATION * delta);
 		}
-		if (velocityX * direction < 0)
+		if (onFloor && turning)
 		{
-			// Turn quickly when pressing the opposite direction.
-			return MAX_GROUND_TURN_ACCELERATION;
+			// Turn quickly when pressing the opposite direction. Only down to a stop, so turning isn't a faster way to build speed.
+			return Mathf.MoveToward(velocityX, 0.0f, (float)MAX_GROUND_TURN_ACCELERATION * delta);
 		}
-		// Preserve normal acceleration from a stop.
-		return MAX_GROUND_ACCELERATION;
+		if (onFloor == false && (stopping || turning || Mathf.Abs(velocityX) > Mathf.Abs(targetSpeed)))
+		{
+			return Mathf.MoveToward(velocityX, targetSpeed, (float)MAX_AIR_ACCELERATION * delta);
+		}
+		return Mathf.MoveToward(velocityX, targetSpeed, (float)MAX_GROUND_ACCELERATION * delta);
 	}
-
 	private void CollisionDetection()
 	{
 		for (int i = 0; i < GetSlideCollisionCount(); i++)
@@ -582,45 +747,58 @@ public partial class Scientist : CharacterBody2D
                         otherScientist.Stun();
                     }
                     EmitSignal(SignalName.ScientistCollided, otherScientist);
-					CalculateCollision(otherScientist);
+					CalculateCollision(otherScientist, normal.X);
 				}
 			}
 		}
 	}
 
-	private void CalculateCollision(Scientist otherScientist)
+	// Knocks both scientists away from each other. The faster one ran into the other, the harder the other is launched.
+	private void CalculateCollision(Scientist otherScientist, float normalX)
 	{
-		if (_collision_cooldown > 0)
+		// One collision can be reported several times, and by both scientists.
+		if ((_knockbackCooldown > 0.0f && _knockbackPartner == otherScientist)
+			|| (otherScientist._knockbackCooldown > 0.0f && otherScientist._knockbackPartner == this))
+		{
 			return;
+		}
 
-		Vector2 toOther = otherScientist.GlobalPosition - GlobalPosition;
+		// The normal points from the other scientist to this one.
+		float away = Mathf.Sign(normalX);
+		float speed = Mathf.Max(0.0f, -_impactVelocity.X * away);
+		float otherSpeed = Mathf.Max(0.0f, otherScientist._impactVelocity.X * away);
+		ApplyCollisionKnockback(away, otherSpeed);
+		otherScientist.ApplyCollisionKnockback(-away, speed);
 
-		if (Mathf.IsZeroApprox(Velocity.X))
-			return;
-
-		if (Mathf.Sign(Velocity.X) != Mathf.Sign(toOther.X))
-			return;
-
-		Vector2 bounceDirection = (GlobalPosition - otherScientist.GlobalPosition).Normalized();
-
-		float collisionSpeed = Mathf.Abs(Velocity.X);
-		float bounceForce = collisionSpeed * 1.5f;
-
-		// Small bounce for the runner.
-		KnockBack(bounceDirection.X * 800.0f, -400.0f);
-
-		// Big launch for the other Scientist.
-		otherScientist.KnockBack(-bounceDirection.X * bounceForce, -bounceForce * 0.5f);
-
-		_collision_cooldown = 0.1f;
+		_knockbackPartner = otherScientist;
+		_knockbackCooldown = KNOCKBACK_COOLDOWN;
+		otherScientist._knockbackPartner = this;
+		otherScientist._knockbackCooldown = KNOCKBACK_COOLDOWN;
 	}
 
+	private void ApplyCollisionKnockback(float direction, float hitSpeed)
+	{
+		// Scientists who are already flying from a knockback don't launch others even harder.
+		float launchSpeed = Mathf.Min(hitSpeed, (float)MAX_GROUND_SPEED) * KNOCKBACK_SPEED_FACTOR;
+		KnockBack(
+			direction * Mathf.Max(launchSpeed, MIN_KNOCKBACK_SPEED),
+			-Mathf.Max(launchSpeed * KNOCKBACK_RISE_FACTOR, MIN_KNOCKBACK_RISE_SPEED));
+	}
 	/// <summary>
 	/// Knocks the scientist away like a collision does: pushed sideways at speedX, slowing over KNOCKBACK_DURATION,
 	/// and its vertical velocity set to velocityY.
 	/// </summary>
 	public void KnockBack(float speedX, float velocityY)
 	{
+		// Otherwise it would be held back and only happen once the scientist is unlocked.
+		if (_movementLocked)
+		{
+			return;
+		}
+
+		// Scientists can't jump out of a knockback, and letting go of jump doesn't weaken it.
+		_coyoteTimer = 0.0f;
+		_jumpRising = false;
 		_knockback_velocity = new Vector2(speedX, 0.0f);
 		Velocity = new Vector2(Velocity.X, velocityY);
 		_knockback_timer = (float)KNOCKBACK_DURATION;

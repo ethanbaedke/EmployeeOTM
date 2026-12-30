@@ -37,15 +37,6 @@ public partial class UnhingedCoworkerTutorial : MiniGameTutorialScene
     private const float JUMP_DISTANCE = 260.0f;
     // Seconds after landing from the first knockback before the joke teller runs again.
     private const float RECOVER_TIME = 0.15f;
-    // The real game's knockback when a scientist running at this speed bumps into another: the runner bounces
-    // back a little, and the one they hit is launched. Applied here as if each hitter ran into the joke teller.
-    // (The bump itself doesn't reliably knock back, since moving into the other scientist has already stopped
-    // the runner's sideways movement by the time the knockback is worked out.)
-    private const float HITTER_SPEED = 750.0f;
-    private const float RUNNER_BOUNCE_SPEED = 800.0f;
-    private const float RUNNER_BOUNCE_VELOCITY_Y = -400.0f;
-    private const float LAUNCH_SPEED_FACTOR = 1.5f;
-
     // Like the real game.
     private const float SWEAR_EFFECT_OFFSET_Y = -110.0f;
     private const float SWEAR_TRICKLE_INTERVAL = 0.5f;
@@ -167,7 +158,7 @@ public partial class UnhingedCoworkerTutorial : MiniGameTutorialScene
         }
     }
 
-    // A hitter knocks the joke teller back. The bump also stuns the hitter (the real game does that part).
+    // A hitter bumps into the joke teller. The bump itself knocks both back and stuns the hitter, like in the real game.
     private void OnCollided(Scientist hitter, Scientist other)
     {
         if (other != _jokeTeller)
@@ -178,26 +169,22 @@ public partial class UnhingedCoworkerTutorial : MiniGameTutorialScene
         if (hitter == _firstHitter && _firstHitDone == false && _phase == Phase.FirstRun)
         {
             _firstHitDone = true;
-            KnockBackJokeTeller(hitter);
+            StopRunning(hitter);
             _phase = Phase.FirstKnockback;
         }
         else if (hitter == _secondHitter && _secondHitDone == false && _phase == Phase.SecondJump)
         {
             _secondHitDone = true;
-            KnockBackJokeTeller(hitter);
+            StopRunning(hitter);
             _phase = Phase.SecondKnockback;
         }
     }
 
-    private void KnockBackJokeTeller(Scientist hitter)
+    private void StopRunning(Scientist hitter)
     {
-        hitter.KnockBack(-RUNNER_BOUNCE_SPEED, RUNNER_BOUNCE_VELOCITY_Y);
-        float launchSpeed = HITTER_SPEED * LAUNCH_SPEED_FACTOR;
-        _jokeTeller.KnockBack(launchSpeed, -launchSpeed * 0.5f);
         hitter.SetMovementDirection(0.0f);
         _jokeTeller.SetMovementDirection(0.0f);
     }
-
     private void UpdateCamera()
     {
         // Set every frame, since the viewport may not have its final size yet when the scene starts.

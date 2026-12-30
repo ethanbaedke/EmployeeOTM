@@ -7,13 +7,15 @@ shader_type canvas_item;
 uniform float strength : hint_range(0.0, 1.0) = 1.0;
 // Grows the afterimages along with an employee who is singled out.
 uniform float size = 1.0;
+// -1 flips the afterimages to face left, along with the employee.
+uniform float mirror = 1.0;
 uniform float dark_shade : hint_range(0.0, 1.0) = 0.5;
 uniform float middle_shade : hint_range(0.0, 1.0) = 0.8;
 
 varying vec4 particle_color;
 
 void vertex() {
-	VERTEX *= size;
+	VERTEX *= vec2(size * mirror, size);
 	particle_color = COLOR;
 }
 

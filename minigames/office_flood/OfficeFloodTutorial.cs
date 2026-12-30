@@ -38,6 +38,9 @@ public partial class OfficeFloodTutorial : MiniGameTutorialScene
     private const float PLATFORM_HALF_HEIGHT = 32.0f;
     // Scientists must be in the air at least this long before a touch down counts as landing.
     private const float MIN_AIR_TIME = 0.1f;
+    // How close to its landing spot the scientist must be before jumping again. Any farther and it could hit its head
+    // on the platform it's jumping to.
+    private const float LANDING_TOLERANCE = 6.0f;
 
     // Much faster than the real game's water, so it rises noticeably in the short loop. It starts just below the
     // bottom platform, rises fast enough to stay in view as the camera follows the scientist up, and slows down
@@ -113,7 +116,7 @@ public partial class OfficeFloodTutorial : MiniGameTutorialScene
         if (_climber.IsOnFloor())
         {
             _climber.SetMovementDirection(0.0f);
-            if (time - _jumpTime >= MIN_AIR_TIME)
+            if (time - _jumpTime >= MIN_AIR_TIME && WalkTo(targetX))
             {
                 _targetPlatform++;
                 if (_targetPlatform < _platforms.Length)
@@ -141,6 +144,17 @@ public partial class OfficeFloodTutorial : MiniGameTutorialScene
         float brakingDistance = speed * speed / (2.0f * (float)Scientist.MAX_AIR_ACCELERATION);
         float stopDistance = speed * remaining > 0.0f ? brakingDistance : 0.0f;
         _climber.SetMovementDirection(Mathf.Abs(remaining) > stopDistance ? Mathf.Sign(remaining) : 0.0f);
+    }
+
+    // Finishes getting to the landing spot on foot. Returns true once there.
+    private bool WalkTo(float targetX)
+    {
+        float speed = _climber.Velocity.X;
+        float remaining = targetX - _climber.GlobalPosition.X;
+        float brakingDistance = speed * speed / (2.0f * (float)Scientist.MAX_GROUND_DECELERATION);
+        float stopDistance = speed * remaining > 0.0f ? brakingDistance : 0.0f;
+        _climber.SetMovementDirection(Mathf.Abs(remaining) > Mathf.Max(stopDistance, LANDING_TOLERANCE) ? Mathf.Sign(remaining) : 0.0f);
+        return Mathf.Abs(remaining) <= LANDING_TOLERANCE;
     }
 
     private void UpdateCamera()

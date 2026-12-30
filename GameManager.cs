@@ -33,6 +33,25 @@ public partial class GameManager : Node2D
         GD.Load<CompressedTexture2D>("res://entities/scientist/skins/WFH-F-RGB.png"),
     };
 
+    // The side profile of each skin, facing right. Ordered to match EmployeeTextures.
+    private static CompressedTexture2D[] _employeeSideTextures =
+    {
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/Finance-S-RGB.png"),
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/Hair1-S-RGB.png"),
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/Hair2-S-RGB.png"),
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/Janitor-S-RGB.png"),
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/Sweater-S-RGB.png"),
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/Tie-S-RGB.png"),
+        GD.Load<CompressedTexture2D>("res://entities/scientist/skins/WFH-S-RGB.png"),
+    };
+
+    // The side profile of the skin with the given front texture, or null if there isn't one.
+    public static CompressedTexture2D GetSideTexture(CompressedTexture2D frontTexture)
+    {
+        int index = System.Array.IndexOf(EmployeeTextures, frontTexture);
+        return index == -1 ? null : _employeeSideTextures[index];
+    }
+
 	[Export] private MatchManager _matchManager;
 	[Export] private Attract _attract;
 	[Export] private PackedScene _lobbyScene;

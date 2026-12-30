@@ -240,14 +240,17 @@ public partial class MatchManager : Node2D
             suddenDeath.QueueFree();
         }
 
-        // Show match placement.
-        _matchPlacement.Visible = true;
-        _matchPlacement.ShowPlacement(_matchData);
-        _matchFlowAnimPlayer.Play("black_panel_out");
-        await this.WaitSeconds(2.0f);
-        _matchFlowAnimPlayer.Play("black_panel_in");
-        await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
-        _matchPlacement.Visible = false;
+        // Show match placement. Skipped when two players advance in a tournament, since only who advances matters.
+        if (_winnerCount == 1)
+        {
+            _matchPlacement.Visible = true;
+            _matchPlacement.ShowPlacement(_matchData);
+            _matchFlowAnimPlayer.Play("black_panel_out");
+            await this.WaitSeconds(2.0f);
+            _matchFlowAnimPlayer.Play("black_panel_in");
+            await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
+            _matchPlacement.Visible = false;
+        }
 
         // Show the winners.
         EmployeeData[] placement = _matchData.GetPlacement();
