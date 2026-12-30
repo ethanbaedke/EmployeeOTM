@@ -36,6 +36,7 @@ public partial class TournamentSetup : Control
     private const float SELECTOR_TWEEN_DURATION = 0.25f;
     private const float LINEUP_TWEEN_DURATION = 0.25f;
     private const float OPTIONS_FADE_DURATION = 0.15f;
+    private const float WINDOW_RESIZE_DURATION = 0.3f;
     // Space kept between the names of neighboring players.
     private const float LINEUP_NAME_GAP = 16.0f;
     // Nodes can't be scaled to exactly zero without breaking their transform.
@@ -46,18 +47,32 @@ public partial class TournamentSetup : Control
     [Signal]
     private delegate void SetupFinishedEventHandler(bool started);
 
+    // Holds the buttons and every step of customizing a player, and resizes to fit the one showing.
+    // Stays centered where it's placed in the scene.
+    [Export]
+    private RetroWindow _window;
+    // Room left on each side of what's in the window.
+    [Export]
+    private Vector2 _windowPadding = new Vector2(44.0f, 26.0f);
+    // How big the sprite and color selectors are, with their prompts.
+    [Export]
+    private Vector2 _selectorSize = new Vector2(480.0f, 362.0f);
+    // How big the confirmation is. A long name makes it wider.
+    [Export]
+    private Vector2 _confirmationSize = new Vector2(860.0f, 362.0f);
     // Ordered to match SetupOption.
     [Export]
     private MenuOptionLabel[] _optionLabels = new MenuOptionLabel[5];
     // Holds the buttons. Hidden while customizing a player, which happens in the same place.
     [Export]
     private Control _options;
-    // Holds the name prompt, text box and error message.
+    // Holds the name prompt, text box and error message. Anchored to the top of the window, so it stays
+    // still when the window makes room for an error.
     [Export]
     private Control _nameEntry;
     [Export]
     private LineEdit _nameEdit;
-    // Says why a name was refused. Always takes up space, so the text box doesn't move when it's filled in.
+    // Says why a name was refused. The window only has room for it while it's showing.
     [Export]
     private Label _nameError;
     [Export]
@@ -80,9 +95,15 @@ public partial class TournamentSetup : Control
     // Shown in the lineup while nobody has joined.
     [Export]
     private Label _emptyLineupLabel;
-    // From the bottom of the lineup to the players' feet.
+    // Where the players' feet are. Stays the same distance from the bottom of the lineup.
     [Export]
-    private float _lineupFloorHeight = 16.0f;
+    private Control _lineupFloor;
+    // From a player's feet to the top of their name. The lineup in the scene has the same space above this as below it.
+    [Export]
+    private float _playerHeight = 140.0f;
+    // How much bigger the player being chosen is. The lineup grows to keep the same space above and below them.
+    [Export]
+    private float _chosenPlayerScale = 1.25f;
     // Room left empty at each end of the lineup.
     [Export]
     private float _lineupEndMargin = 24.0f;
@@ -106,6 +127,12 @@ public partial class TournamentSetup : Control
     // Which confirmation button is highlighted.
     private bool _confirmYesHighlighted = true;
     private Tween _optionsTween = null;
+    private Tween _windowTween = null;
+    private Tween _lineupHeightTween = null;
+    // While nobody is being chosen.
+    private float _normalLineupHeight;
+    private float _normalHeight;
+    private Vector2 _windowCenter;
     private Tween _lineupTween = null;
     // Whether the tournament was started, so the players' data belongs to it now.
     private bool _started = false;
@@ -278,7 +305,7 @@ public partial class TournamentSetup : Control
         ChoosePlayer(_players[(_players.Count - 1) / 2]);
     }
 
-    // Moves the highlight to the given player, or removes it if null.
+    // Moves the highlight to the given player, or removes it if null. The lineup is taller while there is one.
     private void ChoosePlayer(Scientist player)
     {
         if (player == _chosenPlayer)
@@ -286,9 +313,23 @@ public partial class TournamentSetup : Control
             return;
         }
 
+        if ((_chosenPlayer == null) != (player == null))
+        {
+            SetLineupGrown(player != null);
+        }
         _chosenPlayer?.SetHighlighted(false);
         _chosenPlayer = player;
-        _chosenPlayer?.SetHighlighted(true);
+        _chosenPlayer?.SetHighlighted(true, _chosenPlayerScale);
+    }
+
+    // Makes room in the lineup for the player being chosen. Everything around it grows by the same amount.
+    private void SetLineupGrown(bool grown)
+    {
+        float extraHeight = grown ? _playerHeight * (_chosenPlayerScale - 1.0f) : 0.0f;
+        _lineupHeightTween?.Kill();
+        _lineupHeightTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        _lineupHeightTween.TweenProperty(_lineup, "size:y", _normalLineupHeight + extraHeight, LINEUP_TWEEN_DURATION);
+        _lineupHeightTween.TweenProperty(this, "custom_minimum_size:y", _normalHeight + extraHeight, LINEUP_TWEEN_DURATION);
     }
 
     private void ConfirmPlayer()
@@ -347,6 +388,28 @@ public partial class TournamentSetup : Control
         _optionsTween?.Kill();
         _optionsTween = CreateTween().SetIgnoreTimeScale(true);
         _optionsTween.TweenProperty(_options, "modulate", Colors.White, OPTIONS_FADE_DURATION).SetDelay(delay);
+        ResizeWindow(_options.GetCombinedMinimumSize());
+    }
+
+    // Where the window goes to fit contents of the given size.
+    private Rect2 GetWindowRect(Vector2 contentSize)
+    {
+        Vector2 windowSize = _window.GetSizeForContent(contentSize + _windowPadding * 2.0f);
+        return new Rect2((_windowCenter - windowSize / 2.0f).Round(), windowSize);
+    }
+
+    private void ResizeWindow(Vector2 contentSize)
+    {
+        ResizeWindow(GetWindowRect(contentSize));
+    }
+
+    private void ResizeWindow(Rect2 rect)
+    {
+        // A quick player can move on before the window has finished resizing.
+        _windowTween?.Kill();
+        _windowTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+        _windowTween.TweenProperty(_window, "position", rect.Position, WINDOW_RESIZE_DURATION);
+        _windowTween.TweenProperty(_window, "size", rect.Size, WINDOW_RESIZE_DURATION);
     }
 
     // Goes through choosing a name, sprite and color, starting from the given data.
@@ -371,11 +434,30 @@ public partial class TournamentSetup : Control
     {
         _state = SetupState.EnteringName;
         _nameError.Text = "";
+        _nameError.Visible = false;
         _nameEntry.Visible = true;
         _nameEdit.GrabFocus();
         // Focus alone doesn't always start text editing.
         _nameEdit.Edit();
         _nameEdit.CaretColumn = _nameEdit.Text.Length;
+        ResizeWindow(_nameEntry.GetCombinedMinimumSize());
+    }
+
+    // Lowers the bottom of the window to show the error, or raises it again if the error is empty.
+    private void SetNameError(string error)
+    {
+        if (error == _nameError.Text)
+        {
+            return;
+        }
+
+        // The top stays where it is without an error, so the text box doesn't move.
+        _nameError.Visible = false;
+        Rect2 windowRect = GetWindowRect(_nameEntry.GetCombinedMinimumSize());
+        _nameError.Text = error;
+        _nameError.Visible = error.Length > 0;
+        windowRect.Size = GetWindowRect(_nameEntry.GetCombinedMinimumSize()).Size;
+        ResizeWindow(windowRect);
     }
 
     private void HideNameEntry()
@@ -426,7 +508,7 @@ public partial class TournamentSetup : Control
 
     private void OnNameTextChanged(string newText)
     {
-        _nameError.Text = "";
+        SetNameError("");
 
         if (newText.Length > _nameLength)
         {
@@ -451,7 +533,7 @@ public partial class TournamentSetup : Control
         if (error.Length > 0)
         {
             // Keep waiting for a valid name.
-            _nameError.Text = error;
+            SetNameError(error);
             return;
         }
 
@@ -460,6 +542,7 @@ public partial class TournamentSetup : Control
 
         HideNameEntry();
         TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, _selectorScale);
+        ResizeWindow(_selectorSize);
 
         _state = SetupState.SelectingSprite;
     }
@@ -506,6 +589,9 @@ public partial class TournamentSetup : Control
 
         HighlightConfirmChoice(true);
         TweenSelectorScale(_confirmation, ref _confirmationTween, Vector2.One);
+        // The name is centered over the character on the left, so it can stick out past the usual size.
+        float nameEnd = Mathf.Abs(_previewSprite.Position.X) + _previewName.GetMinimumSize().X / 2.0f;
+        ResizeWindow(_confirmationSize.Max(new Vector2(nameEnd * 2.0f, 0.0f)));
 
         _state = SetupState.Confirming;
     }
@@ -583,6 +669,7 @@ public partial class TournamentSetup : Control
     {
         TweenSelectorScale(_confirmation, ref _confirmationTween, HIDDEN_SCALE);
         TweenSelectorScale(_colorSelector, ref _colorSelectorTween, _selectorScale);
+        ResizeWindow(_selectorSize);
 
         _state = SetupState.SelectingColor;
     }
@@ -615,7 +702,7 @@ public partial class TournamentSetup : Control
         player.InitializeScientist(data, new Godot.Collections.Dictionary<MatchData.MatchModifier, int>());
         // These characters are only for show, so nothing should control them.
         player.TryGetController()?.Free();
-        _lineup.AddChild(player);
+        _lineupFloor.AddChild(player);
         player.Freeze();
         _players.Add(player);
         UpdateOptionsEnabled();
@@ -651,11 +738,11 @@ public partial class TournamentSetup : Control
         return Mathf.Min(_lineupSpacing, availableWidth / Mathf.Max(_players.Count, 1));
     }
 
-    // Relative to the lineup.
+    // Relative to the lineup's floor.
     private Vector2 GetLineupPosition(int index)
     {
         float offsetFromCenter = (index - (_players.Count - 1) / 2.0f) * GetLineupSpacing();
-        return new Vector2(_lineup.Size.X / 2.0f + offsetFromCenter, _lineup.Size.Y - _lineupFloorHeight);
+        return new Vector2(_lineup.Size.X / 2.0f + offsetFromCenter, 0.0f);
     }
 
     private void TweenSelectorScale(Node2D selector, ref Tween tween, Vector2 targetScale)
@@ -774,6 +861,12 @@ public partial class TournamentSetup : Control
         _colorSelector.Scale = HIDDEN_SCALE;
         _confirmation.Scale = HIDDEN_SCALE;
         _nameEntry.Visible = false;
+        _normalLineupHeight = _lineup.Size.Y;
+        _normalHeight = CustomMinimumSize.Y;
+        _windowCenter = _window.GetRect().GetCenter();
+        Rect2 windowRect = GetWindowRect(_options.GetCombinedMinimumSize());
+        _window.Position = windowRect.Position;
+        _window.Size = windowRect.Size;
         _nameEdit.TextSubmitted += OnNameSubmitted;
         _nameEdit.TextChanged += OnNameTextChanged;
 

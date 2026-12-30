@@ -63,6 +63,8 @@ public partial class Attract : Node2D
     // The window as it is for the main menu.
     private Rect2 _mainMenuWindowRect;
     private string _mainMenuTitle;
+    // Whether the window is animating from one menu to another.
+    private bool _switchingMenu = false;
 
     // Scene paths grouped by mini-game type, so map variants of the same mini-game count as one.
     private Dictionary<Type, List<string>> _footageMiniGamePaths = new Dictionary<Type, List<string>>();
@@ -101,15 +103,36 @@ public partial class Attract : Node2D
         menu.Visible = false;
         _menuWindow.AddChild(menu);
 
-        // Fit the window to the menu, keeping it centered with its bottom edge in place.
         Vector2 menuSize = menu.GetCombinedMinimumSize();
-        Vector2 windowSize = _menuWindow.GetSizeForContent(menuSize);
-        Vector2 windowPosition = new Vector2(_mainMenuWindowRect.GetCenter().X - windowSize.X / 2.0f, _mainMenuWindowRect.End.Y - windowSize.Y).Round();
         menu.Position = _menuWindow.GetContentRect().Position;
         menu.Size = menuSize;
+        // Menus can change size while they're open.
+        menu.MinimumSizeChanged += () => OnMenuSizeChanged(menu);
 
-        await SwitchMenu(previousMenu ?? _mainMenu, menu, title, new Rect2(windowPosition, windowSize), false);
+        await SwitchMenu(previousMenu ?? _mainMenu, menu, title, GetMenuWindowRect(menuSize), false);
         previousMenu?.QueueFree();
+    }
+
+    // Fits the window to a menu of the given size, keeping it centered with its bottom edge in place.
+    private Rect2 GetMenuWindowRect(Vector2 menuSize)
+    {
+        Vector2 windowSize = _menuWindow.GetSizeForContent(menuSize);
+        Vector2 windowPosition = new Vector2(_mainMenuWindowRect.GetCenter().X - windowSize.X / 2.0f, _mainMenuWindowRect.End.Y - windowSize.Y).Round();
+        return new Rect2(windowPosition, windowSize);
+    }
+
+    // Follows the menu's size right away, so a menu can animate the window by animating its own minimum size.
+    private void OnMenuSizeChanged(Control menu)
+    {
+        if (menu != _openMenu || _switchingMenu)
+        {
+            return;
+        }
+
+        menu.Size = menu.GetCombinedMinimumSize();
+        Rect2 windowRect = GetMenuWindowRect(menu.Size);
+        _menuWindow.Position = windowRect.Position;
+        _menuWindow.Size = windowRect.Size;
     }
 
     // Turns the window back into the main menu, and frees the menu that was there.
@@ -125,6 +148,7 @@ public partial class Attract : Node2D
     // Fades out the menu in the window, resizes the window, then fades in the next menu.
     private async Task SwitchMenu(Control from, Control to, string title, Rect2 windowRect, bool instant)
     {
+        _switchingMenu = true;
         if (instant == false)
         {
             // Ignore time scale, since the footage can be in slow motion.
@@ -158,6 +182,7 @@ public partial class Attract : Node2D
         }
         to.Modulate = Colors.White;
         _menuWindowTitle.Modulate = Colors.White;
+        _switchingMenu = false;
     }
 
     public void ShowAttract()

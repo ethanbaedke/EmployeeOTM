@@ -404,7 +404,7 @@ public partial class Scientist : CharacterBody2D
     /// Grows the scientist and colors its name, to show it's selected in a menu. Only for frozen scientists,
     /// since this scales the physics body.
     /// </summary>
-    public void SetHighlighted(bool highlighted)
+    public void SetHighlighted(bool highlighted, float highlightScale = HIGHLIGHT_SCALE)
     {
         _nameHighlighted = highlighted;
         UpdateNameColor();
@@ -414,7 +414,7 @@ public partial class Scientist : CharacterBody2D
         _highlightTween?.Kill();
         // Not bound to this scientist, since a frozen node's own tweens don't run.
         _highlightTween = GetTree().CreateTween().SetIgnoreTimeScale(true);
-        _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? HIGHLIGHT_SCALE : 1.0f), HIGHLIGHT_TWEEN_DURATION)
+        _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? highlightScale : 1.0f), HIGHLIGHT_TWEEN_DURATION)
             .SetTrans(Tween.TransitionType.Back)
             .SetEase(Tween.EaseType.Out);
     }
