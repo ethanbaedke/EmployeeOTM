@@ -38,6 +38,12 @@ public partial class RetroWindow : Control
     [Export]
     private float _iconSpacing = 18.0f;
 
+    public void SetTitleBarColor(Color color)
+    {
+        _titleBarColor = color;
+        QueueRedraw();
+    }
+
     // The area for the window's contents, relative to the window.
     public Rect2 GetContentRect()
     {

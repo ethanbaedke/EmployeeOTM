@@ -2,24 +2,13 @@
 
 [ext_resource type="Script" uid="uid://c7kxnr5moebi" path="res://ui/BracketMatch.cs" id="1_match"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="2_font"]
+[ext_resource type="Script" uid="uid://yjh2nvqp6yd2" path="res://ui/RetroWindow.cs" id="3_window"]
 
 [sub_resource type="Theme" id="Theme_name"]
 Label/colors/font_outline_color = Color(0, 0, 0, 1)
-Label/constants/outline_size = 12
-Label/font_sizes/font_size = 40
+Label/constants/outline_size = 10
+Label/font_sizes/font_size = 36
 Label/fonts/font = ExtResource("2_font")
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
-bg_color = Color(0.06666667, 0.09411765, 0.15294118, 1)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.55, 0.85, 1, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_highlight"]
 draw_center = false
@@ -28,20 +17,60 @@ border_width_top = 8
 border_width_right = 8
 border_width_bottom = 8
 border_color = Color(1, 0.82, 0.25, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+corner_radius_top_left = 17
+corner_radius_top_right = 17
+corner_radius_bottom_right = 17
+corner_radius_bottom_left = 17
+expand_margin_left = 7.0
+expand_margin_top = 7.0
+expand_margin_right = 7.0
+expand_margin_bottom = 7.0
 
-[node name="BracketMatch" type="Panel" node_paths=PackedStringArray("_nameLabels", "_highlight")]
+[node name="BracketMatch" type="Control" node_paths=PackedStringArray("_window", "_title", "_names", "_nameLabels", "_highlight")]
+layout_mode = 3
+anchors_preset = 0
 offset_right = 224.0
-offset_bottom = 190.0
+offset_bottom = 206.0
 mouse_filter = 2
 theme = SubResource("Theme_name")
-theme_override_styles/panel = SubResource("StyleBoxFlat_box")
 script = ExtResource("1_match")
+_window = NodePath("Window")
+_title = NodePath("Title")
+_names = NodePath("Names")
 _nameLabels = [NodePath("Names/Name1"), NodePath("Names/Name2"), NodePath("Names/Name3"), NodePath("Names/Name4")]
 _highlight = NodePath("Highlight")
+
+[node name="Window" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("3_window")
+_titleBarColor = Color(0, 0.69, 0.53, 1)
+_hasContentFrame = false
+_shadowOffset = Vector2(6, 6)
+_lineWidth = 3.0
+_cornerRadius = 10
+_borderWidth = 7.0
+_titleBarHeight = 32.0
+_iconSize = 11.0
+_iconSpacing = 8.0
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 11.0
+offset_top = 3.0
+offset_right = 150.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 20
+text = "Match"
+vertical_alignment = 1
 
 [node name="Highlight" type="Panel" parent="."]
 modulate = Color(1, 1, 1, 0)
@@ -55,14 +84,11 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_highlight")
 
 [node name="Names" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = 5.0
-offset_bottom = -5.0
-grow_horizontal = 2
-grow_vertical = 2
+layout_mode = 0
+offset_left = 7.0
+offset_top = 32.0
+offset_right = 217.0
+offset_bottom = 199.0
 mouse_filter = 2
 theme_override_constants/separation = 0
 

@@ -16,6 +16,9 @@ public partial class TournamentBracket : Control
     // Shows who won the last match of the bracket. Optional.
     [Export]
     private BracketMatch _winnersBox;
+    // For every match's window.
+    [Export]
+    private Color _titleBarColor = new Color(0.0f, 0.69f, 0.53f);
     [Export]
     private Color _lineColor = Colors.White;
     // Fills the line leading out of a match once it's finished.
@@ -67,6 +70,8 @@ public partial class TournamentBracket : Control
         _lineFills = new float[_matches.Length];
         for (int i = 0; i < _matches.Length; i++)
         {
+            // Counted in the order they're played, like on the saved tournaments screen.
+            _matches[i].SetTitle($"Match {_matchIndices[i] + 1}", _titleBarColor);
             _lineTargets[i] = GetFollowingBox(data, i, out _lineHalves[i]);
             ShowMatchPlayers(data, i, finishedMatchCount);
             _matches[i].ShowFinished(_matchIndices[i] < finishedMatchCount);
@@ -76,6 +81,7 @@ public partial class TournamentBracket : Control
                 _lineFills[i] = 1.0f;
             }
         }
+        _winnersBox?.SetTitle("Winners", _titleBarColor);
         QueueRedraw();
     }
 
@@ -193,9 +199,9 @@ public partial class TournamentBracket : Control
         // Connects the sides of the boxes that face each other.
         // Players from earlier matches fill the top or bottom half of the next one.
         bool goesRight = from.GetCenter().X < to.GetCenter().X;
-        float toHeight = _lineHalves[box] == 0 ? 0.25f : 0.75f;
+        float toHeight = _lineTargets[box].GetHalfCenterY(_lineHalves[box]);
         Vector2 start = new Vector2(goesRight ? from.End.X : from.Position.X, from.GetCenter().Y);
-        Vector2 end = new Vector2(goesRight ? to.Position.X : to.End.X, to.Position.Y + to.Size.Y * toHeight);
+        Vector2 end = new Vector2(goesRight ? to.Position.X : to.End.X, to.Position.Y + toHeight);
         float middleX = (start.X + end.X) / 2.0f;
         return new Vector2[] { start, new Vector2(middleX, start.Y), new Vector2(middleX, end.Y), end };
     }

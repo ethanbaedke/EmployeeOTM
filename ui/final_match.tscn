@@ -10,6 +10,22 @@ Label/constants/outline_size = 24
 Label/font_sizes/font_size = 96
 Label/fonts/font = ExtResource("2_font")
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_highlight"]
+draw_center = false
+border_width_left = 14
+border_width_top = 14
+border_width_right = 14
+border_width_bottom = 14
+border_color = Color(1, 0.82, 0.25, 1)
+corner_radius_top_left = 32
+corner_radius_top_right = 32
+corner_radius_bottom_right = 32
+corner_radius_bottom_left = 32
+expand_margin_left = 12.0
+expand_margin_top = 12.0
+expand_margin_right = 12.0
+expand_margin_bottom = 12.0
+
 [node name="FinalMatch" type="Control" node_paths=PackedStringArray("_matches")]
 layout_mode = 3
 anchors_preset = 0
@@ -41,3 +57,25 @@ offset_top = 200.0
 offset_right = 1360.0
 offset_bottom = 800.0
 theme = SubResource("Theme_large")
+
+[node name="Window" parent="Final" index="0"]
+_shadowOffset = Vector2(14, 14)
+_lineWidth = 5.0
+_cornerRadius = 20
+_borderWidth = 22.0
+_titleBarHeight = 62.0
+_iconSize = 24.0
+_iconSpacing = 18.0
+
+[node name="Title" parent="Final" index="1"]
+offset_left = 24.0
+offset_top = 5.0
+offset_right = 440.0
+offset_bottom = 57.0
+theme_override_constants/outline_size = 5
+theme_override_font_sizes/font_size = 40
+
+[node name="Highlight" parent="Final" index="2"]
+theme_override_styles/panel = SubResource("StyleBoxFlat_highlight")
+
+[editable path="Final"]
