@@ -1,6 +1,6 @@
 using Godot;
 
-// Draws the whole game as if it were on a curved CRT filling the window.
+// Draws the whole screen, including the desktop around the game, as if it were on a curved CRT.
 // Sits on the topmost canvas layer and redraws everything beneath it through effects/crt_display.gdshader.
 public partial class OtmCrtDisplay : CanvasLayer
 {

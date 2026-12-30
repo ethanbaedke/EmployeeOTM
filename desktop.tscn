@@ -1,0 +1,70 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://OtmDesktop.cs" id="1_desktop"]
+[ext_resource type="PackedScene" path="res://game_manager.tscn" id="2_game"]
+[ext_resource type="Script" path="res://ui/RetroWindow.cs" id="3_window"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="4_font"]
+
+[node name="Desktop" type="Control" node_paths=PackedStringArray("_gameWindow", "_gameContainer", "_gameViewport")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_desktop")
+_gameScene = ExtResource("2_game")
+_gameWindow = NodePath("GameWindow")
+_gameContainer = NodePath("GameWindow/GameContainer")
+_gameViewport = NodePath("GameWindow/GameContainer/GameViewport")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.25, 0.21, 0.17, 1)
+
+[node name="GameWindow" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 144.0
+offset_top = 51.0
+offset_right = 1776.0
+offset_bottom = 1029.0
+pivot_offset = Vector2(816, 489)
+mouse_filter = 2
+script = ExtResource("3_window")
+
+[node name="Title" type="Label" parent="GameWindow"]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 3.0
+offset_right = 1400.0
+offset_bottom = 59.0
+theme_override_colors/font_color = Color(0.98039216, 0.9529412, 0.90588236, 1)
+theme_override_fonts/font = ExtResource("4_font")
+theme_override_font_sizes/font_size = 36
+text = "EmployeeOTM"
+vertical_alignment = 1
+
+[node name="GameContainer" type="SubViewportContainer" parent="GameWindow"]
+process_mode = 3
+layout_mode = 0
+offset_left = 16.0
+offset_top = 62.0
+offset_right = 1936.0
+offset_bottom = 1142.0
+scale = Vector2(0.8333333, 0.8333333)
+
+[node name="GameViewport" type="SubViewport" parent="GameWindow/GameContainer"]
+process_mode = 1
+size = Vector2i(1920, 1080)
+size_2d_override = Vector2i(1920, 1080)
+size_2d_override_stretch = true
+sdf_scale = 0
+render_target_update_mode = 4

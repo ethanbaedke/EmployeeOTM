@@ -266,6 +266,8 @@ public abstract partial class MiniGame : Node2D
             if (data.MarkerName == "MiniGameStartCountdown")
             {
                 DisplayCenterSceenTextOnBeats(new string[] {"3", "2", "1", "Go!"}, new int[] {1, 1, 1, 1});
+                // Fills the screen right as "Go!" appears.
+                OtmDesktop.Instance?.ZoomIn(OtmAudioManager.Instance.GetBeatTime() * 3.0f);
                 BeatBreathing.Instance.StartPulsing();
                 ColorDrift.Instance.Active = true;
                 LiquidWarp.Instance.Active = true;
@@ -292,6 +294,7 @@ public abstract partial class MiniGame : Node2D
         SetGameMusicParameter("MiniGameInProgress", 0.0f);
         SetGameMusicParameter("BuildupIndex", 1.0f);
         AwardMiniGamePoints();
+        OtmDesktop.Instance?.ZoomOut();
         EmitSignal("GameFinished");
     }
 

@@ -192,8 +192,16 @@ public partial class OtmPauseMenu : CanvasLayer
         OtmScreenEffects.Instance.MiniGameProgress = 0.0f;
         OtmAudioManager.Instance.ResetMusicToLobby();
 
-        // The new scene starts paused, so nothing in it moves until the old one is gone.
-        GetTree().ReloadCurrentScene();
+        // The new game starts paused, so nothing in it moves until the old one is gone.
+        if (OtmDesktop.Instance != null)
+        {
+            await OtmDesktop.Instance.ReloadGame();
+        }
+        else
+        {
+            // A scene is being run on its own.
+            GetTree().ReloadCurrentScene();
+        }
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         Unpause();
@@ -251,7 +259,6 @@ public partial class OtmPauseMenu : CanvasLayer
 
         // Keeps running while everything else is paused.
         ProcessMode = ProcessModeEnum.Always;
-        Input.JoyConnectionChanged += OnJoyConnectionChanged;
         Visible = false;
         _blurMaterial = (ShaderMaterial)_blurRect.Material;
         SetBlur(0.0f);
@@ -266,6 +273,14 @@ public partial class OtmPauseMenu : CanvasLayer
             label.MouseEntered += () => OnOptionMouseEntered(option);
             label.GuiInput += (InputEvent @event) => OnOptionGuiInput(label, option, @event);
         }
+    }
+
+    // Not in _Ready, since this is moved into the game's viewport after it's ready.
+    public override void _EnterTree()
+    {
+        base._EnterTree();
+
+        Input.JoyConnectionChanged += OnJoyConnectionChanged;
     }
 
     public override void _ExitTree()

@@ -152,6 +152,8 @@ public partial class SuddenDeath : Node2D
         string[] countdown = new string[] {"3", "2", "1", "Go!"};
         BeatBreathing.Instance.StartCountdown(new int[] {1, 1, 1, 1});
         StartScreenEffects(beatTime * countdown.Length);
+        // Fills the screen right as "Go!" appears.
+        OtmDesktop.Instance?.ZoomIn(beatTime * (countdown.Length - 1));
         foreach (string text in countdown)
         {
             _centerScreenCountdown.ShowText(text, beatTime);
@@ -199,6 +201,7 @@ public partial class SuddenDeath : Node2D
                 {
                     OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
                     OtmPauseMenu.Instance.DisallowPause(this);
+                    OtmDesktop.Instance?.ZoomOut();
                     EmitSignal(SignalName.GameFinished);
                 }
             }

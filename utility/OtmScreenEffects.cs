@@ -1,6 +1,7 @@
 using Godot;
 
-// Full-screen visual effects drawn on top of everything, including the CRT display.
+// Visual effects that cover the whole game. OtmDesktop moves them into the game's viewport, so they don't touch the
+// window around it or the CRT display.
 // RGB split: the colour channels drift apart on noise. Its strength is a baseline that is always on, plus a boost that
 // code can hold (RgbSplitBoost) or fire as a fading pulse (PulseRgbSplit). The larger boost wins.
 public partial class OtmScreenEffects : CanvasLayer

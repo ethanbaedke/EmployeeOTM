@@ -102,6 +102,16 @@ public partial class BeatBreathing : CanvasLayer
 		_outputDelay = sampleRate > 0 ? bufferLength * (bufferCount - 1.5) / sampleRate : 0.0;
 	}
 
+	// _Ready only runs the first time, but this leaves and re-enters the tree when it's moved into the game's viewport.
+	public override void _EnterTree()
+	{
+		base._EnterTree();
+		if (IsNodeReady())
+		{
+			OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
+		}
+	}
+
 	public override void _ExitTree()
 	{
 		base._ExitTree();
