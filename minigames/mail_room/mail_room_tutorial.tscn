@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="4_scientist"]
 [ext_resource type="PackedScene" uid="uid://dkor4l05w5k2v" path="res://entities/red_package.tscn" id="5_red_package"]
 [ext_resource type="PackedScene" path="res://entities/bobbing_arrow.tscn" id="arrow_scene"]
+[ext_resource type="PackedScene" path="res://minigames/mail_room/hopper_glow.tscn" id="glow_scene"]
 
 [sub_resource type="Gradient" id="Gradient_black"]
 
@@ -33,12 +34,13 @@ size = Vector2(192, 66)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hopper"]
 size = Vector2(498, 40)
 
-[node name="MailRoomTutorial" type="Node2D" node_paths=PackedStringArray("_upperScientist", "_lowerScientist", "_package", "_redHopper", "_blueHopper", "_redHopperIndicatorPosition", "_blueHopperIndicatorPosition", "_camera", "_playerScientists")]
+[node name="MailRoomTutorial" type="Node2D" node_paths=PackedStringArray("_upperScientist", "_lowerScientist", "_package", "_redHopper", "_redGlow", "_blueHopper", "_redHopperIndicatorPosition", "_blueHopperIndicatorPosition", "_camera", "_playerScientists")]
 script = ExtResource("1_script")
 _upperScientist = NodePath("UpperScientist")
 _lowerScientist = NodePath("LowerScientist")
 _package = NodePath("RedPackage")
 _redHopper = NodePath("RedHopper")
+_redGlow = NodePath("RedGlow")
 _blueHopper = NodePath("BlueHopper")
 _redHopperIndicatorPosition = NodePath("RedHopperIndicatorPosition")
 _blueHopperIndicatorPosition = NodePath("BlueHopperIndicatorPosition")
@@ -154,6 +156,16 @@ position = Vector2(32, 0)
 
 [node name="LowerScientist" parent="." instance=ExtResource("4_scientist")]
 position = Vector2(190, 300)
+
+[node name="RedGlow" parent="." instance=ExtResource("glow_scene")]
+modulate = Color(0.5, 0, 0, 1)
+position = Vector2(470, 300)
+scale = Vector2(192, 0.68359375)
+
+[node name="BlueGlow" parent="." instance=ExtResource("glow_scene")]
+modulate = Color(0, 0, 0.5, 1)
+position = Vector2(-150, 300)
+scale = Vector2(192, 0.68359375)
 
 [node name="RedArrow" parent="." instance=ExtResource("arrow_scene")]
 modulate = Color(0.5, 0, 0, 1)

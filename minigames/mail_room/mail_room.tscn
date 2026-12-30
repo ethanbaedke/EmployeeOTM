@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="bg_mgbg"]
 [ext_resource type="PackedScene" path="res://minigames/mail_room/mail_room_tutorial.tscn" id="tut_scene"]
 [ext_resource type="PackedScene" path="res://entities/bobbing_arrow.tscn" id="arrow_scene"]
+[ext_resource type="PackedScene" path="res://minigames/mail_room/hopper_glow.tscn" id="glow_scene"]
 
 [sub_resource type="Gradient" id="Gradient_s7n27"]
 
@@ -49,7 +50,7 @@ size = Vector2(66, 1146)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plpwo"]
 size = Vector2(498, 40)
 
-[node name="MailRoom" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_leftPackageSpawnPositions", "_rightPackageSpawnPositions", "_leftRedHopper", "_leftRedHopperSuccessIndicatorPosition", "_leftBlueHopper", "_leftBlueHopperSuccessIndicatorPosition", "_rightBlueHopper", "_rightBlueHopperSuccessIndicatorPosition", "_rightRedHopper", "_rightRedHopperSuccessIndicatorPosition", "_centerColumn", "_centerShape", "_scientists", "_countdownUI", "_camera", "_tutorial")]
+[node name="MailRoom" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_leftRedGlow", "_leftBlueGlow", "_rightBlueGlow", "_rightRedGlow", "_leftPackageSpawnPositions", "_rightPackageSpawnPositions", "_leftRedHopper", "_leftRedHopperSuccessIndicatorPosition", "_leftBlueHopper", "_leftBlueHopperSuccessIndicatorPosition", "_rightBlueHopper", "_rightBlueHopperSuccessIndicatorPosition", "_rightRedHopper", "_rightRedHopperSuccessIndicatorPosition", "_centerColumn", "_centerShape", "_scientists", "_countdownUI", "_camera", "_tutorial")]
 _averageGameTime = 30.0
 script = ExtResource("1_s7n27")
 _leftPackageSpawnPositions = [NodePath("PackageSpawnPoints/Node2D"), NodePath("PackageSpawnPoints/Node2D2"), NodePath("PackageSpawnPoints/Node2D3"), NodePath("PackageSpawnPoints/Node2D4"), NodePath("PackageSpawnPoints/Node2D5"), NodePath("PackageSpawnPoints/Node2D6"), NodePath("PackageSpawnPoints/Node2D7"), NodePath("PackageSpawnPoints/Node2D8"), NodePath("PackageSpawnPoints/Node2D9"), NodePath("PackageSpawnPoints/Node2D10"), NodePath("PackageSpawnPoints/Node2D11"), NodePath("PackageSpawnPoints/Node2D12"), NodePath("PackageSpawnPoints/Node2D13"), NodePath("PackageSpawnPoints/Node2D14"), NodePath("PackageSpawnPoints/Node2D15")]
@@ -62,6 +63,10 @@ _rightBlueHopper = NodePath("RightBlueHopper")
 _rightBlueHopperSuccessIndicatorPosition = NodePath("RightBlueHopperSuccessIndicatorPosition3")
 _rightRedHopper = NodePath("RightRedHopper")
 _rightRedHopperSuccessIndicatorPosition = NodePath("RightRedHopperSuccessIndicatorPosition4")
+_leftRedGlow = NodePath("LeftRedGlow")
+_leftBlueGlow = NodePath("LeftBlueGlow")
+_rightBlueGlow = NodePath("RightBlueGlow")
+_rightRedGlow = NodePath("RightRedGlow")
 _centerColumn = NodePath("CenterColumn")
 _centerShape = NodePath("CenterColumn/CollisionShape2D")
 _scientists = [NodePath("Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
@@ -307,17 +312,20 @@ position = Vector2(959, 541)
 collision_layer = 5
 
 [node name="Sprite2D" type="Sprite2D" parent="CenterColumn" unique_id=1245307527]
+modulate = Color(0.41960785, 0.35686275, 0.29411766, 1)
 rotation = 1.5707964
 scale = Vector2(0.435, 0.6)
 texture = ExtResource("7_io768")
 
 [node name="Sprite2D2" type="Sprite2D" parent="CenterColumn" unique_id=1131503467]
+modulate = Color(0.41960785, 0.35686275, 0.29411766, 1)
 position = Vector2(0, 367)
 rotation = 1.5707964
 scale = Vector2(0.435, 0.6)
 texture = ExtResource("7_io768")
 
 [node name="Sprite2D3" type="Sprite2D" parent="CenterColumn" unique_id=77770852]
+modulate = Color(0.41960785, 0.35686275, 0.29411766, 1)
 position = Vector2(0, -367)
 rotation = 1.5707964
 scale = Vector2(0.435, 0.6)
@@ -461,6 +469,26 @@ position = Vector2(1241, 968)
 
 [node name="RightRedHopperSuccessIndicatorPosition4" type="Node2D" parent="." unique_id=1657348062]
 position = Vector2(1818, 968)
+
+[node name="LeftRedGlow" parent="." instance=ExtResource("glow_scene")]
+modulate = Color(0.5, 0, 0, 1)
+position = Vector2(123.5, 1048)
+scale = Vector2(183, 1.328125)
+
+[node name="LeftBlueGlow" parent="." instance=ExtResource("glow_scene")]
+modulate = Color(0, 0, 0.5, 1)
+position = Vector2(680, 1048)
+scale = Vector2(192, 1.328125)
+
+[node name="RightBlueGlow" parent="." instance=ExtResource("glow_scene")]
+modulate = Color(0, 0, 0.5, 1)
+position = Vector2(1241, 1048)
+scale = Vector2(192, 1.328125)
+
+[node name="RightRedGlow" parent="." instance=ExtResource("glow_scene")]
+modulate = Color(0.5, 0, 0, 1)
+position = Vector2(1796, 1048)
+scale = Vector2(184, 1.328125)
 
 [node name="LeftRedArrow" parent="." instance=ExtResource("arrow_scene")]
 modulate = Color(0.5, 0, 0, 1)

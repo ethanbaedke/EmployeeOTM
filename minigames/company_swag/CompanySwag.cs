@@ -159,6 +159,12 @@ public partial class CompanySwag : MiniGame, INameProvider
 
         SetGameMusicParameter("MiniGameIndex", 1.0f);
 
+        // The runners are all up against the cannon, so they can bump into each other without being stunned.
+        for (int i = 1; i < _scientists.Length; i++)
+        {
+            _scientists[i].StunTeam = 0;
+        }
+
         _swagCannon.SwagBoxFired += (SwagBox swagBox) =>
         {
             swagBox.EmployeeHit += OnSwagBoxEmployeeHit;

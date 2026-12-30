@@ -284,6 +284,16 @@ public partial class Recess : MiniGame, INameProvider
 
         SetGameMusicParameter("MiniGameIndex", 8.0f);
         SetGameMusicParameter("RecessOver", 0.0f);
+
+        // Teammates can bump into each other without being stunned.
+        int[][] teams = GetTeams();
+        for (int i = 0; i < teams.Length; i++)
+        {
+            foreach (int scientistIndex in teams[i])
+            {
+                _scientists[scientistIndex].StunTeam = i;
+            }
+        }
     }
 
     public override void _PhysicsProcess(double delta)

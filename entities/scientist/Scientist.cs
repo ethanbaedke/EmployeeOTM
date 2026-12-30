@@ -241,6 +241,8 @@ public partial class Scientist : CharacterBody2D
     public bool CanBeStunned { get; set; } = true;
     /// <summary>Whether bumping into another scientist can stun them.</summary>
     public bool CanStunOthers { get; set; } = true;
+    /// <summary>Scientists on the same team don't stun each other when they bump. Null to be stunned by everyone.</summary>
+    public int? StunTeam { get; set; } = null;
 
     public async void Stun()
     {
@@ -762,12 +764,13 @@ public partial class Scientist : CharacterBody2D
 
 				if (Mathf.Abs(normal.X) > Mathf.Abs(normal.Y))
 				{
-                    // Each is stunned only if they can be, and the other can stun.
-                    if (CanBeStunned && otherScientist.CanStunOthers)
+                    // Each is stunned only if they can be, and the other can stun. Teammates never stun each other.
+                    bool teammates = StunTeam != null && StunTeam == otherScientist.StunTeam;
+                    if (teammates == false && CanBeStunned && otherScientist.CanStunOthers)
                     {
                         this.Stun();
                     }
-                    if (otherScientist.CanBeStunned && CanStunOthers)
+                    if (teammates == false && otherScientist.CanBeStunned && CanStunOthers)
                     {
                         otherScientist.Stun();
                     }

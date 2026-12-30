@@ -18,6 +18,8 @@ public partial class MailRoomTutorial : MiniGameTutorialScene
     [Export]
     private Area2D _redHopper;
     [Export]
+    private HopperGlow _redGlow;
+    [Export]
     private Area2D _blueHopper;
     // Where the check or X pops up over each hopper.
     [Export]
@@ -139,7 +141,7 @@ public partial class MailRoomTutorial : MiniGameTutorialScene
         UpdateCamera();
     }
 
-    // Like the real game: a check for the right hopper, an X for the wrong one.
+    // Like the real game: a check and a flash for the right hopper, an X for the wrong one.
     private void OnHopperEntered(Node2D body, bool isRedHopper)
     {
         if (body != _package)
@@ -151,6 +153,7 @@ public partial class MailRoomTutorial : MiniGameTutorialScene
         if (isRedHopper)
         {
             ShowResultPopup(_redHopperIndicatorPosition, _greenCheckTexture);
+            _redGlow.Flash();
         }
         else
         {

@@ -29,6 +29,15 @@ public partial class MailRoom : MiniGame, INameProvider
     private Area2D _rightRedHopper;
     [Export]
     private Node2D _rightRedHopperSuccessIndicatorPosition;
+    // Each hopper's glow, which flashes when the right package lands in it.
+    [Export]
+    private HopperGlow _leftRedGlow;
+    [Export]
+    private HopperGlow _leftBlueGlow;
+    [Export]
+    private HopperGlow _rightBlueGlow;
+    [Export]
+    private HopperGlow _rightRedGlow;
     [Export]
     private StaticBody2D _centerColumn;
     [Export]
@@ -185,6 +194,7 @@ public partial class MailRoom : MiniGame, INameProvider
             if (_redPackages.Contains(rb2d))
             {
                 SpawnGreenCheck(_leftRedHopperSuccessIndicatorPosition);
+                _leftRedGlow.Flash();
                 foreach (Scientist scientist in _leftTeam)
                 {
                     scientist.HeldEmployeeData.MiniGamePointTracker += 1;
@@ -209,6 +219,7 @@ public partial class MailRoom : MiniGame, INameProvider
             if (_bluePackages.Contains(rb2d))
             {
                 SpawnGreenCheck(_leftBlueHopperSuccessIndicatorPosition);
+                _leftBlueGlow.Flash();
                 foreach (Scientist scientist in _leftTeam)
                 {
                     scientist.HeldEmployeeData.MiniGamePointTracker += 1;
@@ -233,6 +244,7 @@ public partial class MailRoom : MiniGame, INameProvider
             if (_bluePackages.Contains(rb2d))
             {
                 SpawnGreenCheck(_rightBlueHopperSuccessIndicatorPosition);
+                _rightBlueGlow.Flash();
                 foreach (Scientist scientist in _rightTeam)
                 {
                     scientist.HeldEmployeeData.MiniGamePointTracker += 1;
@@ -257,6 +269,7 @@ public partial class MailRoom : MiniGame, INameProvider
             if (_redPackages.Contains(rb2d))
             {
                 SpawnGreenCheck(_rightRedHopperSuccessIndicatorPosition);
+                _rightRedGlow.Flash();
                 foreach (Scientist scientist in _rightTeam)
                 {
                     scientist.HeldEmployeeData.MiniGamePointTracker += 1;
