@@ -200,7 +200,7 @@ public partial class GameManager : Node2D
 		return returnValues;
 	}
 
-	// Goes back and forth between the bracket and its matches until the players leave.
+	// Goes back and forth between the bracket and its matches until the players leave, or the final match is won.
 	// The black panel must be covering the screen when this is called, and still is when it returns.
 	private async Task PlayTournamentMatches(TournamentData data)
 	{
@@ -228,13 +228,23 @@ public partial class GameManager : Node2D
 			// Play the next match.
 			EmployeeData[] players = data.GetNextMatchPlayers();
 			await AssignInputDevices(players);
-			EmployeeData[] placement = await _matchManager.StartMatchLoop(players, data.GetNextMatchWinnerCount());
-			data.FinishNextMatch(placement);
-			OTMSaveData.Instance.SaveTournament(data);
+			bool isFinalMatch = data.GetMatchBracket(data.NextMatchIndex) == BracketType.Final;
+			// Saved before the winners are shown, so leaving from that screen doesn't lose the result.
+			await _matchManager.StartMatchLoop(players, data.GetNextMatchWinnerCount(), placement =>
+			{
+				data.FinishNextMatch(placement);
+				OTMSaveData.Instance.SaveTournament(data);
+			}, waitForContinue: isFinalMatch);
 			matchPlayed = true;
 
 			// The next match starts from the lobby again.
 			OtmAudioManager.Instance.RestartLobbyMusic();
+
+			// The winner has already been shown, so there's nothing left to see in the bracket.
+			if (isFinalMatch)
+			{
+				break;
+			}
 		}
 	}
 

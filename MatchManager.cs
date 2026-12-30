@@ -41,7 +41,9 @@ public partial class MatchManager : Node2D
 
     // Returns everyone from first to last place once the match is over, with the black panel covering the screen.
     // The given number of players win it, which must be 1 or 2. Ties for a winning spot are settled by sudden death.
-    public async Task<EmployeeData[]> StartMatchLoop(EmployeeData[] employeeData, int winnerCount = 1)
+    // If given, placementDecided is called with the same order as soon as it's final, before the winners are shown.
+    // With waitForContinue, a single winner is shown until a player presses continue, instead of for a few seconds.
+    public async Task<EmployeeData[]> StartMatchLoop(EmployeeData[] employeeData, int winnerCount = 1, Action<EmployeeData[]> placementDecided = null, bool waitForContinue = false)
     {
         OTMLogger.Instance.Info(this, "Starting match loop.");
         // The game can be paused at any point in the match, including between mini-games.
@@ -116,7 +118,7 @@ public partial class MatchManager : Node2D
             // Match over.
             if (matchWinners.Count > 0)
             {
-                await HandleMatchOver();
+                await HandleMatchOver(placementDecided, waitForContinue);
                 OtmPauseMenu.Instance.DisallowPause(this);
                 return _matchData.GetPlacement();
             }
@@ -186,7 +188,7 @@ public partial class MatchManager : Node2D
     }
 
     // Called once someone has reached the star target.
-    private async Task HandleMatchOver()
+    private async Task HandleMatchOver(Action<EmployeeData[]> placementDecided, bool waitForContinue)
     {
         OTMLogger.Instance.Info(this, "Match finished.");
 
@@ -229,6 +231,9 @@ public partial class MatchManager : Node2D
             suddenDeath.QueueFree();
         }
 
+        EmployeeData[] placement = _matchData.GetPlacement();
+        placementDecided?.Invoke(placement);
+
         // Show match placement. Skipped when two players advance in a tournament, since only who advances matters.
         if (_winnerCount == 1)
         {
@@ -242,7 +247,6 @@ public partial class MatchManager : Node2D
         }
 
         // Show the winners.
-        EmployeeData[] placement = _matchData.GetPlacement();
         Control winnerDisplay;
         if (_winnerCount == 2)
         {
@@ -256,7 +260,16 @@ public partial class MatchManager : Node2D
         }
         winnerDisplay.Visible = true;
         _matchFlowAnimPlayer.Play("black_panel_out");
-        await this.WaitSeconds(4.0f);
+        if (waitForContinue && _winnerCount == 1)
+        {
+            // Wait for the panel to leave first, so a stray press can't skip the winner.
+            await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
+            await _singleWinnerDisplay.WaitForContinue();
+        }
+        else
+        {
+            await this.WaitSeconds(4.0f);
+        }
         _matchFlowAnimPlayer.Play("black_panel_in");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         winnerDisplay.Visible = false;

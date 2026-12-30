@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" uid="uid://d4ajcdicpxe8b" path="res://ui/winner_circle.svg" id="2_nh3i7"]
 [ext_resource type="Shader" uid="uid://bfxw6w7c7s14p" path="res://effects/sprite_painter.gdshader" id="3_qfc2p"]
 [ext_resource type="Texture2D" uid="uid://c2f2grqx3mv8w" path="res://entities/scientist/skins/WFH-F-RGB.png" id="4_qfc2p"]
+[ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="5_menuopt"]
+[ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="6_font"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rjlo1"]
 shader = ExtResource("3_qfc2p")
@@ -92,7 +94,7 @@ _data = {
 &"winner_bounce": SubResource("Animation_qfc2p")
 }
 
-[node name="SingleWinnerDisplay" type="Control" unique_id=1501374277 node_paths=PackedStringArray("_winnerCircle", "_employeeTexture")]
+[node name="SingleWinnerDisplay" type="Control" unique_id=1501374277 node_paths=PackedStringArray("_winnerCircle", "_employeeTexture", "_continueLabel")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -102,6 +104,7 @@ grow_vertical = 2
 script = ExtResource("1_4nbt5")
 _winnerCircle = NodePath("WinnerCircle")
 _employeeTexture = NodePath("Employee")
+_continueLabel = NodePath("Buttons/Continue")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 1
@@ -132,6 +135,27 @@ offset_bottom = 1376.0
 rotation = -0.17278759
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("4_qfc2p")
+
+[node name="Buttons" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_top = 946.0
+offset_right = 1920.0
+offset_bottom = 1046.0
+mouse_filter = 2
+alignment = 1
+
+[node name="Continue" type="Label" parent="Buttons"]
+visible = false
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("6_font")
+theme_override_font_sizes/font_size = 72
+text = "Continue"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("5_menuopt")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=485800506]
 libraries/ = SubResource("AnimationLibrary_oxk0u")

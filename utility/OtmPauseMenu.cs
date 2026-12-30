@@ -173,7 +173,7 @@ public partial class OtmPauseMenu : CanvasLayer
     }
 
     // Fades through black to the attract screen, reloading the game behind it.
-    // Anything in progress is dropped. A tournament keeps its last save, from before the current match.
+    // Anything in progress is dropped. A tournament keeps its last save, from before the current match unless its winners were already decided.
     private async void ReturnToMainMenu()
     {
         OTMLogger.Instance.Info(this, "Returning to the main menu.");
