@@ -24,45 +24,45 @@ length = 0.001
 tracks/0/type = "bezier"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/StarSheet:position:x")
+tracks/0/path = NodePath("CanvasLayer/StarSheet:scale:x")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
 "handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
+"points": PackedFloat32Array(1, -0.25, 0, 0.25, 0),
 "times": PackedFloat32Array(0)
 }
 tracks/1/type = "bezier"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/StarSheet:position:y")
+tracks/1/path = NodePath("CanvasLayer/StarSheet:scale:y")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(1080, -0.25, 0, 0.25, 0),
+"points": PackedFloat32Array(1, -0.25, 0, 0.25, 0),
 "times": PackedFloat32Array(0)
 }
 tracks/2/type = "bezier"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("CanvasLayer/MiniGameSelection:position:x")
+tracks/2/path = NodePath("CanvasLayer/MiniGameSelection:scale:x")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
+"points": PackedFloat32Array(1, -0.25, 0, 0.25, 0),
 "times": PackedFloat32Array(0)
 }
 tracks/3/type = "bezier"
 tracks/3/imported = false
 tracks/3/enabled = true
-tracks/3/path = NodePath("CanvasLayer/MiniGameSelection:position:y")
+tracks/3/path = NodePath("CanvasLayer/MiniGameSelection:scale:y")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
 "handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(1080, -0.25, 0, 0.25, 0),
+"points": PackedFloat32Array(1, -0.25, 0, 0.25, 0),
 "times": PackedFloat32Array(0)
 }
 tracks/4/type = "value"
@@ -75,7 +75,7 @@ tracks/4/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [true]
+"values": [false]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -87,7 +87,7 @@ tracks/5/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [true]
+"values": [false]
 }
 tracks/6/type = "bezier"
 tracks/6/imported = false
@@ -206,27 +206,28 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_hilxt"]
 resource_name = "mini_game_selection_in"
+length = 0.8
 tracks/0/type = "bezier"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/MiniGameSelection:position:x")
+tracks/0/path = NodePath("CanvasLayer/MiniGameSelection:scale:x")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
-"times": PackedFloat32Array(0)
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.01, -0.1, 0, 0.1, 1.24, 1, -0.12, 0.2, 0, 0),
+"times": PackedFloat32Array(0, 0.3)
 }
 tracks/1/type = "bezier"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/MiniGameSelection:position:y")
+tracks/1/path = NodePath("CanvasLayer/MiniGameSelection:scale:y")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "handle_modes": PackedInt32Array(0, 0),
-"points": PackedFloat32Array(1080, -0.25, 0, 0.1, -1000, 0, -0.1, 0, 0, 0),
-"times": PackedFloat32Array(0, 0.5)
+"points": PackedFloat32Array(0.01, -0.1, 0, 0.1, 1.24, 1, -0.12, 0.2, 0, 0),
+"times": PackedFloat32Array(0, 0.3)
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -243,27 +244,40 @@ tracks/2/keys = {
 
 [sub_resource type="Animation" id="Animation_vc3lc"]
 resource_name = "mini_game_selection_out"
+length = 0.7
 tracks/0/type = "bezier"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/MiniGameSelection:position:x")
+tracks/0/path = NodePath("CanvasLayer/MiniGameSelection:scale:x")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
-"times": PackedFloat32Array(0)
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(1, -0.1, 0, 0.07, 0.25, 0.01, -0.06, 0.9, 0, 0),
+"times": PackedFloat32Array(0, 0.2)
 }
 tracks/1/type = "bezier"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/MiniGameSelection:position:y")
+tracks/1/path = NodePath("CanvasLayer/MiniGameSelection:scale:y")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "handle_modes": PackedInt32Array(0, 0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.1, 1000, 1080, -0.1, 0, 0, 0),
-"times": PackedFloat32Array(0, 0.5)
+"points": PackedFloat32Array(1, -0.1, 0, 0.07, 0.25, 0.01, -0.06, 0.9, 0, 0),
+"times": PackedFloat32Array(0, 0.2)
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CanvasLayer/MiniGameSelection:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
 }
 
 [sub_resource type="Animation" id="Animation_jb2lr"]
@@ -330,28 +344,28 @@ tracks/1/keys = {
 
 [sub_resource type="Animation" id="Animation_4lc7o"]
 resource_name = "star_sheet_in"
-length = 0.5
+length = 0.3
 tracks/0/type = "bezier"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/StarSheet:position:x")
+tracks/0/path = NodePath("CanvasLayer/StarSheet:scale:x")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
-"times": PackedFloat32Array(0)
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(0.01, -0.1, 0, 0.1, 1.24, 1, -0.12, 0.2, 0, 0),
+"times": PackedFloat32Array(0, 0.3)
 }
 tracks/1/type = "bezier"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/StarSheet:position:y")
+tracks/1/path = NodePath("CanvasLayer/StarSheet:scale:y")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "handle_modes": PackedInt32Array(0, 0),
-"points": PackedFloat32Array(1080, -0.25, 0, 0.1, -1000, 0, -0.1, 0, 0, 0),
-"times": PackedFloat32Array(0, 0.5)
+"points": PackedFloat32Array(0.01, -0.1, 0, 0.1, 1.24, 1, -0.12, 0.2, 0, 0),
+"times": PackedFloat32Array(0, 0.3)
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -368,27 +382,40 @@ tracks/2/keys = {
 
 [sub_resource type="Animation" id="Animation_8kas3"]
 resource_name = "star_sheet_out"
+length = 0.7
 tracks/0/type = "bezier"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/StarSheet:position:x")
+tracks/0/path = NodePath("CanvasLayer/StarSheet:scale:x")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"handle_modes": PackedInt32Array(0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.25, 0),
-"times": PackedFloat32Array(0)
+"handle_modes": PackedInt32Array(0, 0),
+"points": PackedFloat32Array(1, -0.1, 0, 0.07, 0.25, 0.01, -0.06, 0.9, 0, 0),
+"times": PackedFloat32Array(0, 0.2)
 }
 tracks/1/type = "bezier"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("CanvasLayer/StarSheet:position:y")
+tracks/1/path = NodePath("CanvasLayer/StarSheet:scale:y")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
 "handle_modes": PackedInt32Array(0, 0),
-"points": PackedFloat32Array(0, -0.25, 0, 0.1, 1000, 1080, -0.1, 0, 0, 0),
-"times": PackedFloat32Array(0, 0.5)
+"points": PackedFloat32Array(1, -0.1, 0, 0.07, 0.25, 0.01, -0.06, 0.9, 0, 0),
+"times": PackedFloat32Array(0, 0.2)
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("CanvasLayer/StarSheet:visible")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_8kas3"]
@@ -440,12 +467,10 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_jsssl")
 
 [node name="MiniGameSelection" parent="CanvasLayer" unique_id=154623932 instance=ExtResource("2_3tnfu")]
-offset_top = 1080.0
-offset_bottom = 1080.0
+visible = false
 
 [node name="StarSheet" parent="CanvasLayer" unique_id=1972792217 instance=ExtResource("2_sgbhi")]
-offset_top = 1080.0
-offset_bottom = 1080.0
+visible = false
 
 [node name="SingleWinnerDisplay" parent="CanvasLayer" unique_id=1501374277 instance=ExtResource("8_8kas3")]
 visible = false

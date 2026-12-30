@@ -4,6 +4,7 @@
 [ext_resource type="Theme" uid="uid://kb4le6a6oko" path="res://ui/star_sheet.tres" id="1_h0is8"]
 [ext_resource type="Texture2D" uid="uid://cms0p3fwc0gsw" path="res://ui/star_sheet.svg" id="2_sx4si"]
 [ext_resource type="Texture2D" uid="uid://csqd621gdidxy" path="res://ui/star.svg" id="3_lfsvn"]
+[ext_resource type="Script" uid="uid://yjh2nvqp6yd2" path="res://ui/RetroWindow.cs" id="window"]
 
 [node name="StarSheet" type="Control" unique_id=1972792217 node_paths=PackedStringArray("_nameContainer", "_starRows")]
 layout_mode = 3
@@ -12,21 +13,33 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset = Vector2(960, 540)
 theme = ExtResource("1_h0is8")
 script = ExtResource("1_1o0ia")
 _nameContainer = NodePath("Names")
 _starRows = NodePath("StarRows")
 
+[node name="Window" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 206.0
+offset_top = 110.0
+offset_right = 1715.0
+offset_bottom = 970.0
+mouse_filter = 2
+script = ExtResource("window")
+_titleBarColor = Color(1, 0.5804, 0, 1)
+
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=255090509]
-position = Vector2(960, 540)
+position = Vector2(962, 556)
 texture = ExtResource("2_sx4si")
 
 [node name="Names" type="VBoxContainer" parent="." unique_id=975152774]
 layout_mode = 0
-offset_left = 309.0
-offset_top = 461.0
-offset_right = 600.0
-offset_bottom = 855.0
+offset_left = 311.0
+offset_top = 477.0
+offset_right = 602.0
+offset_bottom = 871.0
 
 [node name="1" type="Label" parent="Names" unique_id=1073987828]
 layout_mode = 2
@@ -58,10 +71,10 @@ vertical_alignment = 1
 
 [node name="StarRows" type="VBoxContainer" parent="." unique_id=236725041]
 layout_mode = 0
-offset_left = 617.0
-offset_top = 461.0
-offset_right = 1612.0
-offset_bottom = 855.0
+offset_left = 619.0
+offset_top = 477.0
+offset_right = 1614.0
+offset_bottom = 871.0
 
 [node name="1" type="HBoxContainer" parent="StarRows" unique_id=655010667]
 layout_mode = 2

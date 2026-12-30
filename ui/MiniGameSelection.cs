@@ -9,7 +9,6 @@ public partial class MiniGameSelection : Control
 	[Export] private Array<Array<PackedScene>> _ffaMiniGameScenes = new Array<Array<PackedScene>>();
 	[Export] private Array<Array<PackedScene>> _2v2MiniGameScenes = new Array<Array<PackedScene>>();
 	[Export] private Array<Array<PackedScene>> _3v1MiniGameScenes = new Array<Array<PackedScene>>();
-	[Export] private Array<Array<PackedScene>> _teamMiniGameScenes = new Array<Array<PackedScene>>();
 	[Export] private GridContainer _miniGameContainer;
 	// This curve determines that amount of time we should wait for our next selection based on how far through selection we are.
 	[Export] private Curve _selectionHoldTime;
@@ -32,7 +31,6 @@ public partial class MiniGameSelection : Control
 			allScenes.AddRange(_ffaMiniGameScenes);
 			allScenes.AddRange(_2v2MiniGameScenes);
 			allScenes.AddRange(_3v1MiniGameScenes);
-			allScenes.AddRange(_teamMiniGameScenes);
 			return allScenes;
 		}
 	}
@@ -187,14 +185,12 @@ public partial class MiniGameSelection : Control
 		EnsureSafeMiniGameSceneListSize(_ffaMiniGameScenes);
 		EnsureSafeMiniGameSceneListSize(_2v2MiniGameScenes);
 		EnsureSafeMiniGameSceneListSize(_3v1MiniGameScenes);
-		EnsureSafeMiniGameSceneListSize(_teamMiniGameScenes);
 
 		Array<Array<Array<PackedScene>>> sceneLists = new Array<Array<Array<PackedScene>>>
 		{
 			_ffaMiniGameScenes,
 			_2v2MiniGameScenes,
-			_3v1MiniGameScenes,
-			_teamMiniGameScenes
+			_3v1MiniGameScenes
 		};
 
 		// Ensure at least one mini-game exists.
@@ -209,7 +205,7 @@ public partial class MiniGameSelection : Control
 			return;
 		}
 
-		for (int listInd = 0; listInd < 4; listInd++)
+		for (int listInd = 0; listInd < sceneLists.Count; listInd++)
 		{
 			int numScenes = sceneLists[listInd].Count;
 			Array<int> randIndices = GetRandomIndices0Through6(numScenes);

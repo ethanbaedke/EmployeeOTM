@@ -1,18 +1,45 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://ui/GetReadyLabel.cs" id="1_getready"]
-[ext_resource type="Theme" uid="uid://f0ek2xr146qy" path="res://ui/center_text_theme.tres" id="2_theme"]
+[ext_resource type="Script" uid="uid://yjh2nvqp6yd2" path="res://ui/RetroWindow.cs" id="2_window"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
 
-[node name="GetReadyLabel" type="Label"]
+[node name="GetReadyLabel" type="Control" node_paths=PackedStringArray("_group", "_window", "_label")]
 z_index = 10
+layout_mode = 3
+anchors_preset = 0
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
-theme = ExtResource("2_theme")
+script = ExtResource("1_getready")
+_group = NodePath("Group")
+_window = NodePath("Group/Window")
+_label = NodePath("Group/Window/Label")
+
+[node name="Group" type="CanvasGroup" parent="."]
+
+[node name="Window" type="Control" parent="Group"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 410.0
+offset_top = 370.0
+offset_right = 1510.0
+offset_bottom = 710.0
+mouse_filter = 2
+script = ExtResource("2_window")
+_hasContentFrame = false
+
+[node name="Label" type="Label" parent="Group/Window"]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 62.0
+offset_right = 1078.0
+offset_bottom = 318.0
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 26
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 192
 text = "Get Ready"
 horizontal_alignment = 1
 vertical_alignment = 1
-script = ExtResource("1_getready")

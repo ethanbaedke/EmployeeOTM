@@ -80,7 +80,8 @@ public partial class RetroWindow : Control
         // The line under the title bar is as wide as the window, and doubles as the top of the contents' outline.
         Rect2 titleBar = new Rect2(_lineWidth, _lineWidth, Size.X - _lineWidth * 2.0f, _titleBarHeight - _lineWidth * 2.0f);
         DrawRounded(titleBar, _titleBarColor, innerRadius, 0);
-        DrawRect(new Rect2(titleBar.Position.X, titleBar.End.Y, titleBar.Size.X, _lineWidth), _outlineColor);
+        // Its ends are hidden in the window's outline.
+        DrawSmooth(new Rect2(titleBar.Position.X, titleBar.End.Y, titleBar.Size.X, _lineWidth).GrowIndividual(1.0f, 0.0f, 1.0f, 0.0f), _outlineColor);
 
         if (_hasContentFrame)
         {
@@ -101,17 +102,24 @@ public partial class RetroWindow : Control
         Rect2 maximize = new Rect2(closePosition - step, size);
         Rect2 minimize = new Rect2(closePosition - step * 2.0f, size);
 
-        DrawRect(new Rect2(minimize.Position.X, minimize.End.Y - _lineWidth, _iconSize, _lineWidth), _outlineColor);
-        // The line is centered on the rectangle, so shrink it to keep the icon its full size.
-        DrawRect(maximize.Grow(-_lineWidth / 2.0f), _outlineColor, false, _lineWidth);
+        DrawSmooth(new Rect2(minimize.Position.X, minimize.End.Y - _lineWidth, _iconSize, _lineWidth), _outlineColor);
+        DrawSmooth(maximize, _outlineColor);
+        DrawSmooth(maximize.Grow(-_lineWidth), _titleBarColor);
         // Both strokes of the X go from corner to corner.
         Vector2 stroke = new Vector2(_iconSize * Mathf.Sqrt2, _lineWidth);
         foreach (float angle in new[] { Mathf.Pi / 4.0f, -Mathf.Pi / 4.0f })
         {
             DrawSetTransform(close.GetCenter(), angle);
-            DrawRounded(new Rect2(-stroke / 2.0f, stroke), _outlineColor, 0, 0);
+            DrawSmooth(new Rect2(-stroke / 2.0f, stroke), _outlineColor);
         }
         DrawSetTransform(Vector2.Zero);
+    }
+
+    // A filled rectangle whose edges stay smooth when the window is rotated.
+    // Only rectangles with rounded corners are smoothed, so its corners are rounded by the least possible.
+    private void DrawSmooth(Rect2 rect, Color color)
+    {
+        DrawRounded(rect, color, 1, 1);
     }
 
     // A filled rectangle with rounded corners.
