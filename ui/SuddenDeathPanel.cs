@@ -3,7 +3,7 @@ using System;
 using System.Threading.Tasks;
 
 /// <summary>
-/// The loading screen for sudden death. Works like the black panel, except it rises from the bottom of the screen to the
+/// The loading screen for sudden death. Works like the fade to black, except it is a panel that rises from the bottom of the screen to the
 /// top, and slows down a lot in the middle so its text can be read.
 /// Call RiseIn, load sudden death, then call Linger and RiseOut.
 /// </summary>

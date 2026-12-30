@@ -10,12 +10,14 @@
 [ext_resource type="PackedScene" path="res://ui/double_winner_display.tscn" id="8_dblwin"]
 [ext_resource type="PackedScene" path="res://ui/sudden_death_panel.tscn" id="8_sdpanel"]
 [ext_resource type="PackedScene" uid="uid://djkhtg47n3nw0" path="res://ui/modifier_selection.tscn" id="9_hilxt"]
+[ext_resource type="Shader" path="res://effects/crt_power.gdshader" id="10_crt"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_jsssl"]
 bg_color = Color(0, 0, 0, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vw4lq"]
-bg_color = Color(0, 0, 0, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("10_crt")
+shader_parameter/progress = 0.0
 
 [sub_resource type="Animation" id="Animation_vw4lq"]
 length = 0.001
@@ -124,46 +126,82 @@ tracks/8/keys = {
 tracks/9/type = "value"
 tracks/9/imported = false
 tracks/9/enabled = true
-tracks/9/path = NodePath("CanvasLayer/BlackPanel:position")
+tracks/9/path = NodePath("CanvasLayer/CrtTransition/Rect:material:shader_parameter/progress")
 tracks/9/interp = 1
 tracks/9/loop_wrap = true
 tracks/9/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(0, -1080)]
+"values": [0.0]
 }
-
-[sub_resource type="Animation" id="Animation_k56nn"]
-resource_name = "black_panel_in"
-length = 0.25
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/BlackPanel:position")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.25),
-"transitions": PackedFloat32Array(1, 1),
-"update": 0,
-"values": [Vector2(0, -1080), Vector2(0, 0)]
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("CanvasLayer/CrtTransition:visible")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
 }
 
 [sub_resource type="Animation" id="Animation_ktyjm"]
-resource_name = "black_panel_out"
-length = 0.25
+resource_name = "fade_from_black"
+length = 0.6
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("CanvasLayer/BlackPanel:position")
+tracks/0/path = NodePath("CanvasLayer/CrtTransition/Rect:material:shader_parameter/progress")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.25),
+"times": PackedFloat32Array(0, 0.6),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
-"values": [Vector2(0, 0), Vector2(0, 1080)]
+"values": [1.0, 2.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CanvasLayer/CrtTransition:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+
+[sub_resource type="Animation" id="Animation_k56nn"]
+resource_name = "fade_to_black"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("CanvasLayer/CrtTransition/Rect:material:shader_parameter/progress")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [0.0, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("CanvasLayer/CrtTransition:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
 }
 
 [sub_resource type="Animation" id="Animation_hilxt"]
@@ -356,8 +394,8 @@ tracks/1/keys = {
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_8kas3"]
 _data = {
 &"RESET": SubResource("Animation_vw4lq"),
-&"black_panel_in": SubResource("Animation_k56nn"),
-&"black_panel_out": SubResource("Animation_ktyjm"),
+&"fade_from_black": SubResource("Animation_ktyjm"),
+&"fade_to_black": SubResource("Animation_k56nn"),
 &"mini_game_selection_in": SubResource("Animation_hilxt"),
 &"mini_game_selection_out": SubResource("Animation_vc3lc"),
 &"modifier_selection_in": SubResource("Animation_jb2lr"),
@@ -392,13 +430,13 @@ visible = false
 visible = false
 
 [node name="ResultsShadow" type="Panel" parent="CanvasLayer" unique_id=1253959680]
-mouse_filter = 2
 modulate = Color(0, 0, 0, 0)
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_jsssl")
 
 [node name="MiniGameSelection" parent="CanvasLayer" unique_id=154623932 instance=ExtResource("2_3tnfu")]
@@ -412,7 +450,7 @@ offset_bottom = 1080.0
 [node name="SingleWinnerDisplay" parent="CanvasLayer" unique_id=1501374277 instance=ExtResource("8_8kas3")]
 visible = false
 
-[node name="DoubleWinnerDisplay" parent="CanvasLayer" instance=ExtResource("8_dblwin")]
+[node name="DoubleWinnerDisplay" parent="CanvasLayer" unique_id=1625613295 instance=ExtResource("8_dblwin")]
 visible = false
 
 [node name="ModifierSelection" parent="CanvasLayer" unique_id=1636815128 instance=ExtResource("9_hilxt")]
@@ -421,12 +459,16 @@ offset_top = 1080.0
 offset_right = 0.0
 offset_bottom = 1080.001
 
-[node name="BlackPanel" type="Panel" parent="CanvasLayer" unique_id=1999187820]
-offset_top = -1080.0
-offset_right = 1920.0
-theme_override_styles/panel = SubResource("StyleBoxFlat_vw4lq")
+[node name="CrtTransition" type="BackBufferCopy" parent="CanvasLayer"]
+visible = false
+copy_mode = 2
 
-[node name="SuddenDeathPanel" parent="." instance=ExtResource("8_sdpanel")]
+[node name="Rect" type="ColorRect" parent="CanvasLayer/CrtTransition"]
+material = SubResource("ShaderMaterial_crt")
+offset_right = 1920.0
+offset_bottom = 1080.0
+
+[node name="SuddenDeathPanel" parent="." unique_id=959616378 instance=ExtResource("8_sdpanel")]
 
 [node name="MatchFlowAnimationPlayer" type="AnimationPlayer" parent="." unique_id=800837521]
 libraries/ = SubResource("AnimationLibrary_8kas3")

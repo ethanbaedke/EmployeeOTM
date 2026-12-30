@@ -39,7 +39,7 @@ public partial class MatchManager : Node2D
     private int _winnerCount = 1;
     private PackedScene _suddenDeathScene = GD.Load<PackedScene>("res://minigames/sudden_death/sudden_death.tscn");
 
-    // Returns everyone from first to last place once the match is over, with the black panel covering the screen.
+    // Returns everyone from first to last place once the match is over, with the screen black.
     // The given number of players win it, which must be 1 or 2. Ties for a winning spot are settled by sudden death.
     // If given, placementDecided is called with the same order as soon as it's final, before the winners are shown.
     // With waitForContinue, a single winner is shown until a player presses continue, instead of for a few seconds.
@@ -66,7 +66,7 @@ public partial class MatchManager : Node2D
         // Play intro.
         OtmAudioManager.Instance.GameMusicInstance.setParameterByName("BuildupIndex", 1.0f);
         _introduction.Visible = true;
-        _matchFlowAnimPlayer.Play("black_panel_out");
+        _matchFlowAnimPlayer.Play("fade_from_black");
         await _introduction.PlayIntroduction(_matchData);
 
         // Match loop.
@@ -80,7 +80,7 @@ public partial class MatchManager : Node2D
             PackedScene miniGameScene = await _miniGameSelection.SelectMiniGame();
 
             // Go to mini-game.
-            _matchFlowAnimPlayer.Play("black_panel_in");
+            _matchFlowAnimPlayer.Play("fade_to_black");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             _miniGameResults.Visible = false;
             _resultsShadow.Modulate = new Color(0.0f, 0.0f, 0.0f, 0.0f);
@@ -89,7 +89,7 @@ public partial class MatchManager : Node2D
             MiniGame miniGameInstance = miniGameScene.Instantiate<MiniGame>();
             this.AddChild(miniGameInstance);
             miniGameInstance.InitializeMiniGame(_matchData);
-            _matchFlowAnimPlayer.Play("black_panel_out");
+            _matchFlowAnimPlayer.Play("fade_from_black");
             await miniGameInstance.PlayTutorial();
             await miniGameInstance.StartMiniGame();
 
@@ -97,10 +97,10 @@ public partial class MatchManager : Node2D
             await ToSignal(miniGameInstance, "GameFinished");
 
             // Clean up mini-game.
-            _matchFlowAnimPlayer.Play("black_panel_in");
+            _matchFlowAnimPlayer.Play("fade_to_black");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             miniGameInstance.QueueFree();
-            _matchFlowAnimPlayer.Play("black_panel_out");
+            _matchFlowAnimPlayer.Play("fade_from_black");
 
             // Show mini-game results.
             _miniGameResults.InitializeMiniGameResults(_matchData);
@@ -169,15 +169,15 @@ public partial class MatchManager : Node2D
         OtmPauseMenu.Instance.DisallowPause(this);
     }
 
-    // Used when the game manager needs a black panel for a loading screen while a match isn't going on.
-    public async Task BlackPanelInExternal()
+    // Used when the game manager needs to load something while a match isn't going on.
+    public async Task FadeToBlack()
     {
-        _matchFlowAnimPlayer.Play("black_panel_in");
+        _matchFlowAnimPlayer.Play("fade_to_black");
         await ToSignal(_matchFlowAnimPlayer, "animation_finished");
     }
-    public async Task BlackPanelOutExternal()
+    public async Task FadeFromBlack()
     {
-        _matchFlowAnimPlayer.Play("black_panel_out");
+        _matchFlowAnimPlayer.Play("fade_from_black");
         await ToSignal(_matchFlowAnimPlayer, "animation_finished");
     }
 
@@ -207,7 +207,7 @@ public partial class MatchManager : Node2D
         }
         else
         {
-            _matchFlowAnimPlayer.Play("black_panel_in");
+            _matchFlowAnimPlayer.Play("fade_to_black");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         }
 
@@ -226,7 +226,7 @@ public partial class MatchManager : Node2D
             await suddenDeath.PlayTutorial();
             suddenDeath.StartSuddenDeath();
             await ToSignal(suddenDeath, SuddenDeath.SignalName.GameFinished);
-            _matchFlowAnimPlayer.Play("black_panel_in");
+            _matchFlowAnimPlayer.Play("fade_to_black");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             suddenDeath.QueueFree();
         }
@@ -239,9 +239,9 @@ public partial class MatchManager : Node2D
         {
             _matchPlacement.Visible = true;
             _matchPlacement.ShowPlacement(_matchData);
-            _matchFlowAnimPlayer.Play("black_panel_out");
+            _matchFlowAnimPlayer.Play("fade_from_black");
             await this.WaitSeconds(2.0f);
-            _matchFlowAnimPlayer.Play("black_panel_in");
+            _matchFlowAnimPlayer.Play("fade_to_black");
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             _matchPlacement.Visible = false;
         }
@@ -259,10 +259,10 @@ public partial class MatchManager : Node2D
             winnerDisplay = _singleWinnerDisplay;
         }
         winnerDisplay.Visible = true;
-        _matchFlowAnimPlayer.Play("black_panel_out");
+        _matchFlowAnimPlayer.Play("fade_from_black");
         if (waitForContinue && _winnerCount == 1)
         {
-            // Wait for the panel to leave first, so a stray press can't skip the winner.
+            // Wait for the fade to finish first, so a stray press can't skip the winner.
             await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
             await _singleWinnerDisplay.WaitForContinue();
         }
@@ -270,7 +270,7 @@ public partial class MatchManager : Node2D
         {
             await this.WaitSeconds(4.0f);
         }
-        _matchFlowAnimPlayer.Play("black_panel_in");
+        _matchFlowAnimPlayer.Play("fade_to_black");
         await ToSignal(_matchFlowAnimPlayer, AnimationPlayer.SignalName.AnimationFinished);
         winnerDisplay.Visible = false;
 

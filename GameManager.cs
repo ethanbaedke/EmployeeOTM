@@ -90,27 +90,27 @@ public partial class GameManager : Node2D
 	private async Task PlaySingleGame()
 	{
 		// Leave the attract screen.
-		await _matchManager.BlackPanelInExternal();
+		await _matchManager.FadeToBlack();
 		_attract.HideAttract();
 
 		// Wait for lobby to start.
 		Lobby lobby = _lobbyScene.Instantiate<Lobby>();
 		this.AddChild(lobby);
-		await _matchManager.BlackPanelOutExternal();
+		await _matchManager.FadeFromBlack();
 		Variant[] returnValues = await ToSignal(lobby, "PlayersReady");
 		Array<EmployeeData> employeeData = returnValues[0].As<Array<EmployeeData>>();
-		await _matchManager.BlackPanelInExternal();
+		await _matchManager.FadeToBlack();
 		lobby.QueueFree();
 		await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
 
 		// Play match.
 		await _matchManager.StartMatchLoop(FillWithAIEmployees(employeeData));
 
-		// Return to the attract screen. The match ends with the black panel covering the screen,
+		// Return to the attract screen. The match ends with the screen black,
 		// and the music starts over from the lobby loop like it does between tournament matches.
 		OtmAudioManager.Instance.RestartLobbyMusic();
 		_attract.ShowAttract();
-		await _matchManager.BlackPanelOutExternal();
+		await _matchManager.FadeFromBlack();
 	}
 
 	private async Task PlayTournament()
@@ -123,7 +123,7 @@ public partial class GameManager : Node2D
 		}
 
 		// Leave the attract screen. The main menu is put back now, ready for when the tournament is over.
-		await _matchManager.BlackPanelInExternal();
+		await _matchManager.FadeToBlack();
 		_attract.HideAttract();
 		await _attract.CloseMenu(instant: true);
 
@@ -132,7 +132,7 @@ public partial class GameManager : Node2D
 
 		// Return to the main menu.
 		_attract.ShowAttract();
-		await _matchManager.BlackPanelOutExternal();
+		await _matchManager.FadeFromBlack();
 	}
 
 	// Goes through the tournament menus in the attract screen's window until the players pick a tournament to play.
@@ -190,7 +190,7 @@ public partial class GameManager : Node2D
 	}
 
 	// Goes back and forth between the bracket and its matches until the players leave, or the final match is won.
-	// The black panel must be covering the screen when this is called, and still is when it returns.
+	// The screen must be black when this is called, and still is when it returns.
 	private async Task PlayTournamentMatches(TournamentData data)
 	{
 		bool matchPlayed = false;
@@ -201,11 +201,11 @@ public partial class GameManager : Node2D
 			this.AddChild(tournament);
 			tournament.InitializeTournament(data, matchPlayed);
 			SignalAwaiter tournamentFinished = ToSignal(tournament, Tournament.SignalName.TournamentFinished);
-			await _matchManager.BlackPanelOutExternal();
+			await _matchManager.FadeFromBlack();
 			tournament.StartShowingResults();
 			Variant[] returnValues = await tournamentFinished;
 			bool startMatch = returnValues[0].AsBool();
-			await _matchManager.BlackPanelInExternal();
+			await _matchManager.FadeToBlack();
 			tournament.QueueFree();
 			await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
 
@@ -239,7 +239,7 @@ public partial class GameManager : Node2D
 
 	// Lets players choose who they are in a match. Everyone else is controlled by AI.
 	// There must be at least one real player in the match.
-	// The black panel must be covering the screen when this is called, and still is when it returns.
+	// The screen must be black when this is called, and still is when it returns.
 	private async Task AssignInputDevices(EmployeeData[] players)
 	{
 		// Anyone could have controlled these employees in an earlier match.
@@ -252,9 +252,9 @@ public partial class GameManager : Node2D
 		this.AddChild(lobby);
 		lobby.InitializeLobby(players);
 		SignalAwaiter playersReady = ToSignal(lobby, TournamentLobby.SignalName.PlayersReady);
-		await _matchManager.BlackPanelOutExternal();
+		await _matchManager.FadeFromBlack();
 		await playersReady;
-		await _matchManager.BlackPanelInExternal();
+		await _matchManager.FadeToBlack();
 		lobby.QueueFree();
 		await ToSignal(GetTree(), SceneTree.SignalName.PhysicsFrame);
 	}
