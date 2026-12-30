@@ -14,6 +14,7 @@ public partial class MenuOptionLabel : Label
     private float _tweenDuration = 0.12f;
 
     private Tween _highlightTween = null;
+    private Container _container = null;
 
     public bool Highlighted { get; private set; } = false;
 
@@ -51,6 +52,37 @@ public partial class MenuOptionLabel : Label
         // Scale from the center.
         Resized += OnResized;
         OnResized();
+    }
+
+    public override void _EnterTree()
+    {
+        base._EnterTree();
+
+        _container = GetParent() as Container;
+        if (_container != null)
+        {
+            _container.SortChildren += OnContainerSorted;
+        }
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        if (_container != null)
+        {
+            _container.SortChildren -= OnContainerSorted;
+            _container = null;
+        }
+    }
+
+    // Containers reset the scale of their children whenever they lay them out, such as when the text changes.
+    private void OnContainerSorted()
+    {
+        if (_highlightTween == null || _highlightTween.IsRunning() == false)
+        {
+            Scale = Vector2.One * (Highlighted ? _highlightScale : 1.0f);
+        }
     }
 
     private void OnResized()

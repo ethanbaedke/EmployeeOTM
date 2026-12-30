@@ -5,60 +5,130 @@
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="3_background"]
 [ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="4_menuopt"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="5_font"]
-[ext_resource type="PackedScene" uid="uid://aakk2tv6vhvn0" path="res://ui/losers_bracket.tscn" id="6_losers"]
-[ext_resource type="PackedScene" uid="uid://jhhtcs7u0h3xk" path="res://ui/final_match.tscn" id="7_final"]
+[ext_resource type="PackedScene" uid="uid://kk2tv6vhvn0" path="res://ui/losers_bracket.tscn" id="6_losers"]
+[ext_resource type="PackedScene" uid="uid://bqn25pedu3df1" path="res://ui/final_match.tscn" id="7_final"]
+[ext_resource type="Script" uid="uid://yjh2nvqp6yd2" path="res://ui/RetroWindow.cs" id="8_window"]
 
-[node name="Tournament" type="Node2D" node_paths=PackedStringArray("_pages", "_winnersBracket", "_losersBracket", "_finalMatch", "_startMatchLabel", "_backLabel")]
+[node name="Tournament" type="Node2D" unique_id=85245807 node_paths=PackedStringArray("_pages", "_winnersBracket", "_losersBracket", "_finalMatch", "_zoomShade", "_buttonsWindow", "_windowContents", "_title", "_startMatchLabel", "_backLabel")]
 script = ExtResource("1_tournament")
 _pages = NodePath("Pages")
 _winnersBracket = NodePath("Pages/WinnersBracket")
 _losersBracket = NodePath("Pages/LosersBracket")
 _finalMatch = NodePath("Pages/FinalMatch")
-_startMatchLabel = NodePath("Buttons/StartMatch")
-_backLabel = NodePath("Buttons/Back")
+_zoomShade = NodePath("ZoomShade")
+_buttonsWindow = NodePath("Pages/ButtonsWindow")
+_windowContents = NodePath("Pages/ButtonsWindow/Contents/Column")
+_title = NodePath("Pages/ButtonsWindow/Contents/Column/Title")
+_startMatchLabel = NodePath("Pages/ButtonsWindow/Contents/Column/Buttons/StartMatch")
+_backLabel = NodePath("Pages/ButtonsWindow/Contents/Column/Buttons/Back")
 
-[node name="MiniGameBackground" parent="." instance=ExtResource("3_background")]
+[node name="MiniGameBackground" parent="." unique_id=831495323 instance=ExtResource("3_background")]
 
-[node name="Pages" type="Node2D" parent="."]
+[node name="Pages" type="Node2D" parent="." unique_id=590728016]
 
-[node name="WinnersBracket" parent="Pages" instance=ExtResource("2_winners")]
+[node name="WinnersBracket" parent="Pages" unique_id=1349707686 instance=ExtResource("2_winners")]
 
-[node name="LosersBracket" parent="Pages" instance=ExtResource("6_losers")]
+[node name="LosersBracket" parent="Pages" unique_id=971934245 instance=ExtResource("6_losers")]
 offset_top = 1080.0
 offset_bottom = 2160.0
 
-[node name="FinalMatch" parent="Pages" instance=ExtResource("7_final")]
+[node name="FinalMatch" parent="Pages" unique_id=213602724 instance=ExtResource("7_final")]
 offset_top = 2160.0
 offset_bottom = 3240.0
 
-[node name="Buttons" type="HBoxContainer" parent="."]
-offset_top = 946.0
-offset_right = 1920.0
-offset_bottom = 1046.0
+[node name="ButtonsWindow" type="Control" parent="Pages" unique_id=1997539358]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 700.0
+offset_top = 149.0
+offset_right = 1220.0
+offset_bottom = 339.0
 mouse_filter = 2
-theme_override_constants/separation = 80
+script = ExtResource("8_window")
+_hasContentFrame = false
+_shadowOffset = Vector2(10, 10)
+_lineWidth = 4.0
+_cornerRadius = 14
+_borderWidth = 16.0
+_titleBarHeight = 36.0
+_iconSize = 14.0
+_iconSpacing = 11.0
+
+[node name="Contents" type="Control" parent="Pages/ButtonsWindow" unique_id=412097100]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = 36.0
+offset_right = -4.0
+offset_bottom = -4.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Pages/ButtonsWindow/Contents" unique_id=1757984994]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 25
 alignment = 1
 
-[node name="StartMatch" type="Label" parent="Buttons"]
+[node name="Title" type="Label" parent="Pages/ButtonsWindow/Contents/Column" unique_id=1351395600]
 layout_mode = 2
-mouse_filter = 0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 24
 theme_override_fonts/font = ExtResource("5_font")
-theme_override_font_sizes/font_size = 72
-text = "Start Match"
+theme_override_font_sizes/font_size = 64
+text = "Bracket"
 horizontal_alignment = 1
 vertical_alignment = 1
-script = ExtResource("4_menuopt")
 
-[node name="Back" type="Label" parent="Buttons"]
+[node name="Buttons" type="HBoxContainer" parent="Pages/ButtonsWindow/Contents/Column" unique_id=733090807]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="StartMatch" type="Label" parent="Pages/ButtonsWindow/Contents/Column/Buttons" unique_id=1574771746]
 layout_mode = 2
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("5_font")
-theme_override_font_sizes/font_size = 72
-text = "Back"
+theme_override_font_sizes/font_size = 56
+text = "Go to Match"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("4_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
+
+[node name="Back" type="Label" parent="Pages/ButtonsWindow/Contents/Column/Buttons" unique_id=458587747]
+layout_mode = 2
+mouse_filter = 0
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 8
+theme_override_fonts/font = ExtResource("5_font")
+theme_override_font_sizes/font_size = 56
+text = "Exit"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
+
+[node name="ZoomShade" type="ColorRect" parent="." unique_id=278104214]
+modulate = Color(1, 1, 1, 0)
+z_index = 1
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0.1, 0.055, 0.03, 0.7)

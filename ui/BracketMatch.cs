@@ -1,5 +1,6 @@
 using Godot;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 // A computer window in a tournament bracket listing the names of the players in one match.
@@ -30,44 +31,97 @@ public partial class BracketMatch : Control
     // From top to bottom.
     [Export]
     private Label[] _nameLabels = new Label[4];
-    // Drawn around the window. Its alpha is animated to fade the highlight in and out.
+    // Under the names. Closed until the bottom of the window is expanded, and cuts off the buttons that don't fit yet.
     [Export]
-    private Panel _highlight;
+    private Control _buttonRow;
+    // Around the buttons, inside the row.
+    [Export]
+    private RetroWindow _buttonsWindow;
+    [Export]
+    private MenuOptionLabel _startMatchLabel;
+    // To the right of start match.
+    [Export]
+    private MenuOptionLabel _backLabel;
+    // How far the window expands to make room for the buttons.
+    [Export]
+    private float _buttonsHeight = 58.0f;
     // Seconds for the highlight to fade in when the match is selected, and back out when it's done.
     [Export]
     private float _highlightFadeDuration = 0.6f;
 
     private Tween _highlightTween = null;
     private bool _highlighted = false;
+    // How far the title bar is from its normal color (0) to its highlighted color (1).
+    private float _highlightAmount = 0.0f;
+    private Color _titleBarColor = Colors.White;
+    private Color _highlightColor = Colors.White;
     // Matches the order of _nameLabels.
     private EmployeeData[] _players = new EmployeeData[0];
     // One for each name, in the same order. They aren't children of the names, since names clip what's drawn
     // outside them, so each is kept over its name by PlaceCross.
     private CrossMark[] _crosses = new CrossMark[0];
 
-    public void SetTitle(string title, Color titleBarColor)
+    public MenuOptionLabel StartMatchLabel => _startMatchLabel;
+    public MenuOptionLabel BackLabel => _backLabel;
+    // How far the window is expanded to show its buttons, from 0 to 1.
+    public float Expansion { get; private set; } = 0.0f;
+
+    // Only the window grows, from its bottom. The match keeps its size, so the bracket's layout doesn't change.
+    public void SetExpansion(float expansion)
+    {
+        Expansion = expansion;
+        _window.OffsetBottom = _buttonsHeight * expansion;
+        _buttonRow.Size = new Vector2(_buttonRow.Size.X, _buttonsHeight * expansion);
+    }
+
+    public Vector2 GetExpandedSize()
+    {
+        return Size + Vector2.Down * _buttonsHeight;
+    }
+
+    // The title bar changes to the highlight color while the match is highlighted.
+    public void SetTitle(string title, Color titleBarColor, Color highlightColor)
     {
         _title.Text = title;
-        _window.SetTitleBarColor(titleBarColor);
+        _titleBarColor = titleBarColor;
+        _highlightColor = highlightColor;
+        SetHighlightAmount(_highlightAmount);
+    }
+
+    // Replaces the font of all of the match's text. The font's letters can be much more detailed than they're shown.
+    public void SetFont(Font font)
+    {
+        List<Label> labels = new List<Label>(_nameLabels) { _title, _startMatchLabel, _backLabel };
+        foreach (Label label in labels)
+        {
+            // Keeps detailed letters smooth while they're small.
+            label.TextureFilter = TextureFilterEnum.LinearWithMipmaps;
+            label.AddThemeFontOverride("font", font);
+        }
+    }
+
+    // Keeps the edges of the windows sharp while the match is scaled up by the given amount.
+    public void SetShownScale(float scale)
+    {
+        _window.SetShownScale(scale);
+        _buttonsWindow.SetShownScale(scale);
     }
 
     // The middle of the names in the top half (0) or bottom half (1), relative to the top of the box.
     public float GetHalfCenterY(int half)
     {
-        Rect2 contents = _window.GetContentRect();
+        Rect2 contents = GetNamesRect();
         return contents.Position.Y + contents.Size.Y * (half == 0 ? 0.25f : 0.75f);
     }
 
-    // Fades in an outline that makes the box stand out, which stays until it's stopped.
+    // Fades the title bar to its highlighted color, which stays until it's stopped.
     public void StartHighlight()
     {
         _highlighted = true;
-        _highlightTween?.Kill();
-        _highlightTween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-        _highlightTween.TweenProperty(_highlight, "modulate:a", 1.0f, _highlightFadeDuration);
+        TweenHighlight(1.0f);
     }
 
-    // Fades the outline back out, and waits for it to finish.
+    // Fades the title bar back to its normal color, and waits for it to finish.
     public async Task StopHighlight()
     {
         if (_highlighted == false)
@@ -76,10 +130,21 @@ public partial class BracketMatch : Control
         }
 
         _highlighted = false;
+        TweenHighlight(0.0f);
+        await ToSignal(_highlightTween, Tween.SignalName.Finished);
+    }
+
+    private void TweenHighlight(float amount)
+    {
         _highlightTween?.Kill();
         _highlightTween = CreateTween().SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
-        _highlightTween.TweenProperty(_highlight, "modulate:a", 0.0f, _highlightFadeDuration);
-        await ToSignal(_highlightTween, Tween.SignalName.Finished);
+        _highlightTween.TweenMethod(Callable.From<float>(SetHighlightAmount), _highlightAmount, amount, _highlightFadeDuration);
+    }
+
+    private void SetHighlightAmount(float amount)
+    {
+        _highlightAmount = amount;
+        _window.SetTitleBarColor(_titleBarColor.Lerp(_highlightColor, amount));
     }
 
     // Null players haven't been decided yet, so their spots are left blank. Labels without a spot are hidden.
@@ -103,11 +168,19 @@ public partial class BracketMatch : Control
         FitNames();
     }
 
+    // The window's contents, without the part that expands.
+    private Rect2 GetNamesRect()
+    {
+        return _window.GetContentRect().GrowSide(Side.Bottom, -_window.OffsetBottom);
+    }
+
     private void FitNames()
     {
-        Rect2 contents = _window.GetContentRect();
+        Rect2 contents = GetNamesRect();
         _names.Position = contents.Position;
         _names.Size = contents.Size;
+        _buttonRow.Position = new Vector2(contents.Position.X, contents.End.Y);
+        _buttonRow.Size = new Vector2(contents.Size.X, _buttonRow.Size.Y);
     }
 
     // Darkens the match straight away if it's finished, or brings it back to full brightness.

@@ -38,6 +38,15 @@ public partial class RetroWindow : Control
     [Export]
     private float _iconSpacing = 18.0f;
 
+    // How much the window is being scaled up by. Smoothed edges are made thinner to match, so they don't look blurry.
+    private float _shownScale = 1.0f;
+
+    public void SetShownScale(float scale)
+    {
+        _shownScale = scale;
+        QueueRedraw();
+    }
+
     public void SetTitleBarColor(Color color)
     {
         _titleBarColor = color;
@@ -95,8 +104,14 @@ public partial class RetroWindow : Control
         DrawRect(new Rect2(minimize.Position.X, minimize.End.Y - _lineWidth, _iconSize, _lineWidth), _outlineColor);
         // The line is centered on the rectangle, so shrink it to keep the icon its full size.
         DrawRect(maximize.Grow(-_lineWidth / 2.0f), _outlineColor, false, _lineWidth);
-        DrawLine(close.Position, close.End, _outlineColor, _lineWidth, true);
-        DrawLine(new Vector2(close.End.X, close.Position.Y), new Vector2(close.Position.X, close.End.Y), _outlineColor, _lineWidth, true);
+        // Both strokes of the X go from corner to corner.
+        Vector2 stroke = new Vector2(_iconSize * Mathf.Sqrt2, _lineWidth);
+        foreach (float angle in new[] { Mathf.Pi / 4.0f, -Mathf.Pi / 4.0f })
+        {
+            DrawSetTransform(close.GetCenter(), angle);
+            DrawRounded(new Rect2(-stroke / 2.0f, stroke), _outlineColor, 0, 0);
+        }
+        DrawSetTransform(Vector2.Zero);
     }
 
     // A filled rectangle with rounded corners.
@@ -109,6 +124,7 @@ public partial class RetroWindow : Control
             CornerRadiusTopRight = topRadius,
             CornerRadiusBottomLeft = bottomRadius,
             CornerRadiusBottomRight = bottomRadius,
+            AntiAliasingSize = 1.0f / _shownScale,
         };
         DrawStyleBox(box, rect);
     }

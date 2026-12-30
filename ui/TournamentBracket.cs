@@ -10,22 +10,34 @@ public partial class TournamentBracket : Control
 {
     [Export]
     private BracketType _bracket = BracketType.Winners;
+    // Shown with the tournament's buttons.
+    [Export]
+    private string _title = "";
+    [Export]
+    private Color _titleColor = Colors.White;
     // Ordered by round, then by match from top to bottom, the same as TournamentData.GetBracketMatches.
     [Export]
     private BracketMatch[] _matches = new BracketMatch[0];
     // Shows who won the last match of the bracket. Optional.
     [Export]
     private BracketMatch _winnersBox;
+    // The tournament's buttons are centered over this match, between it and the top of the screen.
+    [Export]
+    private BracketMatch _matchBelowButtons;
     // For every match's window.
     [Export]
     private Color _titleBarColor = new Color(0.0f, 0.69f, 0.53f);
+    // The title bar of the match that's up next, and the line leading out of each finished match.
+    [Export]
+    private Color _highlightColor = new Color(1.0f, 0.5804f, 0.0f);
+    // For lines that haven't been filled yet.
     [Export]
     private Color _lineColor = Colors.White;
-    // Fills the line leading out of a match once it's finished.
-    [Export]
-    private Color _finishedLineColor = new Color(1.0f, 0.82f, 0.25f);
     [Export]
     private float _lineWidth = 6.0f;
+    // The font used by the matches.
+    [Export]
+    private FontFile _font;
 
     // Lengths of each step when animating results, in seconds.
     [Export]
@@ -71,7 +83,7 @@ public partial class TournamentBracket : Control
         for (int i = 0; i < _matches.Length; i++)
         {
             // Counted in the order they're played, like on the saved tournaments screen.
-            _matches[i].SetTitle($"Match {_matchIndices[i] + 1}", _titleBarColor);
+            _matches[i].SetTitle($"Match {_matchIndices[i] + 1}", _titleBarColor, _highlightColor);
             _lineTargets[i] = GetFollowingBox(data, i, out _lineHalves[i]);
             ShowMatchPlayers(data, i, finishedMatchCount);
             _matches[i].ShowFinished(_matchIndices[i] < finishedMatchCount);
@@ -81,8 +93,21 @@ public partial class TournamentBracket : Control
                 _lineFills[i] = 1.0f;
             }
         }
-        _winnersBox?.SetTitle("Winners", _titleBarColor);
+        _winnersBox?.SetTitle("Winners", _titleBarColor, _highlightColor);
         QueueRedraw();
+    }
+
+    // The area of the match below the tournament's buttons.
+    public Rect2 GetMatchBelowButtons()
+    {
+        return _matchBelowButtons.GetRect();
+    }
+
+    // Has the given label show the bracket's title.
+    public void ShowTitle(Label label)
+    {
+        label.Text = _title;
+        label.AddThemeColorOverride("font_color", _titleColor);
     }
 
     // The box showing the given match, or null if it isn't in this bracket.
@@ -90,6 +115,34 @@ public partial class TournamentBracket : Control
     {
         int box = Array.IndexOf(_matchIndices, matchIndex);
         return box == -1 ? null : _matches[box];
+    }
+
+    public BracketMatch[] GetMatches()
+    {
+        return _matches;
+    }
+
+    // How big a match is with its buttons showing. Every match is the same size.
+    public Vector2 GetExpandedMatchSize()
+    {
+        return _matches[0].GetExpandedSize();
+    }
+
+    // Draws the text in every match with enough detail to be scaled up by the given amount.
+    // Text is otherwise drawn at its normal size and then stretched, which looks pixelated.
+    // Slow, since every letter is drawn again. Should only be called while the screen is black.
+    // Returns the font used, for other text that's scaled up with the matches.
+    public Font SetTextDetail(float scale)
+    {
+        FontFile font = (FontFile)_font.Duplicate();
+        font.Oversampling = scale;
+        font.GenerateMipmaps = true;
+        foreach (BracketMatch match in _matches)
+        {
+            match.SetFont(font);
+        }
+        _winnersBox?.SetFont(font);
+        return font;
     }
 
     // Starts highlighting the given match, if it's in this bracket.
@@ -190,9 +243,13 @@ public partial class TournamentBracket : Control
         Rect2 from = _matches[box].GetRect();
         Rect2 to = _lineTargets[box].GetRect();
 
-        // The winners box is above the last match.
+        // The winners box is above or below the last match.
         if (_lineTargets[box] == _winnersBox)
         {
+            if (to.Position.Y > from.Position.Y)
+            {
+                return new Vector2[] { new Vector2(from.GetCenter().X, from.End.Y), new Vector2(to.GetCenter().X, to.Position.Y) };
+            }
             return new Vector2[] { new Vector2(from.GetCenter().X, from.Position.Y), new Vector2(to.GetCenter().X, to.End.Y) };
         }
 
@@ -225,7 +282,7 @@ public partial class TournamentBracket : Control
 
         if (filledPoints.Count > 1)
         {
-            DrawPolyline(filledPoints.ToArray(), _finishedLineColor, _lineWidth);
+            DrawPolyline(filledPoints.ToArray(), _highlightColor, _lineWidth);
         }
     }
 

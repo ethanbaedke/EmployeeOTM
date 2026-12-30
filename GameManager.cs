@@ -199,7 +199,10 @@ public partial class GameManager : Node2D
 			// Show the bracket.
 			Tournament tournament = _tournamentScene.Instantiate<Tournament>();
 			this.AddChild(tournament);
-			tournament.InitializeTournament(data, matchPlayed);
+			tournament.InitializeTournament(data, matchPlayed, _matchManager.FadeToBlack, _matchManager.FadeFromBlack);
+			// The first frame it draws is slow, since all of its text is prepared then. Keep that behind the black screen.
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
+			await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
 			SignalAwaiter tournamentFinished = ToSignal(tournament, Tournament.SignalName.TournamentFinished);
 			await _matchManager.FadeFromBlack();
 			tournament.StartShowingResults();
