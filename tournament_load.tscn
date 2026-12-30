@@ -3,10 +3,37 @@
 [ext_resource type="Script" path="res://TournamentLoad.cs" id="1_load"]
 [ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
-[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="4_outline"]
-[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
 
-[node name="TournamentLoad" type="Node2D" node_paths=PackedStringArray("_scroll", "_saveList", "_saveTemplate", "_emptyLabel", "_backLabel", "_actions", "_actionLabels", "_deleteConfirm", "_deleteConfirmLabels")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_track"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.86, 0.79, 0.68, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grabber"]
+bg_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="Theme" id="Theme_scroll"]
+VScrollBar/styles/grabber = SubResource("StyleBoxFlat_grabber")
+VScrollBar/styles/grabber_highlight = SubResource("StyleBoxFlat_grabber")
+VScrollBar/styles/grabber_pressed = SubResource("StyleBoxFlat_grabber")
+VScrollBar/styles/scroll = SubResource("StyleBoxFlat_track")
+VScrollBar/styles/scroll_focus = SubResource("StyleBoxFlat_track")
+
+[node name="TournamentLoad" type="Control" node_paths=PackedStringArray("_scroll", "_saveList", "_saveTemplate", "_emptyLabel", "_backLabel", "_actions", "_actionLabels", "_deleteConfirm", "_deleteConfirmLabels")]
+custom_minimum_size = Vector2(1680, 400)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1680.0
+offset_bottom = 400.0
+mouse_filter = 2
 script = ExtResource("1_load")
 _actions = NodePath("Actions")
 _backLabel = NodePath("BackRow/Back")
@@ -18,36 +45,25 @@ _saveList = NodePath("Scroll/Margin/Saves")
 _saveTemplate = NodePath("SaveTemplate")
 _emptyLabel = NodePath("Empty")
 
-[node name="MiniGameBackground" parent="." instance=ExtResource("5_background")]
-
-[node name="MapOutline" parent="." instance=ExtResource("4_outline")]
-
-[node name="Header" type="Label" parent="."]
-offset_top = 90.0
-offset_right = 1920.0
-offset_bottom = 210.0
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 96
-text = "Load Tournament"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Scroll" type="ScrollContainer" parent="."]
-offset_top = 250.0
-offset_right = 1920.0
-offset_bottom = 920.0
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_scroll")
 horizontal_scroll_mode = 0
 
 [node name="Margin" type="MarginContainer" parent="Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/margin_left = 200
 theme_override_constants/margin_top = 40
-theme_override_constants/margin_right = 200
 theme_override_constants/margin_bottom = 40
 
 [node name="Saves" type="VBoxContainer" parent="Scroll/Margin"]
@@ -58,12 +74,13 @@ theme_override_constants/separation = 48
 [node name="SaveTemplate" type="Label" parent="."]
 visible = false
 custom_minimum_size = Vector2(750, 0)
+layout_mode = 0
 offset_right = 750.0
 offset_bottom = 120.0
 size_flags_horizontal = 4
 mouse_filter = 1
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 20
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 8
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 48
 text = "
@@ -72,16 +89,19 @@ horizontal_alignment = 1
 vertical_alignment = 1
 text_overrun_behavior = 3
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Names" type="RichTextLabel" parent="SaveTemplate"]
+layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 anchor_bottom = 0.5
 grow_horizontal = 2
 mouse_filter = 2
-theme_override_colors/default_color = Color(1, 1, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 20
+theme_override_colors/default_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/normal_font = ExtResource("3_font")
 theme_override_font_sizes/normal_font_size = 48
 bbcode_enabled = true
@@ -93,11 +113,16 @@ vertical_alignment = 1
 
 [node name="Empty" type="Label" parent="."]
 visible = false
-offset_top = 480.0
-offset_right = 1920.0
-offset_bottom = 600.0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -140.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "No saved tournaments"
@@ -105,10 +130,14 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Actions" type="HBoxContainer" parent="."]
-offset_left = 1080.0
-offset_top = 480.0
-offset_right = 1900.0
-offset_bottom = 600.0
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 880.0
+offset_top = -60.0
+offset_right = 1660.0
+offset_bottom = 60.0
 mouse_filter = 2
 theme_override_constants/separation = 60
 alignment = 1
@@ -117,54 +146,65 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Load"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Delete" type="Label" parent="Actions"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Delete"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Back" type="Label" parent="Actions"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Back"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="DeleteConfirm" type="VBoxContainer" parent="."]
-offset_left = 1080.0
-offset_top = 390.0
-offset_right = 1900.0
-offset_bottom = 690.0
+layout_mode = 1
+anchors_preset = -1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 880.0
+offset_top = -150.0
+offset_right = 1660.0
+offset_bottom = 150.0
 mouse_filter = 2
 theme_override_constants/separation = 40
 alignment = 1
 
 [node name="Prompt" type="Label" parent="DeleteConfirm"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Are you sure?"
@@ -181,32 +221,42 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Yes"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="No" type="Label" parent="DeleteConfirm/Choices"]
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "No"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="BackRow" type="HBoxContainer" parent="."]
-offset_top = 940.0
-offset_right = 1920.0
-offset_bottom = 1040.0
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -130.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
 mouse_filter = 2
 alignment = 1
 
@@ -214,11 +264,13 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Back"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)

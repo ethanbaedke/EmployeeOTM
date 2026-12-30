@@ -4,15 +4,19 @@
 [ext_resource type="Script" uid="uid://c5amedyphoe4b" path="res://ui/MenuOptionLabel.cs" id="2_menuopt"]
 [ext_resource type="Shader" uid="uid://m8dcmu1l1row" path="res://effects/blur.gdshader" id="3_blur"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_r2ccm"]
+[ext_resource type="Script" path="res://ui/RetroWindow.cs" id="4_window"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
 shader = ExtResource("3_blur")
 shader_parameter/blur_amount = 1.0
 
-[node name="Attract" type="Node2D" unique_id=776430671 node_paths=PackedStringArray("_menuLayer", "_optionLabels", "_footageLayer", "_footageView", "_footageFade", "_footageViewport")]
+[node name="Attract" type="Node2D" unique_id=776430671 node_paths=PackedStringArray("_menuLayer", "_optionLabels", "_menuWindow", "_menuWindowTitle", "_mainMenu", "_footageLayer", "_footageView", "_footageFade", "_footageViewport")]
 script = ExtResource("1_v57uq")
 _menuLayer = NodePath("MenuLayer")
-_optionLabels = [NodePath("MenuLayer/Menu/Options/SingleGame"), NodePath("MenuLayer/Menu/Options/Tournament"), NodePath("MenuLayer/Menu/Options/Settings"), NodePath("MenuLayer/Menu/Options/Quit")]
+_optionLabels = [NodePath("MenuLayer/Menu/Window/Options/SingleGame"), NodePath("MenuLayer/Menu/Window/Options/Tournament"), NodePath("MenuLayer/Menu/Window/Options/Settings"), NodePath("MenuLayer/Menu/Window/Options/Quit")]
+_menuWindow = NodePath("MenuLayer/Menu/Window")
+_menuWindowTitle = NodePath("MenuLayer/Menu/Window/Title")
+_mainMenu = NodePath("MenuLayer/Menu/Window/Options")
 _footageLayer = NodePath("FootageLayer")
 _footageView = NodePath("FootageLayer/FootageView")
 _footageFade = NodePath("FootageLayer/FootageFade")
@@ -65,64 +69,99 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="Options" type="HBoxContainer" parent="MenuLayer/Menu" unique_id=946209509]
+[node name="Window" type="Control" parent="MenuLayer/Menu"]
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_top = -188.0
-offset_bottom = -68.0
-grow_horizontal = 2
-grow_vertical = 0
+offset_left = -750.0
+offset_top = -290.0
+offset_right = 750.0
+offset_bottom = -60.0
+pivot_offset = Vector2(750, 115)
 mouse_filter = 2
-theme_override_constants/separation = 140
+script = ExtResource("4_window")
+_titleBarColor = Color(0, 0.69, 0.53, 1)
+_hasContentFrame = false
+
+[node name="Title" type="Label" parent="MenuLayer/Menu/Window"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 5.0
+offset_right = 1200.0
+offset_bottom = 57.0
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 5
+theme_override_fonts/font = ExtResource("3_r2ccm")
+theme_override_font_sizes/font_size = 40
+text = "Main Menu"
+vertical_alignment = 1
+
+[node name="Options" type="HBoxContainer" parent="MenuLayer/Menu/Window" unique_id=946209509]
+layout_mode = 0
+offset_left = 22.0
+offset_top = 62.0
+offset_right = 1478.0
+offset_bottom = 225.0
+mouse_filter = 2
+theme_override_constants/separation = 100
 alignment = 1
 
-[node name="SingleGame" type="Label" parent="MenuLayer/Menu/Options" unique_id=1930571779]
+[node name="SingleGame" type="Label" parent="MenuLayer/Menu/Window/Options" unique_id=1930571779]
 layout_mode = 2
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Single Game"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
-[node name="Tournament" type="Label" parent="MenuLayer/Menu/Options" unique_id=2051930181]
+[node name="Tournament" type="Label" parent="MenuLayer/Menu/Window/Options" unique_id=2051930181]
 layout_mode = 2
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Tournament"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
-[node name="Settings" type="Label" parent="MenuLayer/Menu/Options" unique_id=1856033996]
+[node name="Settings" type="Label" parent="MenuLayer/Menu/Window/Options" unique_id=1856033996]
 layout_mode = 2
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Settings"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
-[node name="Quit" type="Label" parent="MenuLayer/Menu/Options" unique_id=1927931640]
+[node name="Quit" type="Label" parent="MenuLayer/Menu/Window/Options" unique_id=1927931640]
 layout_mode = 2
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_r2ccm")
 theme_override_font_sizes/font_size = 72
 text = "Quit"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)

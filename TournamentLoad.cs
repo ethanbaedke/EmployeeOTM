@@ -5,11 +5,13 @@ using System.Linq;
 using System.Threading.Tasks;
 
 // Lists every saved tournament, most recently played first.
-// Choosing one moves it aside and offers to load or delete it.
-public partial class TournamentLoad : Node2D
+// Choosing one moves it aside and offers to load or delete it. Shown by Attract, in the same window as the main menu.
+public partial class TournamentLoad : Control
 {
     private enum LoadState
     {
+        // Not accepting input yet.
+        Opening,
         ChoosingSave,
         // Moving between choosing a save and choosing what to do with it. No input is accepted.
         Animating,
@@ -31,7 +33,7 @@ public partial class TournamentLoad : Node2D
 
     // Loaded is false if the players went back instead, or deleted the last save. Otherwise, the save is in ChosenSave.
     [Signal]
-    public delegate void LoadFinishedEventHandler(bool loaded);
+    private delegate void LoadFinishedEventHandler(bool loaded);
 
     // Scrolls the list when there are more saves than fit on screen.
     [Export]
@@ -60,9 +62,15 @@ public partial class TournamentLoad : Node2D
     // Yes, then no.
     [Export]
     private MenuOptionLabel[] _deleteConfirmLabels = new MenuOptionLabel[2];
-    // Where the chosen save moves to while its actions are shown.
+    // How far across the menu the middle of the chosen save moves to while its actions are shown.
+    // It's centered vertically.
     [Export]
-    private Vector2 _chosenSaveCenter = new Vector2(620.0f, 540.0f);
+    private float _chosenSaveCenterX = 445.0f;
+    // The list is as tall as its saves within these limits, and scrolls past the maximum.
+    [Export]
+    private float _minListHeight = 240.0f;
+    [Export]
+    private float _maxListHeight = 640.0f;
     // Seconds for each step of moving between the list and the actions.
     [Export]
     private float _transitionDuration = 0.35f;
@@ -77,13 +85,31 @@ public partial class TournamentLoad : Node2D
     private bool _deleteYesHighlighted = false;
     // Stands in for the chosen save while it's moved aside, since the list controls where its own labels go.
     private MenuOptionLabel _chosenCopy = null;
-    private LoadState _state = LoadState.ChoosingSave;
+    private LoadState _state = LoadState.Opening;
     // What the scroll area and its bar normally do with the mouse, restored when the list is unlocked.
     private Control.MouseFilterEnum _scrollMouseFilter;
     private Control.MouseFilterEnum _scrollBarMouseFilter;
     private StickPressTracker _stickPresses = new StickPressTracker();
 
     public TournamentSave ChosenSave { get; private set; } = null;
+
+    // Waits for the players to choose a save to load, or leave. No input is accepted until this is called.
+    // Returns false if they left.
+    public async Task<bool> WaitUntilFinished()
+    {
+        _state = LoadState.ChoosingSave;
+        Variant[] returnValues = await ToSignal(this, SignalName.LoadFinished);
+        return returnValues[0].AsBool();
+    }
+
+    // Makes the menu tall enough for its saves, up to a limit. The list takes up whatever the back button doesn't.
+    private void FitHeightToSaves()
+    {
+        float listHeight = _saveList.GetParent<Control>().GetCombinedMinimumSize().Y;
+        // The bottom of the list is anchored to the bottom of the menu.
+        float heightBelowList = -_scroll.OffsetBottom;
+        CustomMinimumSize = new Vector2(CustomMinimumSize.X, Mathf.Clamp(listHeight, _minListHeight, _maxListHeight) + heightBelowList);
+    }
 
     // Shows what players see for a save: who's in it, then when it was last played and how far along it is.
     // The names go in the label's Names child, in each player's colors. The label's own first line is left
@@ -123,11 +149,11 @@ public partial class TournamentLoad : Node2D
         item.Modulate = modulate;
     }
 
-    // Where the label's top-left corner is before scaling, on screen. This is what position is set from.
+    // Where the label's top-left corner is before scaling, relative to this menu. This is what position is set from.
     // GlobalPosition can't be used, since reading it includes scaling around the pivot, but setting it doesn't.
-    private static Vector2 GetUnscaledScreenPosition(Control label)
+    private Vector2 GetUnscaledPosition(Control label)
     {
-        return label.GlobalPosition + label.PivotOffset * (label.Scale - Vector2.One);
+        return label.GlobalPosition - GlobalPosition + label.PivotOffset * (label.Scale - Vector2.One);
     }
 
     private bool IsBackSelected => _selectedIndex == _saveLabels.Count;
@@ -200,7 +226,7 @@ public partial class TournamentLoad : Node2D
     {
         if (index != _selectedIndex)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
         }
         HighlightSave(index);
     }
@@ -209,7 +235,7 @@ public partial class TournamentLoad : Node2D
     {
         if (action != _selectedAction)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
         }
         HighlightAction(action);
     }
@@ -218,7 +244,7 @@ public partial class TournamentLoad : Node2D
     {
         if (yes != _deleteYesHighlighted)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
         }
         HighlightDeleteChoice(yes);
     }
@@ -271,14 +297,14 @@ public partial class TournamentLoad : Node2D
     {
         if (_state == LoadState.ChoosingSave)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
             OTMLogger.Instance.Info(this, "Leaving tournament loading.");
             _state = LoadState.Finished;
             EmitSignal(SignalName.LoadFinished, false);
         }
         else if (_state == LoadState.ChoosingAction)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
             CloseSave();
         }
         else if (_state == LoadState.ConfirmingDelete)
@@ -289,7 +315,7 @@ public partial class TournamentLoad : Node2D
 
     private void ConfirmAction()
     {
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         if (_selectedAction == SaveAction.Back)
         {
             CloseSave();
@@ -323,7 +349,7 @@ public partial class TournamentLoad : Node2D
 
     private async void ConfirmDelete(bool yes)
     {
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         if (yes)
         {
             DeleteSave();
@@ -343,7 +369,7 @@ public partial class TournamentLoad : Node2D
     {
         _state = LoadState.Animating;
         _selectedIndex = index;
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         SetScrollLocked(true);
 
         MenuOptionLabel original = _saveLabels[index];
@@ -353,14 +379,13 @@ public partial class TournamentLoad : Node2D
         _chosenCopy.MouseFilter = Control.MouseFilterEnum.Ignore;
         AddChild(_chosenCopy);
         _chosenCopy.Size = original.Size;
-        // This scene sits at the screen's origin, so the copy's position is a screen position.
-        _chosenCopy.Position = GetUnscaledScreenPosition(original);
+        _chosenCopy.Position = GetUnscaledPosition(original);
         _chosenCopy.SetHighlighted(true, true);
         SetAlpha(original, 0.0f);
 
         // Saves are already narrow enough to sit beside the actions, so only the position changes.
-        Tween moveTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        moveTween.TweenProperty(_chosenCopy, "position", _chosenSaveCenter - original.Size / 2.0f, _transitionDuration);
+        Tween moveTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        moveTween.TweenProperty(_chosenCopy, "position", new Vector2(_chosenSaveCenterX, Size.Y / 2.0f) - original.Size / 2.0f, _transitionDuration);
         foreach (MenuOptionLabel label in _saveLabels)
         {
             if (label != original)
@@ -369,6 +394,7 @@ public partial class TournamentLoad : Node2D
             }
         }
         moveTween.TweenProperty(_backLabel, "modulate:a", 0.0f, _transitionDuration);
+        moveTween.TweenProperty(_scroll.GetVScrollBar(), "modulate:a", 0.0f, _transitionDuration);
         await ToSignal(moveTween, Tween.SignalName.Finished);
 
         HighlightAction(SaveAction.Load);
@@ -383,8 +409,8 @@ public partial class TournamentLoad : Node2D
         await FadeActions(0.0f);
 
         MenuOptionLabel original = _saveLabels[_selectedIndex];
-        Tween moveTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-        moveTween.TweenProperty(_chosenCopy, "position", GetUnscaledScreenPosition(original), _transitionDuration);
+        Tween moveTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        moveTween.TweenProperty(_chosenCopy, "position", GetUnscaledPosition(original), _transitionDuration);
         foreach (MenuOptionLabel label in _saveLabels)
         {
             if (label != original)
@@ -393,6 +419,7 @@ public partial class TournamentLoad : Node2D
             }
         }
         moveTween.TweenProperty(_backLabel, "modulate:a", 1.0f, _transitionDuration);
+        moveTween.TweenProperty(_scroll.GetVScrollBar(), "modulate:a", 1.0f, _transitionDuration);
         await ToSignal(moveTween, Tween.SignalName.Finished);
 
         SetAlpha(original, 1.0f);
@@ -415,7 +442,7 @@ public partial class TournamentLoad : Node2D
             return;
         }
 
-        Tween fadeTween = CreateTween().SetParallel(true);
+        Tween fadeTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
         fadeTween.TweenProperty(_deleteConfirm, "modulate:a", 0.0f, _transitionDuration);
         fadeTween.TweenProperty(_chosenCopy, "modulate:a", 0.0f, _transitionDuration);
         await ToSignal(fadeTween, Tween.SignalName.Finished);
@@ -441,26 +468,27 @@ public partial class TournamentLoad : Node2D
         await ToSignal(GetTree(), SceneTree.SignalName.ProcessFrame);
         HighlightSave(Mathf.Min(_selectedIndex, _saveLabels.Count - 1));
 
-        Tween showTween = CreateTween().SetParallel(true);
+        Tween showTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
         foreach (MenuOptionLabel label in _saveLabels)
         {
             showTween.TweenProperty(label, "modulate:a", 1.0f, _transitionDuration);
         }
         showTween.TweenProperty(_backLabel, "modulate:a", 1.0f, _transitionDuration);
+        showTween.TweenProperty(_scroll.GetVScrollBar(), "modulate:a", 1.0f, _transitionDuration);
         await ToSignal(showTween, Tween.SignalName.Finished);
         _state = LoadState.ChoosingSave;
     }
 
     private async Task FadeActions(float alpha)
     {
-        Tween tween = CreateTween();
+        Tween tween = CreateTween().SetIgnoreTimeScale(true);
         tween.TweenProperty(_actions, "modulate:a", alpha, _transitionDuration);
         await ToSignal(tween, Tween.SignalName.Finished);
     }
 
     private async Task FadeDeleteConfirm(float alpha)
     {
-        Tween tween = CreateTween();
+        Tween tween = CreateTween().SetIgnoreTimeScale(true);
         tween.TweenProperty(_deleteConfirm, "modulate:a", alpha, _transitionDuration);
         await ToSignal(tween, Tween.SignalName.Finished);
     }
@@ -497,6 +525,8 @@ public partial class TournamentLoad : Node2D
             label.MouseEntered += () => OnSaveMouseEntered(label);
             label.GuiInput += (InputEvent @event) => OnSaveGuiInput(label, @event);
         }
+
+        FitHeightToSaves();
 
         // With no saves, this is the back button.
         HighlightSave(0);

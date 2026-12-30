@@ -115,51 +115,56 @@ public partial class GameManager : Node2D
 
 	private async Task PlayTournament()
 	{
-		// Leave the attract screen.
+		TournamentData tournamentData = await ChooseTournament();
+		if (tournamentData == null)
+		{
+			await _attract.CloseMenu();
+			return;
+		}
+
+		// Leave the attract screen. The main menu is put back now, ready for when the tournament is over.
 		await _matchManager.BlackPanelInExternal();
 		_attract.HideAttract();
+		await _attract.CloseMenu(instant: true);
 
-		// Stay in the tournament menus until the players pick a tournament to play or leave.
-		TournamentData tournamentData = null;
-		while (tournamentData == null)
-		{
-			TournamentEntryPoint entryPoint = _tournamentEntryPointScene.Instantiate<TournamentEntryPoint>();
-			Variant[] entryValues = await ShowMenuScene(entryPoint, TournamentEntryPoint.SignalName.EntryFinished);
-			TournamentEntryPoint.EntryOption option = (TournamentEntryPoint.EntryOption)entryValues[0].AsInt32();
+		await PlayTournamentMatches(tournamentData);
+		tournamentData.FreePlayers();
 
-			if (option == TournamentEntryPoint.EntryOption.Exit)
-			{
-				break;
-			}
-			else if (option == TournamentEntryPoint.EntryOption.NewTournament)
-			{
-				tournamentData = await SetUpTournament();
-			}
-			else
-			{
-				tournamentData = await LoadTournament();
-			}
-		}
-
-		if (tournamentData != null)
-		{
-			await PlayTournamentMatches(tournamentData);
-			tournamentData.FreePlayers();
-		}
-
-		// Return to the attract screen.
+		// Return to the main menu.
 		_attract.ShowAttract();
 		await _matchManager.BlackPanelOutExternal();
 	}
 
+	// Goes through the tournament menus in the attract screen's window until the players pick a tournament to play.
+	// Returns null if they left instead. The last menu is still open when this returns.
+	private async Task<TournamentData> ChooseTournament()
+	{
+		while (true)
+		{
+			// Made again each time, so it knows about any new or deleted saves.
+			TournamentEntryPoint entryPoint = _tournamentEntryPointScene.Instantiate<TournamentEntryPoint>();
+			await _attract.OpenMenu(entryPoint, "Tournament");
+			TournamentEntryPoint.EntryOption option = await entryPoint.GetSelection();
+			if (option == TournamentEntryPoint.EntryOption.Exit)
+			{
+				return null;
+			}
+
+			TournamentData tournamentData = option == TournamentEntryPoint.EntryOption.NewTournament ? await SetUpTournament() : await LoadTournament();
+			if (tournamentData != null)
+			{
+				return tournamentData;
+			}
+		}
+	}
+
 	// Lets the players build a new tournament, and saves it once they start it.
 	// Returns null if they went back instead.
-	// The black panel must be covering the screen when this is called, and still is when it returns.
 	private async Task<TournamentData> SetUpTournament()
 	{
 		TournamentSetup tournamentSetup = _tournamentSetupScene.Instantiate<TournamentSetup>();
-		Variant[] returnValues = await ShowMenuScene(tournamentSetup, TournamentSetup.SignalName.SetupFinished);
-		if (returnValues[0].AsBool() == false)
+		await _attract.OpenMenu(tournamentSetup, "New Tournament");
+		if (await tournamentSetup.WaitUntilFinished() == false)
 		{
 			return null;
 		}
@@ -172,32 +177,16 @@ public partial class GameManager : Node2D
 
 	// Lets the players choose a saved tournament to continue.
 	// Returns null if they went back instead, or the save couldn't be loaded.
-	// The black panel must be covering the screen when this is called, and still is when it returns.
 	private async Task<TournamentData> LoadTournament()
 	{
 		TournamentLoad tournamentLoad = _tournamentLoadScene.Instantiate<TournamentLoad>();
-		Variant[] returnValues = await ShowMenuScene(tournamentLoad, TournamentLoad.SignalName.LoadFinished);
-		if (returnValues[0].AsBool() == false)
+		await _attract.OpenMenu(tournamentLoad, "Saved Tournaments");
+		if (await tournamentLoad.WaitUntilFinished() == false)
 		{
 			return null;
 		}
 
 		return OTMSaveData.Instance.LoadTournament(tournamentLoad.ChosenSave);
-	}
-
-	// Shows a menu until it emits the given signal, then returns the signal's values.
-	// The scene is freed afterward, but can still be read from until the end of the frame.
-	// The black panel must be covering the screen when this is called, and still is when it returns.
-	private async Task<Variant[]> ShowMenuScene(Node scene, StringName finishedSignal)
-	{
-		this.AddChild(scene);
-		// Start listening before the black panel is gone, since input is already accepted while it's leaving.
-		SignalAwaiter finished = ToSignal(scene, finishedSignal);
-		await _matchManager.BlackPanelOutExternal();
-		Variant[] returnValues = await finished;
-		await _matchManager.BlackPanelInExternal();
-		scene.QueueFree();
-		return returnValues;
 	}
 
 	// Goes back and forth between the bracket and its matches until the players leave, or the final match is won.

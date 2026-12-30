@@ -5,8 +5,6 @@
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
 [ext_resource type="PackedScene" uid="uid://j3xevbmsvxst" path="res://ui/sprite_selector.tscn" id="4_sprite"]
 [ext_resource type="PackedScene" uid="uid://crtjetvxkwxpi" path="res://ui/color_selector.tscn" id="5_color"]
-[ext_resource type="PackedScene" uid="uid://bf0d0lausc3es" path="res://minigames/generic_maps/map_outline.tscn" id="6_outline"]
-[ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="7_background"]
 [ext_resource type="Shader" uid="uid://bfxw6w7c7s14p" path="res://effects/sprite_painter.gdshader" id="8_painter"]
 [ext_resource type="Texture2D" uid="uid://chey6hp3g6q6a" path="res://entities/scientist/scientist.svg" id="9_scientist"]
 
@@ -17,9 +15,44 @@ shader_parameter/secondary = Vector3(0, 1, 0)
 shader_parameter/tertiary = Vector3(0, 0, 1)
 shader_parameter/modulation = Vector4(1, 1, 1, 1)
 
-[node name="TournamentSetup" type="Node2D" unique_id=1468253943 node_paths=PackedStringArray("_optionLabels", "_nameEntry", "_nameEdit", "_nameError", "_spriteSelector", "_colorSelector", "_confirmation", "_previewSprite", "_previewName", "_confirmLabels", "_lineupStart", "_lineupEnd")]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_name"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(1, 0.99, 0.96, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_lineup"]
+bg_color = Color(0.86, 0.79, 0.68, 1)
+border_width_left = 5
+border_width_top = 5
+border_width_right = 5
+border_width_bottom = 5
+border_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="TournamentSetup" type="Control" unique_id=1468253943 node_paths=PackedStringArray("_optionLabels", "_options", "_nameEntry", "_nameEdit", "_nameError", "_spriteSelector", "_colorSelector", "_confirmation", "_previewSprite", "_previewName", "_confirmLabels", "_lineup", "_emptyLineupLabel")]
+custom_minimum_size = Vector2(1680, 710)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1680.0
+offset_bottom = 710.0
+mouse_filter = 2
 script = ExtResource("1_setup")
 _optionLabels = [NodePath("Options/Player/Buttons/Add"), NodePath("Options/Player/Buttons/Edit"), NodePath("Options/Player/Buttons/Remove"), NodePath("Options/Tournament/Buttons/Start"), NodePath("Options/Tournament/Buttons/Exit")]
+_options = NodePath("Options")
 _nameEntry = NodePath("NameEntry")
 _nameEdit = NodePath("NameEntry/NameEdit")
 _nameError = NodePath("NameEntry/NameError")
@@ -29,19 +62,42 @@ _confirmation = NodePath("Confirmation")
 _previewSprite = NodePath("Confirmation/PreviewSprite")
 _previewName = NodePath("Confirmation/PreviewName")
 _confirmLabels = [NodePath("Confirmation/Choice/Buttons/Yes"), NodePath("Confirmation/Choice/Buttons/No")]
-_lineupStart = NodePath("LineupStart")
-_lineupEnd = NodePath("LineupEnd")
+_lineup = NodePath("Lineup")
+_emptyLineupLabel = NodePath("Lineup/Empty")
 
-[node name="MiniGameBackground" parent="." unique_id=756535012 instance=ExtResource("7_background")]
+[node name="Lineup" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 30.0
+offset_top = 440.0
+offset_right = 1650.0
+offset_bottom = 680.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_lineup")
 
-[node name="MapOutline" parent="." unique_id=1280188975 instance=ExtResource("6_outline")]
+[node name="Empty" type="Label" parent="Lineup"]
+modulate = Color(1, 1, 1, 0.5)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 6
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 48
+text = "No players yet"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Options" type="HBoxContainer" parent="." unique_id=1197476798]
-offset_top = 75.0
-offset_right = 1920.0
-offset_bottom = 249.0
+layout_mode = 0
+offset_top = 120.0
+offset_right = 1680.0
+offset_bottom = 320.0
 mouse_filter = 2
-theme_override_constants/separation = 260
+theme_override_constants/separation = 180
 alignment = 1
 
 [node name="Player" type="VBoxContainer" parent="Options" unique_id=1000966364]
@@ -51,9 +107,9 @@ theme_override_constants/separation = 32
 
 [node name="Header" type="Label" parent="Options/Player" unique_id=809987954]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 20
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 52
 text = "Player"
@@ -62,44 +118,53 @@ horizontal_alignment = 1
 [node name="Buttons" type="HBoxContainer" parent="Options/Player" unique_id=1448898684]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 90
+theme_override_constants/separation = 80
 alignment = 1
 
 [node name="Add" type="Label" parent="Options/Player/Buttons" unique_id=536310129]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Add"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Edit" type="Label" parent="Options/Player/Buttons" unique_id=1473292079]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Edit"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Remove" type="Label" parent="Options/Player/Buttons" unique_id=339145579]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Remove"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Tournament" type="VBoxContainer" parent="Options" unique_id=1263655182]
 layout_mode = 2
@@ -108,9 +173,9 @@ theme_override_constants/separation = 32
 
 [node name="Header" type="Label" parent="Options/Tournament" unique_id=1374592937]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 20
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 52
 text = "Tournament"
@@ -119,46 +184,54 @@ horizontal_alignment = 1
 [node name="Buttons" type="HBoxContainer" parent="Options/Tournament" unique_id=509437550]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 90
+theme_override_constants/separation = 80
 alignment = 1
 
 [node name="Start" type="Label" parent="Options/Tournament/Buttons" unique_id=1028016825]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Start"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="Exit" type="Label" parent="Options/Tournament/Buttons" unique_id=1404739688]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Back"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="NameEntry" type="VBoxContainer" parent="." unique_id=1105342567]
-offset_left = 610.0
-offset_top = 412.0
-offset_right = 1310.0
-offset_bottom = 652.0
+layout_mode = 0
+offset_left = 490.0
+offset_top = 60.0
+offset_right = 1190.0
+offset_bottom = 400.0
 mouse_filter = 2
 theme_override_constants/separation = 24
 alignment = 1
 
 [node name="Prompt" type="Label" parent="NameEntry" unique_id=944580233]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Enter your name"
@@ -166,8 +239,15 @@ horizontal_alignment = 1
 
 [node name="NameEdit" type="LineEdit" parent="NameEntry" unique_id=1710408473]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_selected_color = Color(1, 1, 1, 1)
+theme_override_colors/caret_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/selection_color = Color(0.92941177, 0.38039216, 0.1764706, 1)
+theme_override_constants/caret_width = 5
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 64
+theme_override_styles/normal = SubResource("StyleBoxFlat_name")
+theme_override_styles/focus = SubResource("StyleBoxFlat_name")
 alignment = 1
 max_length = 12
 keep_editing_on_text_submit = true
@@ -177,24 +257,25 @@ caret_blink = true
 [node name="NameError" type="Label" parent="NameEntry" unique_id=1943695194]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 16
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 12
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 44
 horizontal_alignment = 1
 
 [node name="SpriteSelector" parent="." unique_id=473711178 instance=ExtResource("4_sprite")]
-position = Vector2(960, 604)
-scale = Vector2(3, 3)
+position = Vector2(840, 270)
+scale = Vector2(2.25, 2.25)
 
 [node name="Prompt" type="Label" parent="SpriteSelector" unique_id=90657450]
-offset_left = -133.33333
-offset_top = -103.33333
-offset_right = 666.6667
-offset_bottom = -23.333328
-scale = Vector2(0.33333334, 0.33333334)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+offset_left = -177.77777
+offset_top = -110.0
+offset_right = 622.2222
+offset_bottom = -30.0
+scale = Vector2(0.44444445, 0.44444445)
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 64
 text = "Select Sprite"
@@ -202,40 +283,40 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="ColorSelector" parent="." unique_id=627704659 instance=ExtResource("5_color")]
-position = Vector2(960, 604)
-scale = Vector2(3, 3)
+position = Vector2(840, 270)
+scale = Vector2(2.25, 2.25)
 
 [node name="Prompt" type="Label" parent="ColorSelector" unique_id=1740340037]
-offset_left = -133.33333
-offset_top = -103.33333
-offset_right = 666.6667
-offset_bottom = -23.333328
-scale = Vector2(0.33333334, 0.33333334)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+offset_left = -177.77777
+offset_top = -110.0
+offset_right = 622.2222
+offset_bottom = -30.0
+scale = Vector2(0.44444445, 0.44444445)
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 64
 text = "Select Color"
 horizontal_alignment = 1
 vertical_alignment = 1
-metadata/_edit_use_anchors_ = true
 
 [node name="Confirmation" type="Node2D" parent="." unique_id=1702515750]
-position = Vector2(960, 548)
+position = Vector2(840, 230)
 
 [node name="PreviewSprite" type="Sprite2D" parent="Confirmation" unique_id=1674146640]
 material = SubResource("ShaderMaterial_preview")
-position = Vector2(-250, 60)
-scale = Vector2(0.45, 0.45)
+position = Vector2(-250, 40)
+scale = Vector2(0.335, 0.335)
 texture = ExtResource("9_scientist")
 
 [node name="PreviewName" type="Label" parent="Confirmation" unique_id=963993211]
 offset_left = -650.0
-offset_top = -280.0
+offset_top = -210.0
 offset_right = 150.0
-offset_bottom = -190.0
+offset_bottom = -120.0
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_constants/outline_size = 18
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 horizontal_alignment = 1
@@ -252,9 +333,9 @@ alignment = 1
 
 [node name="Prompt" type="Label" parent="Confirmation/Choice" unique_id=1528625465]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.55, 0.85, 1, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_color = Color(0, 0.69, 0.53, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 14
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Confirm?"
@@ -268,30 +349,30 @@ alignment = 1
 
 [node name="Yes" type="Label" parent="Confirmation/Choice/Buttons" unique_id=489324968]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "Yes"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)
 
 [node name="No" type="Label" parent="Confirmation/Choice/Buttons" unique_id=827505922]
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 0
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 24
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 72
 text = "No"
 horizontal_alignment = 1
 vertical_alignment = 1
 script = ExtResource("2_menuopt")
-
-[node name="LineupStart" type="Node2D" parent="." unique_id=709892811]
-position = Vector2(140, 1048)
-
-[node name="LineupEnd" type="Node2D" parent="." unique_id=990640665]
-position = Vector2(1780, 1048)
+_normalColor = Color(0.34117648, 0.19607843, 0.1254902, 1)
+_highlightColor = Color(0.92941177, 0.38039216, 0.1764706, 1)

@@ -406,7 +406,7 @@ public partial class Scientist : CharacterBody2D
 
         _highlightTween?.Kill();
         // Not bound to this scientist, since a frozen node's own tweens don't run.
-        _highlightTween = GetTree().CreateTween();
+        _highlightTween = GetTree().CreateTween().SetIgnoreTimeScale(true);
         _highlightTween.TweenProperty(this, "scale", Vector2.One * (highlighted ? HIGHLIGHT_SCALE : 1.0f), HIGHLIGHT_TWEEN_DURATION)
             .SetTrans(Tween.TransitionType.Back)
             .SetEase(Tween.EaseType.Out);

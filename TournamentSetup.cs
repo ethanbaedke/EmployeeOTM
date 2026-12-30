@@ -1,10 +1,11 @@
 using Godot;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 // Lets players join a tournament one at a time by entering a name, then choosing a sprite and a color.
-// Players who have joined can be edited or removed.
-public partial class TournamentSetup : Node2D
+// Players who have joined can be edited or removed. Shown by Attract, in the same window as the main menu.
+public partial class TournamentSetup : Control
 {
     public enum SetupOption
     {
@@ -17,6 +18,8 @@ public partial class TournamentSetup : Node2D
 
     private enum SetupState
     {
+        // Not accepting input yet.
+        Opening,
         // Waiting for a button to be pressed.
         Idle,
         // Choosing who to edit or remove, depending on the selected option.
@@ -32,6 +35,7 @@ public partial class TournamentSetup : Node2D
 
     private const float SELECTOR_TWEEN_DURATION = 0.25f;
     private const float LINEUP_TWEEN_DURATION = 0.25f;
+    private const float OPTIONS_FADE_DURATION = 0.15f;
     // Space kept between the names of neighboring players.
     private const float LINEUP_NAME_GAP = 16.0f;
     // Nodes can't be scaled to exactly zero without breaking their transform.
@@ -40,11 +44,14 @@ public partial class TournamentSetup : Node2D
 
     // Started is false if the players chose to exit instead.
     [Signal]
-    public delegate void SetupFinishedEventHandler(bool started);
+    private delegate void SetupFinishedEventHandler(bool started);
 
     // Ordered to match SetupOption.
     [Export]
     private MenuOptionLabel[] _optionLabels = new MenuOptionLabel[5];
+    // Holds the buttons. Hidden while customizing a player, which happens in the same place.
+    [Export]
+    private Control _options;
     // Holds the name prompt, text box and error message.
     [Export]
     private Control _nameEntry;
@@ -67,12 +74,18 @@ public partial class TournamentSetup : Node2D
     // Yes, then no.
     [Export]
     private MenuOptionLabel[] _confirmLabels = new MenuOptionLabel[2];
-    // Where the first player stands.
+    // Players stand in a line along the bottom of this, centered.
     [Export]
-    private Node2D _lineupStart;
-    // The furthest right a player can stand.
+    private Control _lineup;
+    // Shown in the lineup while nobody has joined.
     [Export]
-    private Node2D _lineupEnd;
+    private Label _emptyLineupLabel;
+    // From the bottom of the lineup to the players' feet.
+    [Export]
+    private float _lineupFloorHeight = 16.0f;
+    // Room left empty at each end of the lineup.
+    [Export]
+    private float _lineupEndMargin = 24.0f;
     // Distance between players. They stand closer together once they no longer fit.
     [Export]
     private float _lineupSpacing = 200.0f;
@@ -80,7 +93,7 @@ public partial class TournamentSetup : Node2D
     private PackedScene _scientistScene = GD.Load<PackedScene>("res://entities/scientist/scientist.tscn");
     // In the order they joined.
     private List<Scientist> _players = new List<Scientist>();
-    private SetupState _state = SetupState.Idle;
+    private SetupState _state = SetupState.Opening;
     private SetupOption _selectedOption = SetupOption.AddPlayer;
     // The player highlighted to be edited or removed. Null when adding a new player.
     private Scientist _chosenPlayer = null;
@@ -92,10 +105,22 @@ public partial class TournamentSetup : Node2D
     private Tween _confirmationTween = null;
     // Which confirmation button is highlighted.
     private bool _confirmYesHighlighted = true;
+    private Tween _optionsTween = null;
     private Tween _lineupTween = null;
+    // Whether the tournament was started, so the players' data belongs to it now.
+    private bool _started = false;
     // Length of the name in the text box, so typing a character can be told apart from deleting one.
     private int _nameLength = 0;
     private StickPressTracker _stickPresses = new StickPressTracker();
+
+    // Waits for the players to start the tournament or leave. No input is accepted until this is called.
+    // Returns false if they left.
+    public async Task<bool> WaitUntilFinished()
+    {
+        _state = SetupState.Idle;
+        Variant[] returnValues = await ToSignal(this, SignalName.SetupFinished);
+        return returnValues[0].AsBool();
+    }
 
     // Returns the data of everyone who has joined, in the order they joined.
     public List<EmployeeData> GetPlayers()
@@ -124,7 +149,7 @@ public partial class TournamentSetup : Node2D
     {
         if (option != _selectedOption)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
         }
         HighlightOption(option);
     }
@@ -133,7 +158,7 @@ public partial class TournamentSetup : Node2D
     {
         if (yes != _confirmYesHighlighted)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
         }
         HighlightConfirmChoice(yes);
     }
@@ -162,6 +187,8 @@ public partial class TournamentSetup : Node2D
             _optionLabels[i].Modulate = IsOptionEnabled((SetupOption)i) ? Colors.White : DISABLED_MODULATE;
         }
 
+        _emptyLineupLabel.Visible = _players.Count == 0;
+
         // The highlight can't stay on a button that was just disabled.
         if (_state == SetupState.Idle && IsOptionEnabled(_selectedOption) == false)
         {
@@ -184,7 +211,7 @@ public partial class TournamentSetup : Node2D
             return;
         }
 
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         switch (_selectedOption)
         {
             case SetupOption.AddPlayer:
@@ -207,6 +234,7 @@ public partial class TournamentSetup : Node2D
     {
         OTMLogger.Instance.Info(this, $"Starting tournament with {_players.Count} players.");
         _state = SetupState.Exiting;
+        _started = true;
         EmitSignal(SignalName.SetupFinished, true);
     }
 
@@ -265,7 +293,7 @@ public partial class TournamentSetup : Node2D
 
     private void ConfirmPlayer()
     {
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         if (_selectedOption == SetupOption.RemovePlayer)
         {
             RemoveChosenPlayer();
@@ -311,11 +339,22 @@ public partial class TournamentSetup : Node2D
         HighlightOption(IsOptionEnabled(_selectedOption) ? _selectedOption : GetDefaultOption());
     }
 
+    // Brings the buttons back after customizing a player. The delay lets whatever took their place leave first.
+    private void ShowOptions(float delay = 0.0f)
+    {
+        _options.Visible = true;
+        _options.Modulate = Colors.Transparent;
+        _optionsTween?.Kill();
+        _optionsTween = CreateTween().SetIgnoreTimeScale(true);
+        _optionsTween.TweenProperty(_options, "modulate", Colors.White, OPTIONS_FADE_DURATION).SetDelay(delay);
+    }
+
     // Goes through choosing a name, sprite and color, starting from the given data.
     private void StartCustomizing(EmployeeData draft)
     {
         // The buttons can't be used until this is finished or backed out of.
         ClearHighlight();
+        _options.Visible = false;
 
         _draftEmployee = draft;
         // Sprites that are taken in every color can't be chosen.
@@ -391,11 +430,11 @@ public partial class TournamentSetup : Node2D
 
         if (newText.Length > _nameLength)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Typing);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Typing, ignoreMute: true);
         }
         else if (newText.Length < _nameLength)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.TypingDelete);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.TypingDelete, ignoreMute: true);
         }
         _nameLength = newText.Length;
     }
@@ -417,7 +456,7 @@ public partial class TournamentSetup : Node2D
         }
 
         _draftEmployee.PlayerName = playerName;
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
 
         HideNameEntry();
         TweenSelectorScale(_spriteSelector, ref _spriteSelectorTween, _selectorScale);
@@ -429,7 +468,7 @@ public partial class TournamentSetup : Node2D
     {
         _spriteSelector.CancelQueuedScroll();
         _draftEmployee.EmployeeTexture = _spriteSelector.GetSelectedTexture();
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
 
         // Colors that someone else already has with this sprite can't be chosen.
         // Start from the color chosen before if it's still free.
@@ -448,7 +487,7 @@ public partial class TournamentSetup : Node2D
     {
         _colorSelector.CancelQueuedScroll();
         _draftEmployee.EmpColor = _colorSelector.GetSelectedColor();
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
 
         TweenSelectorScale(_colorSelector, ref _colorSelectorTween, HIDDEN_SCALE);
         ShowConfirmation();
@@ -486,7 +525,7 @@ public partial class TournamentSetup : Node2D
         }
         else
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
             CancelConfirmation();
         }
     }
@@ -494,7 +533,7 @@ public partial class TournamentSetup : Node2D
     // Adds the new player, or applies the changes to the one being edited.
     private void FinishCustomizing()
     {
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         TweenSelectorScale(_confirmation, ref _confirmationTween, HIDDEN_SCALE);
 
         if (_chosenPlayer == null)
@@ -513,6 +552,7 @@ public partial class TournamentSetup : Node2D
         }
         _draftEmployee = null;
 
+        ShowOptions(SELECTOR_TWEEN_DURATION);
         ReturnToOptions();
     }
 
@@ -522,6 +562,7 @@ public partial class TournamentSetup : Node2D
         OTMLogger.Instance.Info(this, "Cancelled customizing player.");
 
         HideNameEntry();
+        ShowOptions();
 
         // Employee data isn't in the tree, so it must be freed by hand.
         _draftEmployee.Free();
@@ -574,12 +615,12 @@ public partial class TournamentSetup : Node2D
         player.InitializeScientist(data, new Godot.Collections.Dictionary<MatchData.MatchModifier, int>());
         // These characters are only for show, so nothing should control them.
         player.TryGetController()?.Free();
-        AddChild(player);
+        _lineup.AddChild(player);
         player.Freeze();
         _players.Add(player);
         UpdateOptionsEnabled();
 
-        // New players appear in place. Existing ones only move if the line had to tighten to fit the new one.
+        // New players appear in place, and the others move over to make room.
         player.Position = GetLineupPosition(_players.Count - 1);
         ArrangeLineup();
 
@@ -596,7 +637,7 @@ public partial class TournamentSetup : Node2D
             return;
         }
 
-        _lineupTween = CreateTween().SetParallel(true);
+        _lineupTween = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
         for (int i = 0; i < _players.Count; i++)
         {
             _lineupTween.TweenProperty(_players[i], "position", GetLineupPosition(i), LINEUP_TWEEN_DURATION);
@@ -606,25 +647,22 @@ public partial class TournamentSetup : Node2D
 
     private float GetLineupSpacing()
     {
-        float spacing = _lineupSpacing;
-        if (_players.Count > 1)
-        {
-            float availableWidth = _lineupEnd.Position.X - _lineupStart.Position.X;
-            spacing = Mathf.Min(spacing, availableWidth / (_players.Count - 1));
-        }
-        return spacing;
+        float availableWidth = _lineup.Size.X - _lineupEndMargin * 2.0f;
+        return Mathf.Min(_lineupSpacing, availableWidth / Mathf.Max(_players.Count, 1));
     }
 
+    // Relative to the lineup.
     private Vector2 GetLineupPosition(int index)
     {
-        return _lineupStart.Position + new Vector2(GetLineupSpacing() * index, 0.0f);
+        float offsetFromCenter = (index - (_players.Count - 1) / 2.0f) * GetLineupSpacing();
+        return new Vector2(_lineup.Size.X / 2.0f + offsetFromCenter, _lineup.Size.Y - _lineupFloorHeight);
     }
 
     private void TweenSelectorScale(Node2D selector, ref Tween tween, Vector2 targetScale)
     {
         // A quick player can reopen a selector before it has finished closing.
         tween?.Kill();
-        tween = CreateTween();
+        tween = CreateTween().SetIgnoreTimeScale(true);
         tween.TweenProperty(selector, "scale", targetScale, SELECTOR_TWEEN_DURATION);
     }
 
@@ -648,7 +686,7 @@ public partial class TournamentSetup : Node2D
             int index = Mathf.Clamp(_players.IndexOf(_chosenPlayer) + direction, 0, _players.Count - 1);
             if (_players[index] != _chosenPlayer)
             {
-                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
             }
             ChoosePlayer(_players[index]);
         }
@@ -756,6 +794,23 @@ public partial class TournamentSetup : Node2D
             label.MouseEntered += () => OnConfirmMouseEntered(yes);
             label.GuiInput += (InputEvent @event) => OnConfirmGuiInput(label, yes, @event);
         }
+    }
+
+    public override void _ExitTree()
+    {
+        base._ExitTree();
+
+        // Employee data isn't in the tree, so it must be freed by hand unless a tournament took it over.
+        if (_started == false)
+        {
+            foreach (Scientist player in _players)
+            {
+                player.HeldEmployeeData.Free();
+            }
+        }
+        _players.Clear();
+        _draftEmployee?.Free();
+        _draftEmployee = null;
     }
 
     public override void _Input(InputEvent @event)

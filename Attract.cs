@@ -21,6 +21,20 @@ public partial class Attract : Node2D
     // Ordered to match MenuOption.
     [Export]
     private MenuOptionLabel[] _optionLabels = new MenuOptionLabel[4];
+    // Holds the main menu, and turns into other menus.
+    [Export]
+    private RetroWindow _menuWindow;
+    [Export]
+    private Label _menuWindowTitle;
+    // The main menu, inside the window.
+    [Export]
+    private Control _mainMenu;
+    // Real-time seconds for one menu to fade out of the window, and for the next to fade in.
+    [Export]
+    private float _menuFadeDuration = 0.15f;
+    // Real-time seconds for the window to resize from one menu to the next.
+    [Export]
+    private float _menuResizeDuration = 0.35f;
     [Export]
     private CanvasLayer _footageLayer;
     [Export]
@@ -44,6 +58,11 @@ public partial class Attract : Node2D
     private MenuOption _selectedOption = MenuOption.SingleGame;
     private bool _inputEnabled = false;
     private StickPressTracker _stickPresses = new StickPressTracker();
+    // Null while the window shows the main menu.
+    private Control _openMenu = null;
+    // The window as it is for the main menu.
+    private Rect2 _mainMenuWindowRect;
+    private string _mainMenuTitle;
 
     // Scene paths grouped by mini-game type, so map variants of the same mini-game count as one.
     private Dictionary<Type, List<string>> _footageMiniGamePaths = new Dictionary<Type, List<string>>();
@@ -66,6 +85,79 @@ public partial class Attract : Node2D
 
         OTMLogger.Instance.Info(this, $"Menu option {option} selected.");
         return option;
+    }
+
+    // Turns the window into the given menu, whose size is its minimum size. The menu that was there is freed,
+    // unless it's the main menu.
+    public async Task OpenMenu(Control menu, string title)
+    {
+        if (_openMenu == null)
+        {
+            _mainMenuWindowRect = _menuWindow.GetRect();
+            _mainMenuTitle = _menuWindowTitle.Text;
+        }
+        Control previousMenu = _openMenu;
+        _openMenu = menu;
+        menu.Visible = false;
+        _menuWindow.AddChild(menu);
+
+        // Fit the window to the menu, keeping it centered with its bottom edge in place.
+        Vector2 menuSize = menu.GetCombinedMinimumSize();
+        Vector2 windowSize = _menuWindow.GetSizeForContent(menuSize);
+        Vector2 windowPosition = new Vector2(_mainMenuWindowRect.GetCenter().X - windowSize.X / 2.0f, _mainMenuWindowRect.End.Y - windowSize.Y).Round();
+        menu.Position = _menuWindow.GetContentRect().Position;
+        menu.Size = menuSize;
+
+        await SwitchMenu(previousMenu ?? _mainMenu, menu, title, new Rect2(windowPosition, windowSize), false);
+        previousMenu?.QueueFree();
+    }
+
+    // Turns the window back into the main menu, and frees the menu that was there.
+    // Instant skips the animation, for when the attract screen can't be seen.
+    public async Task CloseMenu(bool instant = false)
+    {
+        Control previousMenu = _openMenu;
+        _openMenu = null;
+        await SwitchMenu(previousMenu, _mainMenu, _mainMenuTitle, _mainMenuWindowRect, instant);
+        previousMenu.QueueFree();
+    }
+
+    // Fades out the menu in the window, resizes the window, then fades in the next menu.
+    private async Task SwitchMenu(Control from, Control to, string title, Rect2 windowRect, bool instant)
+    {
+        if (instant == false)
+        {
+            // Ignore time scale, since the footage can be in slow motion.
+            Tween fadeOut = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
+            fadeOut.TweenProperty(from, "modulate:a", 0.0f, _menuFadeDuration);
+            fadeOut.TweenProperty(_menuWindowTitle, "modulate:a", 0.0f, _menuFadeDuration);
+            await ToSignal(fadeOut, Tween.SignalName.Finished);
+        }
+        // Hidden menus don't notice the mouse.
+        from.Visible = false;
+
+        if (instant == false)
+        {
+            Tween resize = CreateTween().SetIgnoreTimeScale(true).SetParallel(true).SetTrans(Tween.TransitionType.Back).SetEase(Tween.EaseType.Out);
+            resize.TweenProperty(_menuWindow, "position", windowRect.Position, _menuResizeDuration);
+            resize.TweenProperty(_menuWindow, "size", windowRect.Size, _menuResizeDuration);
+            await ToSignal(resize, Tween.SignalName.Finished);
+        }
+        _menuWindow.Position = windowRect.Position;
+        _menuWindow.Size = windowRect.Size;
+
+        _menuWindowTitle.Text = title;
+        to.Visible = true;
+        if (instant == false)
+        {
+            to.Modulate = Colors.Transparent;
+            Tween fadeIn = CreateTween().SetIgnoreTimeScale(true).SetParallel(true);
+            fadeIn.TweenProperty(to, "modulate", Colors.White, _menuFadeDuration);
+            fadeIn.TweenProperty(_menuWindowTitle, "modulate:a", 1.0f, _menuFadeDuration);
+            await ToSignal(fadeIn, Tween.SignalName.Finished);
+        }
+        to.Modulate = Colors.White;
+        _menuWindowTitle.Modulate = Colors.White;
     }
 
     public void ShowAttract()

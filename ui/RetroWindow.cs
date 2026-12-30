@@ -17,6 +17,9 @@ public partial class RetroWindow : Control
     // Fills the contents area, and shows if the contents don't cover it.
     [Export]
     private Color _contentColor = Colors.Black;
+    // Whether the contents area is outlined and filled. Without it, the contents sit directly on the body.
+    [Export]
+    private bool _hasContentFrame = true;
     [Export]
     private Vector2 _shadowOffset = new Vector2(14.0f, 14.0f);
     [Export]
@@ -42,6 +45,12 @@ public partial class RetroWindow : Control
         return new Rect2(topLeft, Size - topLeft - Vector2.One * _borderWidth);
     }
 
+    // How big the window must be for its contents to have the given size.
+    public Vector2 GetSizeForContent(Vector2 contentSize)
+    {
+        return contentSize + new Vector2(_borderWidth * 2.0f, _titleBarHeight + _borderWidth);
+    }
+
     public override void _Draw()
     {
         base._Draw();
@@ -58,8 +67,11 @@ public partial class RetroWindow : Control
         DrawRounded(titleBar, _titleBarColor, innerRadius, 0);
         DrawRect(new Rect2(titleBar.Position.X, titleBar.End.Y, titleBar.Size.X, _lineWidth), _outlineColor);
 
-        DrawRect(GetContentRect().Grow(_lineWidth), _outlineColor);
-        DrawRect(GetContentRect(), _contentColor);
+        if (_hasContentFrame)
+        {
+            DrawRect(GetContentRect().Grow(_lineWidth), _outlineColor);
+            DrawRect(GetContentRect(), _contentColor);
+        }
 
         DrawIcons(titleBar);
     }

@@ -1,9 +1,10 @@
 using Godot;
 using System;
-using System.Collections.Generic;
+using System.Threading.Tasks;
 
-// The first screen of a tournament. Players choose to set up a new tournament or continue a saved one.
-public partial class TournamentEntryPoint : Node2D
+// The first menu of a tournament. Players choose to set up a new tournament or continue a saved one.
+// Shown by Attract, in the same window as the main menu.
+public partial class TournamentEntryPoint : MarginContainer
 {
     public enum EntryOption
     {
@@ -16,7 +17,7 @@ public partial class TournamentEntryPoint : Node2D
     private static readonly Color DISABLED_MODULATE = new Color(1.0f, 1.0f, 1.0f, 0.35f);
 
     [Signal]
-    public delegate void EntryFinishedEventHandler(int option);
+    private delegate void EntryFinishedEventHandler(int option);
 
     // Ordered to match EntryOption.
     [Export]
@@ -24,9 +25,16 @@ public partial class TournamentEntryPoint : Node2D
 
     private EntryOption _selectedOption = EntryOption.NewTournament;
     private bool _hasSaves = false;
-    // Set once an option is chosen, so no more input is accepted.
-    private bool _finished = false;
+    private bool _inputEnabled = false;
     private StickPressTracker _stickPresses = new StickPressTracker();
+
+    // Waits for the players to choose an option. No input is accepted until this is called.
+    public async Task<EntryOption> GetSelection()
+    {
+        _inputEnabled = true;
+        Variant[] returnValues = await ToSignal(this, SignalName.EntryFinished);
+        return (EntryOption)returnValues[0].AsInt32();
+    }
 
     // Loading needs something to load.
     private bool IsOptionEnabled(EntryOption option)
@@ -48,7 +56,7 @@ public partial class TournamentEntryPoint : Node2D
     {
         if (option != _selectedOption)
         {
-            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
         }
         HighlightOption(option);
     }
@@ -68,14 +76,14 @@ public partial class TournamentEntryPoint : Node2D
 
     private void Finish(EntryOption option)
     {
-        if (_finished || IsOptionEnabled(option) == false)
+        if (_inputEnabled == false || IsOptionEnabled(option) == false)
         {
             return;
         }
 
         OTMLogger.Instance.Info(this, $"Tournament entry option {option} chosen.");
-        _finished = true;
-        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
+        _inputEnabled = false;
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect, ignoreMute: true);
         EmitSignal(SignalName.EntryFinished, (int)option);
     }
 
@@ -101,7 +109,7 @@ public partial class TournamentEntryPoint : Node2D
         base._Input(@event);
 
         // Mouse input is handled by each button.
-        if (_finished || @event is InputEventMouse)
+        if (_inputEnabled == false || @event is InputEventMouse)
         {
             return;
         }
@@ -166,7 +174,7 @@ public partial class TournamentEntryPoint : Node2D
 
     private void OnOptionMouseEntered(EntryOption option)
     {
-        if (_finished == false && IsOptionEnabled(option))
+        if (_inputEnabled && IsOptionEnabled(option))
         {
             HoverOption(option);
         }
@@ -174,7 +182,7 @@ public partial class TournamentEntryPoint : Node2D
 
     private void OnOptionGuiInput(MenuOptionLabel label, EntryOption option, InputEvent @event)
     {
-        if (_finished || IsOptionEnabled(option) == false)
+        if (_inputEnabled == false || IsOptionEnabled(option) == false)
         {
             return;
         }

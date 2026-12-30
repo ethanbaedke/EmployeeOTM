@@ -88,7 +88,7 @@ public partial class SpriteSelector : Node2D
 		_textureIndex = (_textureIndex + 1) % _textures.Length;
 
 		_animPlayer.Play("scroll_left");
-		OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+		OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
 		await ToSignal(_animPlayer, "animation_finished");
 		UpdateTextures();
 
@@ -112,7 +112,7 @@ public partial class SpriteSelector : Node2D
 		}
 
 		_animPlayer.Play("scroll_right");
-		OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll);
+		OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationScroll, ignoreMute: true);
 		await ToSignal(_animPlayer, "animation_finished");
 		UpdateTextures();
 
@@ -161,6 +161,9 @@ public partial class SpriteSelector : Node2D
 	public override void _Process(double delta)
 	{
 		base._Process(delta);
+
+		// Scroll at the same speed while the footage behind a menu is in slow motion.
+		_animPlayer.SpeedScale = (float)(1.0 / Mathf.Max(Engine.TimeScale, 0.001));
 
 		if (_isShifting == false && _queuedScrollDir != 0)
 		{
