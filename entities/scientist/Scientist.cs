@@ -211,6 +211,13 @@ public partial class Scientist : CharacterBody2D
     // The space the name takes up above the scientist, or zero if there's no name there.
     public float NameHeight => _nameLabel.Visible && _nameOffset == Vector2.Zero ? _nameLabel.Size.Y : 0.0f;
 
+    /// <summary>Changes the normal size of the name. Undoes any shrinking from SetNameMaxWidth, so call this first.</summary>
+    public void SetNameFontSize(int fontSize)
+    {
+        _nameLabelFontSize = fontSize;
+        _nameLabel.AddThemeFontSizeOverride("font_size", fontSize);
+    }
+
     // Shrinks the name if it's wider than this, so it doesn't run into a neighbor's.
     public void SetNameMaxWidth(float maxWidth)
     {

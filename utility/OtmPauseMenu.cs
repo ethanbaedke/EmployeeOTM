@@ -95,6 +95,10 @@ public partial class OtmPauseMenu : CanvasLayer
         _pausableScenes.Remove(scene);
     }
 
+    // Called when escape is about to pause the game. Return true to use the press for something else instead.
+    // Doesn't affect any other way of pausing. Set back to null when the scene that set it is done.
+    public System.Func<bool> EscapeOverride { get; set; } = null;
+
     private bool CanOpen()
     {
         // Scenes freed without saying so don't count.
@@ -343,7 +347,11 @@ public partial class OtmPauseMenu : CanvasLayer
             if (pausePressed && @event.IsPressed() && @event.IsEcho() == false && CanOpen())
             {
                 GetViewport().SetInputAsHandled();
-                Open();
+                bool overridden = @event is InputEventKey && EscapeOverride != null && EscapeOverride();
+                if (overridden == false)
+                {
+                    Open();
+                }
             }
             return;
         }

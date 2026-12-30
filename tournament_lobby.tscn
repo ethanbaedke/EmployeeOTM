@@ -7,60 +7,61 @@
 [ext_resource type="PackedScene" uid="uid://dmgbgc7k2xq4r" path="res://minigames/mini_game_background.tscn" id="5_background"]
 [ext_resource type="PackedScene" path="res://ui/get_ready_label.tscn" id="99_getready"]
 
-[node name="TournamentLobby" type="Node2D" node_paths=PackedStringArray("_rooms", "_getReadyLabel")]
+[node name="TournamentLobby" type="Node2D" unique_id=1410092117 node_paths=PackedStringArray("_rooms", "_getReadyLabel")]
 script = ExtResource("1_lobby")
-_getReadyLabel = NodePath("GetReadyLabel")
 _rooms = [NodePath("Room1"), NodePath("Room2"), NodePath("Room3"), NodePath("Room4")]
+_getReadyLabel = NodePath("GetReadyLabel")
 
-[node name="MiniGameBackground" parent="." instance=ExtResource("5_background")]
+[node name="MiniGameBackground" parent="." unique_id=781358624 instance=ExtResource("5_background")]
 
-[node name="Room1" parent="." instance=ExtResource("2_room")]
+[node name="Room1" parent="." unique_id=1602370409 instance=ExtResource("2_room")]
 position = Vector2(480, 508)
 
-[node name="Room2" parent="." instance=ExtResource("2_room")]
+[node name="Room2" parent="." unique_id=1926620679 instance=ExtResource("2_room")]
 position = Vector2(1440, 508)
 
-[node name="Room3" parent="." instance=ExtResource("2_room")]
+[node name="Room3" parent="." unique_id=540052360 instance=ExtResource("2_room")]
 position = Vector2(480, 1048)
 
-[node name="Room4" parent="." instance=ExtResource("2_room")]
+[node name="Room4" parent="." unique_id=769182020 instance=ExtResource("2_room")]
 position = Vector2(1440, 1048)
 
-[node name="MiddleWall" type="Node2D" parent="."]
+[node name="MiddleWall" type="Node2D" parent="." unique_id=704448366]
 z_index = 1
 position = Vector2(960, 0)
 
-[node name="DirtPlatform1" parent="MiddleWall" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform1" parent="MiddleWall" unique_id=76646848 instance=ExtResource("3_dirt")]
 position = Vector2(0, 173)
 rotation = 1.5707964
 
-[node name="DirtPlatform2" parent="MiddleWall" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform2" parent="MiddleWall" unique_id=899083504 instance=ExtResource("3_dirt")]
 position = Vector2(0, 540)
 rotation = 1.5707964
 
-[node name="DirtPlatform3" parent="MiddleWall" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform3" parent="MiddleWall" unique_id=1994324427 instance=ExtResource("3_dirt")]
 position = Vector2(0, 907)
 rotation = 1.5707964
 
-[node name="MiddleFloor" type="Node2D" parent="."]
+[node name="MiddleFloor" type="Node2D" parent="." unique_id=1163188917]
 z_index = 2
 position = Vector2(0, 540)
 
-[node name="DirtPlatform1" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform1" parent="MiddleFloor" unique_id=1229646592 instance=ExtResource("3_dirt")]
 position = Vector2(226, 0)
 
-[node name="DirtPlatform2" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform2" parent="MiddleFloor" unique_id=1770015137 instance=ExtResource("3_dirt")]
 position = Vector2(593, 0)
 
-[node name="DirtPlatform3" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform3" parent="MiddleFloor" unique_id=1188821182 instance=ExtResource("3_dirt")]
 position = Vector2(960, 0)
 
-[node name="DirtPlatform4" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform4" parent="MiddleFloor" unique_id=2027359191 instance=ExtResource("3_dirt")]
 position = Vector2(1327, 0)
 
-[node name="DirtPlatform5" parent="MiddleFloor" instance=ExtResource("3_dirt")]
+[node name="DirtPlatform5" parent="MiddleFloor" unique_id=424943375 instance=ExtResource("3_dirt")]
 position = Vector2(1694, 0)
 
-[node name="MapOutline" parent="." instance=ExtResource("4_outline")]
+[node name="MapOutline" parent="." unique_id=1431171843 instance=ExtResource("4_outline")]
 
-[node name="GetReadyLabel" parent="." instance=ExtResource("99_getready")]
+[node name="GetReadyLabel" parent="." unique_id=1184401685 instance=ExtResource("99_getready")]
+theme_override_font_sizes/font_size = 256

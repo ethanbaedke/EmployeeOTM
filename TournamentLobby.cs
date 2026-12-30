@@ -91,6 +91,18 @@ public partial class TournamentLobby : Node2D
         EmitSignal(SignalName.PlayersReady);
     }
 
+    // Any key or gamepad button that does something in the game can be used to join, but sticks can't.
+    // The ones that open the pause menu don't count.
+    private static bool CanJoinWith(InputEvent @event, Settings.InputAction action)
+    {
+        return @event switch
+        {
+            InputEventKey => action != Settings.InputAction.NONE && action != Settings.InputAction.PAUSE && action != Settings.InputAction.BACK,
+            InputEventJoypadButton => action != Settings.InputAction.NONE && action != Settings.InputAction.PAUSE,
+            _ => false,
+        };
+    }
+
     private void JoinPlayer(int device)
     {
         TournamentLobbyRoom emptyRoom = _rooms.FirstOrDefault(room => room.IsJoined == false);
@@ -101,6 +113,13 @@ public partial class TournamentLobby : Node2D
 
         OTMLogger.Instance.Info(this, $"Device {device} joined.");
         emptyRoom.Join(device);
+    }
+
+    // While the keyboard player is selecting their employee, escape makes them leave instead of pausing.
+    private bool OnEscapePressed()
+    {
+        TournamentLobbyRoom keyboardRoom = _rooms.FirstOrDefault(room => room.IsJoined && room.InputDevice == -1);
+        return _finished == false && keyboardRoom != null && keyboardRoom.Leave();
     }
 
     private void OnGameMusicCallback(OtmAudioManager.MusicCallbackData data)
@@ -125,6 +144,7 @@ public partial class TournamentLobby : Node2D
         }
         OtmAudioManager.Instance.GameMusicCallback += OnGameMusicCallback;
         OtmPauseMenu.Instance.AllowPause(this);
+        OtmPauseMenu.Instance.EscapeOverride = OnEscapePressed;
     }
 
     public override void _ExitTree()
@@ -133,6 +153,7 @@ public partial class TournamentLobby : Node2D
 
         OtmAudioManager.Instance.GameMusicCallback -= OnGameMusicCallback;
         OtmPauseMenu.Instance.DisallowPause(this);
+        OtmPauseMenu.Instance.EscapeOverride = null;
     }
 
     public override void _Input(InputEvent @event)
@@ -175,15 +196,21 @@ public partial class TournamentLobby : Node2D
             return;
         }
 
-        if (action == Settings.InputAction.JUMP)
+        // Any button joins, not just jump.
+        if (playerRoom == null)
         {
-            if (playerRoom == null)
+            if (CanJoinWith(@event, action))
             {
-                // Eat the press so the new player doesn't also jump.
+                // Eat the press so the new player doesn't also act on it.
                 GetViewport().SetInputAsHandled();
                 JoinPlayer(device);
             }
-            else if (playerRoom.Confirm())
+            return;
+        }
+
+        if (action == Settings.InputAction.JUMP)
+        {
+            if (playerRoom.Confirm())
             {
                 // Eat the press so the player doesn't also jump out of the change station.
                 GetViewport().SetInputAsHandled();
@@ -191,11 +218,19 @@ public partial class TournamentLobby : Node2D
         }
         else if (action == Settings.InputAction.MOVE_LEFT)
         {
-            playerRoom?.Scroll(-1);
+            playerRoom.Scroll(-1);
         }
         else if (action == Settings.InputAction.MOVE_RIGHT)
         {
-            playerRoom?.Scroll(1);
+            playerRoom.Scroll(1);
+        }
+        // Escape usually goes to the pause menu first, which is handled by OnEscapePressed.
+        else if (action == Settings.InputAction.BACK)
+        {
+            if (playerRoom.Leave())
+            {
+                GetViewport().SetInputAsHandled();
+            }
         }
     }
 

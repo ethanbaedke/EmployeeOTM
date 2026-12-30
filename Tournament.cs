@@ -41,15 +41,15 @@ public partial class Tournament : Node2D
     // Seconds to scroll from one bracket to another.
     [Export]
     private float _scrollDuration = 0.8f;
-    // Seconds to zoom in on the next match once it's started.
+    // Seconds to wait before zooming in on the next match. Long enough for its highlight to finish fading in.
     [Export]
-    private float _startZoomDuration = 0.8f;
+    private float _pauseBeforeZoom = 0.8f;
+    // Seconds to zoom in on the next match.
+    [Export]
+    private float _zoomDuration = 0.8f;
     // How much of the screen the next match fills, at most, once zoomed in on.
     [Export]
-    private float _startZoomScreenFraction = 0.7f;
-    // Seconds to hold on the zoomed in match before moving on.
-    [Export]
-    private float _startZoomHold = 1.0f;
+    private float _zoomScreenFraction = 0.7f;
 
     private TournamentData _data;
     private bool _startMatchEnabled = false;
@@ -108,6 +108,10 @@ public partial class Tournament : Node2D
             _selectedOption = TournamentOption.Back;
         }
         SetStartMatchEnabled(_startMatchLabel.Visible);
+        if (_startMatchLabel.Visible)
+        {
+            ZoomToNextMatch();
+        }
     }
 
     // Animates the results of the last match to finish, then moves the highlight on to the next one,
@@ -204,36 +208,34 @@ public partial class Tournament : Node2D
         OTMLogger.Instance.Info(this, startMatch ? "Starting tournament match." : "Exiting tournament.");
         _finished = true;
         OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CustomizationSelect);
-        if (startMatch)
-        {
-            ZoomToNextMatchThenFinish();
-        }
-        else
-        {
-            EmitSignal(SignalName.TournamentFinished, false);
-        }
+        EmitSignal(SignalName.TournamentFinished, startMatch);
     }
 
-    // Zooms in on the match about to be played while the buttons fade out, then finishes.
-    private async void ZoomToNextMatchThenFinish()
+    // Zooms in on the match that's up next, once its highlight has had time to show.
+    // The buttons stay where they are, and can be used the whole time.
+    private async void ZoomToNextMatch()
     {
         BracketMatch match = GetBracket(_data.NextMatchIndex).GetMatchBox(_data.NextMatchIndex);
-        if (match != null)
+        if (match == null)
         {
-            // The match's center and size relative to the pages, which aren't scaled yet.
-            Vector2 center = _pages.ToLocal(match.GetGlobalTransform() * (match.Size / 2.0f));
-            Vector2 screenSize = GetViewportRect().Size;
-            float zoom = Mathf.Min(screenSize.X / match.Size.X, screenSize.Y / match.Size.Y) * _startZoomScreenFraction;
-
-            Tween zoomTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
-            zoomTween.TweenProperty(_pages, "scale", Vector2.One * zoom, _startZoomDuration);
-            zoomTween.TweenProperty(_pages, "position", screenSize / 2.0f - center * zoom, _startZoomDuration);
-            zoomTween.TweenProperty(_startMatchLabel.GetParent<Control>(), "modulate:a", 0.0f, _startZoomDuration);
-            await ToSignal(zoomTween, Tween.SignalName.Finished);
-            await ToSignal(GetTree().CreateTimer(_startZoomHold), SceneTreeTimer.SignalName.Timeout);
+            return;
         }
 
-        EmitSignal(SignalName.TournamentFinished, true);
+        await ToSignal(GetTree().CreateTimer(_pauseBeforeZoom), SceneTreeTimer.SignalName.Timeout);
+        // The players may have already chosen what to do.
+        if (_finished)
+        {
+            return;
+        }
+
+        // The match's center and size relative to the pages, which aren't scaled yet.
+        Vector2 center = _pages.ToLocal(match.GetGlobalTransform() * (match.Size / 2.0f));
+        Vector2 screenSize = GetViewportRect().Size;
+        float zoom = Mathf.Min(screenSize.X / match.Size.X, screenSize.Y / match.Size.Y) * _zoomScreenFraction;
+
+        Tween zoomTween = CreateTween().SetParallel(true).SetTrans(Tween.TransitionType.Cubic).SetEase(Tween.EaseType.InOut);
+        zoomTween.TweenProperty(_pages, "scale", Vector2.One * zoom, _zoomDuration);
+        zoomTween.TweenProperty(_pages, "position", screenSize / 2.0f - center * zoom, _zoomDuration);
     }
 
     private void OnBackGuiInput(InputEvent @event)

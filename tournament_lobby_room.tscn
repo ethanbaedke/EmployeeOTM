@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://busp1ifac257" path="res://TournamentLobbyRoom.cs" id="1_room"]
 [ext_resource type="PackedScene" uid="uid://drbhi3xxd1e5" path="res://ui/employee_selector.tscn" id="2_selector"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="9_font"]
+[ext_resource type="Script" path="res://ui/RetroWindow.cs" id="10_window"]
 
 [sub_resource type="Gradient" id="Gradient_2wvic"]
 colors = PackedColorArray(0.06666667, 0.09411765, 0.15294118, 1, 0.3, 0.3, 0.3, 1)
@@ -174,28 +175,77 @@ _data = {
 &"open_doors": SubResource("Animation_75hbl")
 }
 
-[node name="TournamentLobbyRoom" type="Node2D" node_paths=PackedStringArray("_stationInterior", "_stationPosition", "_doorsAnimPlayer", "_playerParent", "_employeeSelector", "_statusLabel")]
+[node name="TournamentLobbyRoom" type="Node2D" node_paths=PackedStringArray("_stationInterior", "_stationPosition", "_doorsAnimPlayer", "_playerParent", "_employeeSelector", "_window", "_statusLabel")]
 script = ExtResource("1_room")
 _stationInterior = NodePath("ChangeStation/Interior")
 _stationPosition = NodePath("ChangeStation/PlayerPosition")
 _doorsAnimPlayer = NodePath("ChangeStation/AnimationPlayer")
 _playerParent = NodePath("ChangeStation/PlayerParent")
-_employeeSelector = NodePath("EmployeeSelector")
-_statusLabel = NodePath("Status")
+_employeeSelector = NodePath("Window/Contents/SelectorAnchor/EmployeeSelector")
+_window = NodePath("Window")
+_statusLabel = NodePath("Window/Contents/Status")
 
-[node name="Status" type="Label" parent="."]
-offset_left = -170.0
-offset_top = -380.0
-offset_right = 430.0
-offset_bottom = -310.0
+[node name="Window" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 0
+offset_left = -128.0
+offset_top = -446.0
+offset_right = 414.0
+offset_bottom = -30.0
 mouse_filter = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 16
+script = ExtResource("10_window")
+_titleBarColor = Color(0, 0.69, 0.53, 1)
+_hasContentFrame = false
+_shadowOffset = Vector2(10, 10)
+_lineWidth = 4.0
+_cornerRadius = 16
+_borderWidth = 16.0
+_titleBarHeight = 46.0
+_iconSize = 18.0
+_iconSpacing = 14.0
+
+[node name="Contents" type="Control" parent="Window"]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = 46.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Status" type="Label" parent="Window/Contents"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 20.0
+offset_bottom = 74.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_colors/font_outline_color = Color(0.34117648, 0.19607843, 0.1254902, 1)
+theme_override_constants/outline_size = 10
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 48
-text = "Press jump to join"
+theme_override_font_sizes/font_size = 72
+text = "Press any button
+to join"
 horizontal_alignment = 1
-vertical_alignment = 1
+
+[node name="SelectorAnchor" type="Control" parent="Window/Contents"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+mouse_filter = 2
+
+[node name="EmployeeSelector" parent="Window/Contents/SelectorAnchor" instance=ExtResource("2_selector")]
+position = Vector2(0, 236)
+scale = Vector2(1.4, 1.4)
 
 [node name="ChangeStation" type="Node2D" parent="."]
 position = Vector2(-290, -128)
@@ -206,7 +256,7 @@ offset_top = -192.0
 offset_right = 128.0
 offset_bottom = -128.0
 theme_override_fonts/font = ExtResource("9_font")
-theme_override_font_sizes/font_size = 32
+theme_override_font_sizes/font_size = 46
 text = "EMPLOYEES"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -262,7 +312,3 @@ texture = SubResource("GradientTexture1D_1l4d5")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="ChangeStation"]
 libraries/ = SubResource("AnimationLibrary_doors")
-
-[node name="EmployeeSelector" parent="." instance=ExtResource("2_selector")]
-position = Vector2(130, -115)
-scale = Vector2(1.4, 1.4)
