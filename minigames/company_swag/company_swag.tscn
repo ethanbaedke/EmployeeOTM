@@ -18,8 +18,8 @@ gradient = SubResource("Gradient_uui4p")
 width = 1
 
 [node name="CompanySwag" type="Node2D" unique_id=739882208 node_paths=PackedStringArray("_swagCannon", "_scientists", "_countdownUI", "_camera", "_tutorial")]
-_averageGameTime = 30.0
 script = ExtResource("1_uui4p")
+_averageGameTime = 45.0
 _swagCannon = NodePath("SwagCannon")
 _scientists = [NodePath("SwagCannon/Scientist"), NodePath("Scientist2"), NodePath("Scientist3"), NodePath("Scientist4")]
 _countdownUI = NodePath("CanvasLayer/CenterScreenCountdown")
@@ -51,9 +51,9 @@ position = Vector2(933, 190)
 z_index = -1
 position = Vector2(1, 68)
 scale = Vector2(2, 2)
-_nameOffset = Vector2(0, 158)
 collision_layer = 0
 collision_mask = 0
+_nameOffset = Vector2(0, 206)
 
 [node name="Scientist2" parent="." unique_id=1941702726 instance=ExtResource("3_ba5qu")]
 position = Vector2(226, 1048)

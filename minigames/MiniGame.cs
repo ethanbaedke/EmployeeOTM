@@ -325,7 +325,11 @@ public abstract partial class MiniGame : Node2D
     /// <summary>For 3v1 mini-games: the employee with the fewest stars goes first, to play against the other three.</summary>
     protected static EmployeeData[] FewestStarsFirst(EmployeeData[] employees)
     {
-        return SortByStars(employees);
+        // TEMPORARY: AI can't play the solo roles yet (the cannon shooter in Company Swag, the joke teller in Unhinged
+        // Coworker and the boss in Improvement Plan), so the real player with the fewest stars always gets them.
+        // Once AI can play these roles, revert this to: return SortByStars(employees);
+        // OrderByDescending keeps the star order among real players. With no real players (attract mode), nothing changes.
+        return SortByStars(employees).OrderByDescending(employee => IsRealPlayer(employee)).ToArray();
     }
 
     /// <summary>

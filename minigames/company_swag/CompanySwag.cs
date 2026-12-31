@@ -103,7 +103,7 @@ public partial class CompanySwag : MiniGame, INameProvider
             {
                 this.DisplayCenterSceenTextOnBeats(new string[] {"Free", "In", "4", "3", "2", "1"}, new int[] {2, 2, 1, 1, 1, 1});
             }
-            else if (data.MarkerName == "FreeEmployees")
+            else if (data.MarkerName == "Free")
             {
                 FreeEmployees();
             }
@@ -157,7 +157,9 @@ public partial class CompanySwag : MiniGame, INameProvider
     {
         base._Ready();
 
-        SetGameMusicParameter("MiniGameIndex", 1.0f);
+        // Plays Improvement Plan's section of the music, which has two releases. Company Swag's own section (index 1) uses the
+        // same audio but only has one, and its release marker is named "FreeEmployees" instead of "Free".
+        SetGameMusicParameter("MiniGameIndex", 4.0f);
 
         // The runners are all up against the cannon, so they can bump into each other without being stunned.
         for (int i = 1; i < _scientists.Length; i++)
