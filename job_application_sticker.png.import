@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7iqc4pj7myq2"
-path="res://.godot/imported/retro-user-interface-elements-90s-260nw-2411822653.webp-4ead57ea8ef7cf8479859aef0ef7fae2.ctex"
+uid="uid://d0c8r34274hib"
+path="res://.godot/imported/job_application_sticker.png-00d8ab0b2ddc3b622c3562b89549e573.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://retro-user-interface-elements-90s-260nw-2411822653.webp"
-dest_files=["res://.godot/imported/retro-user-interface-elements-90s-260nw-2411822653.webp-4ead57ea8ef7cf8479859aef0ef7fae2.ctex"]
+source_file="res://job_application_sticker.png"
+dest_files=["res://.godot/imported/job_application_sticker.png-00d8ab0b2ddc3b622c3562b89549e573.ctex"]
 
 [params]
 

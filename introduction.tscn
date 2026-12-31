@@ -4,11 +4,7 @@
 [ext_resource type="Texture2D" uid="uid://gidsdiwgp53e" path="res://entities/curtain.svg" id="1_oqkmi"]
 [ext_resource type="PackedScene" uid="uid://ddsuppc5mxr32" path="res://entities/scientist/scientist.tscn" id="2_scientist"]
 [ext_resource type="FontFile" uid="uid://k6relsbonw8l" path="res://ui/Snowcatv1-Regular.otf" id="3_font"]
-[ext_resource type="Shader" path="res://effects/spotlights.gdshader" id="4_spotlights"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_darkness"]
-shader = ExtResource("4_spotlights")
-shader_parameter/dimming = 0.0
+[ext_resource type="Shader" uid="uid://g8xdbeak0b5h" path="res://effects/spotlights.gdshader" id="4_spotlights"]
 
 [sub_resource type="Gradient" id="Gradient_ibnd7"]
 colors = PackedColorArray(0.41960785, 0.35686275, 0.29411766, 1, 1, 1, 1, 1)
@@ -16,6 +12,17 @@ colors = PackedColorArray(0.41960785, 0.35686275, 0.29411766, 1, 1, 1, 1, 1)
 [sub_resource type="GradientTexture1D" id="GradientTexture1D_jsssl"]
 gradient = SubResource("Gradient_ibnd7")
 width = 1
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_darkness"]
+shader = ExtResource("4_spotlights")
+shader_parameter/dark_color = Color(0.03, 0.02, 0.05, 0.8)
+shader_parameter/dimming = 0.0
+shader_parameter/beam_darkness = 0.75
+shader_parameter/beam_start_width = 0.15
+shader_parameter/sources = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/targets = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/radii = PackedVector2Array(0, 0, 0, 0, 0, 0, 0, 0)
+shader_parameter/strengths = PackedFloat32Array(0, 0, 0, 0)
 
 [sub_resource type="Theme" id="Theme_name"]
 default_font = ExtResource("3_font")
@@ -164,7 +171,7 @@ _nameLabels = [NodePath("Names/Name1"), NodePath("Names/Name2"), NodePath("Names
 _actors = NodePath("Actors")
 _darkness = NodePath("Darkness")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=2027579924]
 z_index = -2
 offset_right = 1920.0
 offset_bottom = 1080.0
@@ -183,30 +190,30 @@ position = Vector2(960.00006, 35.000072)
 scale = Vector2(1920, 70)
 texture = SubResource("GradientTexture1D_jsssl")
 
-[node name="Darkness" type="ColorRect" parent="."]
+[node name="Darkness" type="ColorRect" parent="." unique_id=1667599423]
 z_index = -2
 material = SubResource("ShaderMaterial_darkness")
 offset_right = 1920.0
 offset_bottom = 1080.0
 mouse_filter = 2
 
-[node name="Place1" type="Marker2D" parent="."]
+[node name="Place1" type="Marker2D" parent="." unique_id=1377507605]
 position = Vector2(382, 929)
 
-[node name="Place2" type="Marker2D" parent="."]
+[node name="Place2" type="Marker2D" parent="." unique_id=1321744306]
 position = Vector2(767, 929)
 
-[node name="Place3" type="Marker2D" parent="."]
+[node name="Place3" type="Marker2D" parent="." unique_id=1690546321]
 position = Vector2(1152, 929)
 
-[node name="Place4" type="Marker2D" parent="."]
+[node name="Place4" type="Marker2D" parent="." unique_id=205964615]
 position = Vector2(1537, 929)
 
-[node name="Actors" type="Node2D" parent="."]
+[node name="Actors" type="Node2D" parent="." unique_id=386988562]
 
-[node name="Names" type="Node2D" parent="."]
+[node name="Names" type="Node2D" parent="." unique_id=1863053136]
 
-[node name="Name1" type="Label" parent="Names"]
+[node name="Name1" type="Label" parent="Names" unique_id=1751439600]
 visible = false
 offset_left = 202.0
 offset_top = 611.0
@@ -217,7 +224,7 @@ text = "Player 1"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="Name2" type="Label" parent="Names"]
+[node name="Name2" type="Label" parent="Names" unique_id=571855406]
 visible = false
 offset_left = 587.0
 offset_top = 611.0
@@ -228,7 +235,7 @@ text = "Player 2"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="Name3" type="Label" parent="Names"]
+[node name="Name3" type="Label" parent="Names" unique_id=1721231749]
 visible = false
 offset_left = 972.0
 offset_top = 611.0
@@ -239,7 +246,7 @@ text = "Player 3"
 horizontal_alignment = 1
 vertical_alignment = 2
 
-[node name="Name4" type="Label" parent="Names"]
+[node name="Name4" type="Label" parent="Names" unique_id=1859419409]
 visible = false
 offset_left = 1357.0
 offset_top = 611.0
