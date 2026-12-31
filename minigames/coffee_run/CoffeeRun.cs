@@ -26,6 +26,7 @@ public partial class CoffeeRun : MiniGame, INameProvider
 
     private void OnCoffeeDelivered(Scientist deliverer)
     {
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CoffeeDeliver);
         deliverer.HeldEmployeeData.MiniGamePointTracker += 1;
         DisplayPointAwardEffect(deliverer, 1);
     }

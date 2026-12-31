@@ -116,6 +116,11 @@ public partial class Volleyball : RigidBody2D
         {
             Vector2 forceDir = (this.GlobalPosition - scientist.GlobalPosition).Normalized();
             ApplyImpulse(forceDir * 1250.0f);
+            // Scientists in the tutorial are muted.
+            if (scientist.SoundEffectsMuted == false)
+            {
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Impact);
+            }
         }
         else if (body is StaticBody2D terrain && terrain.GetCollisionLayerValue(2))
         {

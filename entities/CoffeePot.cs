@@ -47,6 +47,11 @@ public partial class CoffeePot : Area2D
         SetCoffeeFillPercentage(_fillPercentage);
         HeldItem coffeeCup = _coffeeCupScene.Instantiate<HeldItem>();
         scientist.AddChild(coffeeCup);
+        // Scientists in the tutorial are muted.
+        if (scientist.SoundEffectsMuted == false)
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.CoffeePour);
+        }
     }
 
     private void SetCoffeeReady()

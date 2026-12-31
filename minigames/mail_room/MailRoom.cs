@@ -103,11 +103,13 @@ public partial class MailRoom : MiniGame, INameProvider
     private void SpawnGreenCheck(Node2D positionNode)
     {
         ShowResultPopup(positionNode, _greenCheckTexture);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.GoodDing);
     }
 
     private void SpawnRedX(Node2D positionNode)
     {
         ShowResultPopup(positionNode, _redXTexture);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.BadDing);
     }
 
     // Slams a comic-book popup with the check or X down over the hopper, then pops it away.

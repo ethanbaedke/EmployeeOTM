@@ -68,6 +68,8 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
 
     private void OnJokeRecieved(Scientist deliverer)
     {
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Gasp);
+
         // The coworker swears up a storm as they deliver the joke.
         if (IsInstanceValid(_swearEffect))
         {
@@ -76,8 +78,8 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
 
         ShowWarning(_hr);
 
-        deliverer.HeldEmployeeData.MiniGamePointTracker += 6;
-        DisplayPointAwardEffect(deliverer, 6);
+        deliverer.HeldEmployeeData.MiniGamePointTracker += 3;
+        DisplayPointAwardEffect(deliverer, 3);
         RemoveHR(_hr);
         GiveJokeToTeller();
         SpawnHR();

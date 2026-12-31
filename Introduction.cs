@@ -318,6 +318,12 @@ public partial class Introduction : Node2D
 
     private void AddScientist(int index)
     {
+        // The crowd cheers as the first player jumps out.
+        if (_scientists.All(scientist => scientist == null))
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Cheer);
+        }
+
         EmployeeData employee = _matchData.Employees[index];
         Scientist scientist = _scientistScene.Instantiate<Scientist>();
         // Only the looks, since employee data would come with a controller.

@@ -88,6 +88,7 @@ public partial class Recess : MiniGame, INameProvider
             return;
         }
 
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.BadDing);
         SetGameMusicParameter("BallInPlay", 0.0f);
 
         if (_ball.GlobalPosition.X > 1920.0f * 0.5f)

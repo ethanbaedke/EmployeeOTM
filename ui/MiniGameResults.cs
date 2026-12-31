@@ -129,6 +129,9 @@ public partial class MiniGameResults : Control
 
 		OTMLogger.Instance.Info(this, "Height: " + height.ToString());
 
+		// Employees rise from left to right, each sounding higher than the last.
+		OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Rise, pitchMultiplier: OtmAudioManager.GetRisingPitch(index));
+
 		Tween employeePosTween = CreateTween();
 		employeePosTween.TweenProperty(employeeTexture, "position", new Vector2(employeeTexture.Position.X, 1080.0f - height - 140.0f), EMPLOYEE_RAISE_TIME)
 			.SetEase(EMPLOYEE_RAISE_EASE_TYPE)

@@ -61,6 +61,9 @@ public partial class StarSheet : Control
                 if (data.PointsToAwardFromLastMiniGame >= round)
                 {
                     PlaceStar(GetStar(i, data.TotalPoints));
+                    // Stars given out in the same round share one sound, since repeats this close together are dropped.
+                    // Each round sounds higher than the last.
+                    OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Shine, pitchMultiplier: OtmAudioManager.GetRisingPitch(round - 1));
                     data.TotalPoints++;
                     starPlacedThisRound = true;
                 }

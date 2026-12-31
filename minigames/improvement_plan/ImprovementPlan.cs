@@ -75,6 +75,7 @@ public partial class ImprovementPlan : MiniGame, INameProvider
 
         HeldItem pipCage = _pipCageScene.Instantiate<HeldItem>();
         scientist.AddChild(pipCage);
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Shackle);
         scientist.SetIgnoreInput(true);
         // Caged scientists are out of play, so they can't stun or be stunned.
         scientist.CanBeStunned = false;

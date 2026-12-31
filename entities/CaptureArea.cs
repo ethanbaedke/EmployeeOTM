@@ -47,6 +47,11 @@ public partial class CaptureArea : Area2D
                 _capturingScientist = null;
                 _capturePercent = 0.0;
                 _microwave.SetColor(GetScientistColor(ControllingScientist));
+                // Scientists in the tutorial are muted.
+                if (ControllingScientist.SoundEffectsMuted == false)
+                {
+                    OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.GoodDing);
+                }
             }
         }
         // The capturing scientist has left the area.

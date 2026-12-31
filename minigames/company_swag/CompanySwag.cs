@@ -169,6 +169,7 @@ public partial class CompanySwag : MiniGame, INameProvider
 
         _swagCannon.SwagBoxFired += (SwagBox swagBox) =>
         {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Impact);
             swagBox.EmployeeHit += OnSwagBoxEmployeeHit;
             // Boxes pass through scientists who already have every swag item.
             swagBox.CanHitScientist = (Scientist scientist) => GetNumSwagItems(scientist) < MAX_SWAG_ITEMS;

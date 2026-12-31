@@ -117,6 +117,7 @@ public partial class OfficeFlood : MiniGame, INameProvider
     {
         if (body is Scientist scientist)
         {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Splash);
             SinkScientist(scientist);
             _remainingEmployees.Remove(scientist);
 

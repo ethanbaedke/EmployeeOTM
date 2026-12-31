@@ -176,6 +176,7 @@ public partial class FridayLayoffs : MiniGame, INameProvider
             holdDuration,
             () =>
             {
+                OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Impact);
                 // Shake the screen as it lands.
                 _camera.AddForce(FIRED_IMPACT_SHAKE);
                 OtmScreenEffects.Instance.PulseRgbSplit(FIRED_IMPACT_RGB_SPLIT, FIRED_IMPACT_RGB_SPLIT_DURATION);

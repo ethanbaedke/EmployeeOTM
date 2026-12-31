@@ -23,6 +23,20 @@ public partial class OtmAudioManager : Node2D
         // Typing and deleting characters in a text box. Both use the mini-game select sound.
         Typing,
         TypingDelete,
+        Splash,
+        Shackle,
+        Gasp,
+        Rise,
+        Shine,
+        Impact,
+        GoodDing,
+        BadDing,
+        TvIn,
+        TvOut,
+        CoffeePour,
+        CoffeeDeliver,
+        MouseClick,
+        Cheer,
     }
 
     public readonly record struct SoundEffectProperties(
@@ -36,12 +50,29 @@ public partial class OtmAudioManager : Node2D
     // If the same sound effect is triggered again within this many seconds, the repeat is skipped.
     private const float SoundEffectRepeatThreshold = 0.1f;
     private const int MaxSimultaneousSoundEffects = 32;
+    // Sounds that rise in pitch each time they play in a sequence. See GetRisingPitch.
+    private const float RisingPitchStart = 0.75f;
+    private const float RisingPitchStepSemitones = 2.0f;
 
     private static readonly AudioStreamWav CollisionSound = GD.Load<AudioStreamWav>("res://sfx/collision.wav");
     private static readonly AudioStreamWav JumpSound = GD.Load<AudioStreamWav>("res://sfx/jump.wav");
     private static readonly AudioStreamWav CustomizationSelect = GD.Load<AudioStreamWav>("res://sfx/customization_select.wav");
     private static readonly AudioStreamWav CustomizationScroll = GD.Load<AudioStreamWav>("res://sfx/customization_scroll.wav");
     private static readonly AudioStreamWav MinigameSelect = GD.Load<AudioStreamWav>("res://sfx/minigame_select.wav");
+    private static readonly AudioStreamWav SplashSound = GD.Load<AudioStreamWav>("res://sfx/splash.wav");
+    private static readonly AudioStreamWav ShackleSound = GD.Load<AudioStreamWav>("res://sfx/shackle.wav");
+    private static readonly AudioStreamWav GaspSound = GD.Load<AudioStreamWav>("res://sfx/gasp.wav");
+    private static readonly AudioStreamWav RiseSound = GD.Load<AudioStreamWav>("res://sfx/rise.wav");
+    private static readonly AudioStreamWav ShineSound = GD.Load<AudioStreamWav>("res://sfx/shine.wav");
+    private static readonly AudioStreamWav ImpactSound = GD.Load<AudioStreamWav>("res://sfx/impact.wav");
+    private static readonly AudioStreamWav GoodDingSound = GD.Load<AudioStreamWav>("res://sfx/good_ding.wav");
+    private static readonly AudioStreamWav BadDingSound = GD.Load<AudioStreamWav>("res://sfx/bad_ding.wav");
+    private static readonly AudioStreamWav TvInSound = GD.Load<AudioStreamWav>("res://sfx/tv_in.wav");
+    private static readonly AudioStreamWav TvOutSound = GD.Load<AudioStreamWav>("res://sfx/tv_out.wav");
+    private static readonly AudioStreamWav CoffeePourSound = GD.Load<AudioStreamWav>("res://sfx/coffee_pour.wav");
+    private static readonly AudioStreamWav CoffeeDeliverSound = GD.Load<AudioStreamWav>("res://sfx/coffee_received.wav");
+    private static readonly AudioStreamWav MouseClickSound = GD.Load<AudioStreamWav>("res://sfx/mouse_click.wav");
+    private static readonly AudioStreamWav CheerSound = GD.Load<AudioStreamWav>("res://sfx/cheer.wav");
 
     // Non-positional player, so sound effects play at full volume regardless of distance.
     private AudioStreamPlayer _soundEffectPlayer;
@@ -76,8 +107,9 @@ public partial class OtmAudioManager : Node2D
     // While true, every sound effect is dropped. Used to silence the attract screen's background mini-games.
     public bool SoundEffectsMuted { get; set; } = false;
 
-    // Menus pass ignoreMute, since they're used on the attract screen while its background mini-games are muted.
-    public void PlaySoundEffect(SoundEffect soundEffect, bool ignoreMute = false)
+    // Menus and the screen transition pass ignoreMute, since they're used on the attract screen while its background mini-games are muted.
+    // The effect's own pitch is multiplied by pitchMultiplier.
+    public void PlaySoundEffect(SoundEffect soundEffect, bool ignoreMute = false, float pitchMultiplier = 1.0f)
     {
         if (SoundEffectsMuted && ignoreMute == false)
         {
@@ -110,7 +142,7 @@ public partial class OtmAudioManager : Node2D
         }
 
         float volumeDb = Mathf.LinearToDb(volume);
-        long streamId = _soundEffectPlayback.PlayStream(stream, volumeDb: volumeDb, pitchScale: properties.PitchScale);
+        long streamId = _soundEffectPlayback.PlayStream(stream, volumeDb: volumeDb, pitchScale: properties.PitchScale * pitchMultiplier);
         if (streamId == AudioStreamPlaybackPolyphonic.InvalidId)
         {
             OTMLogger.Instance.Warn(this, $"Could not play sound effect {soundEffect}: too many sound effects playing.");
@@ -118,6 +150,13 @@ public partial class OtmAudioManager : Node2D
         }
 
         _lastSoundEffectPlayTimesMsec[soundEffect] = nowMsec;
+    }
+
+    // The pitch multiplier for one sound in a rising sequence, such as stars being awarded one after another.
+    // The first (index 0) is low, and each one after it is RisingPitchStepSemitones higher.
+    public static float GetRisingPitch(int index)
+    {
+        return RisingPitchStart * Mathf.Pow(2.0f, index * RisingPitchStepSemitones / 12.0f);
     }
 
     public AudioStreamWav GetSoundEffectStream(SoundEffect soundEffect)
@@ -132,6 +171,20 @@ public partial class OtmAudioManager : Node2D
             SoundEffect.MinigameSelect => MinigameSelect,
             SoundEffect.Typing => MinigameSelect,
             SoundEffect.TypingDelete => MinigameSelect,
+            SoundEffect.Splash => SplashSound,
+            SoundEffect.Shackle => ShackleSound,
+            SoundEffect.Gasp => GaspSound,
+            SoundEffect.Rise => RiseSound,
+            SoundEffect.Shine => ShineSound,
+            SoundEffect.Impact => ImpactSound,
+            SoundEffect.GoodDing => GoodDingSound,
+            SoundEffect.BadDing => BadDingSound,
+            SoundEffect.TvIn => TvInSound,
+            SoundEffect.TvOut => TvOutSound,
+            SoundEffect.CoffeePour => CoffeePourSound,
+            SoundEffect.CoffeeDeliver => CoffeeDeliverSound,
+            SoundEffect.MouseClick => MouseClickSound,
+            SoundEffect.Cheer => CheerSound,
             _ => null,
         };
     }
@@ -150,6 +203,20 @@ public partial class OtmAudioManager : Node2D
             // Every key gets a sound, however fast they're typed.
             SoundEffect.Typing => new SoundEffectProperties(PitchScale: 1.2f, Volume: 0.5f, UseRepeatThreshold: false),
             SoundEffect.TypingDelete => new SoundEffectProperties(PitchScale: 0.9f, Volume: 0.5f, UseRepeatThreshold: false),
+            SoundEffect.Splash => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.9, 1.1), Volume: 0.5f),
+            SoundEffect.Shackle => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.9, 1.1), Volume: 0.5f),
+            SoundEffect.Gasp => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.9, 1.1), Volume: 0.5f),
+            SoundEffect.Rise => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.Shine => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.Impact => new SoundEffectProperties(PitchScale: 1.0f, Volume: 1.0f),
+            SoundEffect.GoodDing => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.BadDing => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.TvIn => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.25f),
+            SoundEffect.TvOut => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.25f),
+            SoundEffect.CoffeePour => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.9, 1.1), Volume: 1.0f),
+            SoundEffect.CoffeeDeliver => new SoundEffectProperties(PitchScale: (float)GD.RandRange(0.9, 1.1), Volume: 0.65f),
+            SoundEffect.MouseClick => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
+            SoundEffect.Cheer => new SoundEffectProperties(PitchScale: 1.0f, Volume: 0.5f),
             _ => new SoundEffectProperties(),
         };
     }

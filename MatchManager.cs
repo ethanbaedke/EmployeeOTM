@@ -161,6 +161,34 @@ public partial class MatchManager : Node2D
         }
     }
 
+    // Plays the sounds that go with the match flow animations. The screen transition sounds like an old TV turning off
+    // and on. Every transition plays through this animation player, so this covers them all.
+    private void OnMatchFlowAnimationStarted(StringName animationName)
+    {
+        if (animationName == "fade_from_black")
+        {
+            // Not muted, since the transition is also used on the attract screen.
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.TvIn, ignoreMute: true);
+        }
+        else if (animationName == "fade_to_black")
+        {
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.TvOut, ignoreMute: true);
+        }
+        else if (animationName == "star_sheet_in" || animationName == "star_sheet_out"
+            || animationName == "mini_game_selection_in" || animationName == "mini_game_selection_out")
+        {
+            // These open and close like windows on a computer.
+            OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.MouseClick);
+        }
+    }
+
+    public override void _Ready()
+    {
+        base._Ready();
+
+        _matchFlowAnimPlayer.AnimationStarted += OnMatchFlowAnimationStarted;
+    }
+
     public override void _ExitTree()
     {
         base._ExitTree();
@@ -259,6 +287,7 @@ public partial class MatchManager : Node2D
             winnerDisplay = _singleWinnerDisplay;
         }
         winnerDisplay.Visible = true;
+        OtmAudioManager.Instance.PlaySoundEffect(OtmAudioManager.SoundEffect.Cheer);
         _matchFlowAnimPlayer.Play("fade_from_black");
         if (waitForContinue && _winnerCount == 1)
         {
