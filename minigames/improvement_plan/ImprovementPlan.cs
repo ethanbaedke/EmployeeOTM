@@ -37,8 +37,8 @@ public partial class ImprovementPlan : MiniGame, INameProvider
 
             if (isPipd == false)
             {
-                scientist.HeldEmployeeData.MiniGamePointTracker += 1;
-                DisplayPointAwardEffect(scientist, 1);
+                scientist.HeldEmployeeData.MiniGamePointTracker += 2;
+                DisplayPointAwardEffect(scientist, 2);
             }
         }
 

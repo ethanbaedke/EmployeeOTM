@@ -76,8 +76,8 @@ public partial class UnhingedCoworker : MiniGame, INameProvider
 
         ShowWarning(_hr);
 
-        deliverer.HeldEmployeeData.MiniGamePointTracker += 5;
-        DisplayPointAwardEffect(deliverer, 5);
+        deliverer.HeldEmployeeData.MiniGamePointTracker += 6;
+        DisplayPointAwardEffect(deliverer, 6);
         RemoveHR(_hr);
         GiveJokeToTeller();
         SpawnHR();

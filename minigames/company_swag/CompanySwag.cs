@@ -30,13 +30,13 @@ public partial class CompanySwag : MiniGame, INameProvider
 
             if (numSwagItems == 0)
             {
-                scientist.HeldEmployeeData.MiniGamePointTracker += 2;
-                DisplayPointAwardEffect(scientist, 2);
+                scientist.HeldEmployeeData.MiniGamePointTracker += 4;
+                DisplayPointAwardEffect(scientist, 4);
             }
             else if (numSwagItems == 1)
             {
-                scientist.HeldEmployeeData.MiniGamePointTracker += 1;
-                DisplayPointAwardEffect(scientist, 1);
+                scientist.HeldEmployeeData.MiniGamePointTracker += 2;
+                DisplayPointAwardEffect(scientist, 2);
             }
         }
 
